@@ -2,6 +2,7 @@ module.exports = {
     name: 'proverb',
     aliases: ['saying', 'wisdom', 'adage'],
     category: 'fun',
+    reactions: { start: '🐿️' },
     description: 'Get a random proverb',
     execute: async (sock, m) => {
         const sayings = [

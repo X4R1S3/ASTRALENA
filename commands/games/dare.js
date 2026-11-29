@@ -22,7 +22,7 @@ module.exports = {
   description: 'Get a random dare challenge',
   category: 'Games',
   usage: 'dare',
-  reactions: { start: '😈', success: '🎭' },
+  reactions: { start: '🦍', success: '🎭' },
 
   async execute(sock, m, { reply }) {
 

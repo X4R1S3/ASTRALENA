@@ -8,6 +8,7 @@ const { quotedUrl } = require('../../lib/quotedUrl');
 module.exports = {
     commands:    ['soundcloud', 'scdl', 'sc'],
     category: 'downloader',
+    reactions: { start: '🐙' },
     description: 'Download SoundCloud audio',
     permission:  'public',
     group:       true,

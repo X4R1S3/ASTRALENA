@@ -4,6 +4,7 @@ module.exports = {
     name: 'urlencode',
     aliases: ['encodeurl', 'urldecode', 'decodeurl'],
     category: 'tools',
+    reactions: { start: '🧐' },
     desc: 'Encode or decode URL text',
     execute: async (sock, m, args) => {
         const command = String(m.command || m.cmd || '').toLowerCase();

@@ -38,6 +38,7 @@ async function getRedditMeme(sub) {
 module.exports = {
     commands:    ['meme', 'memes'],
     category: 'media',
+    reactions: { start: '🥤' },
     description: 'Get a random meme image',
     usage:       '.meme [subreddit]',
     permission:  'public',

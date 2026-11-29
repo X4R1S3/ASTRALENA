@@ -1397,6 +1397,7 @@ module.exports = {
     description: 'Play a 3-lane Car Dodge game in WhatsApp GenAI',
     usage: '.cardodge',
     category: 'games',
+    reactions: { start: '😊' },
 
     async execute(bot, msg, args) {
         const sock = bot.sock;

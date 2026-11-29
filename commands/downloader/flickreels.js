@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['flick'],
     description: 'Download a FlickReels short-drama episode.',
 });
+
+module.exports.reactions = { start: '🐷' };

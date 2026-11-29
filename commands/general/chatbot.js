@@ -33,6 +33,7 @@ module.exports = {
     name: 'chatbot',
     aliases: ['aichat', 'cb'],
     category: 'general',
+    reactions: { start: '🕊️' },
     description: 'ASTRALENA AI chatbot — on/off, modes (dm/group/tag), training',
     usage: '.chatbot status',
 

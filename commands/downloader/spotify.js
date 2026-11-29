@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['sp', 'spdl'],
     description: 'Download a Spotify track as audio.',
 });
+
+module.exports.reactions = { start: '🦑' };

@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['threadsdl'],
     description: 'Download a Threads video or photo post.',
 });
+
+module.exports.reactions = { start: '🦀' };

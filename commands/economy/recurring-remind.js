@@ -46,6 +46,7 @@ function startReminder(sock, id, reminder) {
 module.exports = {
     commands: ['rremind', 'recurringremind', 'repeatremind', 'stopremind', 'myreminders', 'clearreminders'],
     category: 'economy',
+    reactions: { start: '🐇' },
     description: 'Set recurring reminders (daily, weekly, hourly, etc.)',
     usage: '.rremind daily Take vitamins | .rremind weekly Team meeting | .myreminders',
     permission: 'public',

@@ -11,7 +11,7 @@ module.exports = {
   category: 'general',
   description: 'Capture a public webpage',
   usage: '.screenshot <website URL>',
-  reactions: { start: '📸' },
+  reactions: { start: '🍏' },
 
   async execute(sock, m, { args, reply }) {
     const url = args.join(' ').trim();

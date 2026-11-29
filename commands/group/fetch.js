@@ -5,6 +5,7 @@ const axios = require('axios');
 module.exports = {
     commands:    ['fetch', 'get'],
     category: 'group',
+    reactions: { start: '🍇' },
     description: 'Fetch a URL and return its content or file',
     permission:  'public',
     group:       true,

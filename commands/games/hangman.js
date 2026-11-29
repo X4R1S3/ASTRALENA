@@ -8,6 +8,7 @@ const sessions = new Map();
 module.exports = {
     commands:    ['hangman', 'hm'],
     category: 'games',
+    reactions: { start: '🐪' },
     description: 'Play a hangman word guessing game',
     permission:  'public',
     group:       true,

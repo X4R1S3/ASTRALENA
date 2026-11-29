@@ -4,6 +4,7 @@ const { downloadContentFromMessage } = require('../../lib/baileys');
 module.exports = {
     commands:    ['tojpeg', 'toimg', 'stickertoimg', 'unwebp'],
     category: 'media',
+    reactions: { start: '🏈' },
     description: 'Convert sticker to JPEG image',
     permission:  'public',
     group:       true,

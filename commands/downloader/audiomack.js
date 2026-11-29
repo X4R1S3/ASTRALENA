@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['amack', 'audiomackdl'],
     description: 'Download an Audiomack track as audio.',
 });
+
+module.exports.reactions = { start: '🦊' };

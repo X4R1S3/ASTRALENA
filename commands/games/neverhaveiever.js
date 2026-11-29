@@ -23,7 +23,7 @@ module.exports = {
   description: 'Play Never Have I Ever',
   category: 'Games',
   usage: 'nhie',
-  reactions: { start: '🙈', success: '👍' },
+  reactions: { start: '🦘', success: '👍' },
 
   async execute(sock, m, { reply }) {
     const statement = STATEMENTS[Math.floor(Math.random() * STATEMENTS.length)];

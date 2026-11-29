@@ -8,6 +8,7 @@ module.exports = {
     name: 'transcribe',
     aliases: ['voicetotext', 'vtt', 'speech'],
     category: 'group',
+    reactions: { start: '🏐' },
     description: 'Transcribe a replied-to voice message, audio or video (Groq Whisper)',
     usage: '.transcribe (reply to a voice note / audio / video)',
 

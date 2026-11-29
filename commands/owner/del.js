@@ -14,6 +14,7 @@ module.exports = {
     name: 'del',
     aliases: [],
     category: 'owner',
+    reactions: { start: '✅' },
     ownerOnly: true,
     description: 'Reply to a message to delete it (bot admin: also removes your .del; not admin: only the bot\'s own messages)',
 

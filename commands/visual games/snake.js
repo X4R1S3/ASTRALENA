@@ -975,6 +975,7 @@ module.exports={
     description:'Play interactive Snake in WhatsApp GenAI',
     usage:'.snake',
     category:'games',
+    reactions: { start: '🤓' },
 
     async execute(bot,msg,args){
 

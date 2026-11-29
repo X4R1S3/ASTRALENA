@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['stube'],
     description: 'Download a video from a SaveTube link.',
 });
+
+module.exports.reactions = { start: '🐍' };

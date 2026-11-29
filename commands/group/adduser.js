@@ -2,7 +2,7 @@ module.exports = {
     name: 'adduser',
     aliases: ['addmember', 'gadd'],
     category: 'group',
-    reactions: { start: '➕' },
+    reactions: { start: '🔥' },
     description: 'Add a user to the group by phone number.',
     usage: '.adduser <phone number>',
     groupOnly: true,

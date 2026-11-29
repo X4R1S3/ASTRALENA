@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['flex'],
     description: 'Download a FlexTV short-drama episode.',
 });
+
+module.exports.reactions = { start: '🐮' };

@@ -6,6 +6,7 @@ const sessions = new Map();
 module.exports = {
     commands:    ['trivia', 'quiz'],
     category: 'games',
+    reactions: { start: '🐈' },
     description: 'Play a trivia quiz game',
     permission:  'public',
     group:       true,

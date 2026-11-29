@@ -23,6 +23,7 @@ module.exports = {
     name: 'activities',
     aliases: [...Object.keys(activities).filter(name => name !== 'rob'), 'gtarob'],
     category: 'gta',
+    reactions: { start: '🍋' },
     description: 'Interactive GTA activities',
 
     async execute(bot, m, args, commandName) {

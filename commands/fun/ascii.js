@@ -32,6 +32,7 @@ module.exports = {
   aliases: ['bigtext'],
   description: 'Convert text into ASCII art',
   category: 'Fun',
+    reactions: { start: '🐙' },
   usage: 'ascii <text>',
 
   async execute(sock, m, { args, reply, prefix }) {

@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['dramaboxdl'],
     description: 'Download a DramaBox short-drama episode.',
 });
+
+module.exports.reactions = { start: '🐨' };

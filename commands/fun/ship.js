@@ -3,6 +3,7 @@
 module.exports = {
     commands:    ['ship', 'couple', 'love'],
     category: 'fun',
+    reactions: { start: '🌻' },
     description: 'Calculate love compatibility between two people',
     permission:  'public',
     group:       true,

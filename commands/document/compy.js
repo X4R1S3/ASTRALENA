@@ -12,6 +12,7 @@ module.exports = {
     name: 'compy',
     aliases: ['compresspy', 'minifypy'],
     category: 'tools',
+    reactions: { start: '🙈' },
     description: 'Create a Python file from raw code (reply to a .py document or text message).',
 
     async execute(bot, m, args) {

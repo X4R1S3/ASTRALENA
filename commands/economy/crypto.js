@@ -4,6 +4,7 @@ const axios = require('axios');
 module.exports = {
     commands:    ['crypto', 'coin', 'price'],
     category: 'economy',
+    reactions: { start: '🐍' },
     description: 'Get live cryptocurrency prices',
     permission:  'public',
     group:       true,

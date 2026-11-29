@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['dfren'],
     description: 'Download a DramaFren short-drama episode.',
 });
+
+module.exports.reactions = { start: '🐯' };

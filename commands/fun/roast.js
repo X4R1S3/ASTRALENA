@@ -16,6 +16,7 @@ const roasts = [
 module.exports = {
     commands:    ['roast'],
     category: 'fun',
+    reactions: { start: '🌹' },
     description: 'Roast someone (all in good fun!)',
     permission:  'public',
     group:       true,

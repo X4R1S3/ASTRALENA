@@ -4,6 +4,7 @@ module.exports = {
     name: 'password',
     aliases: ['passwd', 'genpass'],
     category: 'tools',
+    reactions: { start: '🤍' },
     description: 'Generate a secure random password',
     execute: async (sock, m, args) => {
         const length = Math.min(Math.max(Number.parseInt(args[0], 10) || 16, 6), 64);

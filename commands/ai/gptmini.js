@@ -1,2 +1,4 @@
 // AI command: .gptmini — see lib/ai/models.js to change the model behind it.
-module.exports = require('../../lib/ai/makeCommand')('gptmini');
+const command = require('../../lib/ai/makeCommand')('gptmini');
+command.reactions = { start: '😍' };
+module.exports = command;

@@ -4,6 +4,7 @@ const axios = require('axios');
 module.exports = {
     commands:    ['emojimix', 'mixemoji', 'emojiblend'],
     category: 'group',
+    reactions: { start: '🍎' },
     description: 'Mix two emojis together using Google Kitchen',
     permission:  'public',
     group:       true,

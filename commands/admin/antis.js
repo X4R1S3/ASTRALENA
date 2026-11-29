@@ -6,7 +6,7 @@ module.exports = {
     name: 'antis',
     aliases: ['antisystems', 'antilist', 'protection'],
     category: 'admin',
-    reactions: { start: '🛡️' },
+    reactions: { start: '🤭' },
     description: 'Show the status of every anti-system in this group (.antis preset applies the recommended setup)',
     adminOnly: true,
     groupOnly: true,

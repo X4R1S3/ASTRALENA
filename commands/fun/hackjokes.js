@@ -3,6 +3,7 @@ module.exports = {
   aliases: ['funjoke', 'randomjoke'],
   description: 'Fetch a random programming joke',
   category: 'Fun',
+    reactions: { start: '🐓' },
   usage: 'jok',
 
   async execute(sock, m, { reply }) {

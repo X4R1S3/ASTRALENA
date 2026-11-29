@@ -7,6 +7,7 @@ const EMOJIS = { aries:'â™ˆ',taurus:'â™‰',gemini:'â™Š',cancer:'â�
 module.exports = {
     commands:    ['horoscope', 'zodiac', 'horo'],
     category: 'economy',
+    reactions: { start: '🦍' },
     description: 'Get daily horoscope for a zodiac sign',
     permission:  'public',
     group:       true,

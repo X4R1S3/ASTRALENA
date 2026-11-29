@@ -13,6 +13,7 @@ module.exports = {
     name: 'setmenuimage',
     aliases: ['smi'],
     category: 'owner',
+    reactions: { start: '🙃' },
     description: 'Set the menu image by replying to an image',
     ownerOnly: true,
 

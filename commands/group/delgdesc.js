@@ -2,6 +2,7 @@ module.exports = {
     name: 'delgdesc',
     aliases: ['deletedescription'],
     category: 'group',
+    reactions: { start: '⚡' },
     description: 'Clear the group description.',
     groupOnly: true,
     adminOnly: true,

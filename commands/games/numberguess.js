@@ -5,6 +5,7 @@ const sessions = new Map();
 module.exports = {
     commands:    ['numguess', 'guessnumber', 'ng'],
     category: 'games',
+    reactions: { start: '🐃' },
     description: 'Number guessing game (1â€“100)',
     permission:  'public',
     group:       true,

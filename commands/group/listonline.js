@@ -38,6 +38,7 @@ module.exports = {
     name: 'listonline',
     aliases: [],
     category: 'group',
+    reactions: { start: '🌭' },
     description: 'List members who sent a message within a given time, e.g. .listonline 10m (max 24h).',
     groupOnly: true,
     adminOnly: true,

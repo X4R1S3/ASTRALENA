@@ -16,7 +16,7 @@ module.exports = {
     description: 'Check / test the Groq + OpenRouter AI keys',
     usage: '.aikeys [test]',
     ownerOnly: true,
-    reactions: { start: '🔑' },
+    reactions: { start: '🔍' },
 
     async execute(bot, m, args) {
         const p = bot.prefix || '.';

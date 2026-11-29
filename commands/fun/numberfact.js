@@ -2,6 +2,7 @@ module.exports = {
     name: 'numberfact',
     aliases: ['numfact', 'number'],
     category: 'fun',
+    reactions: { start: '🐇' },
     description: 'Get an interesting fact about a number',
     execute: async (sock, m, args) => {
         const n = Number.parseInt(args[0], 10);

@@ -6,7 +6,7 @@ module.exports = {
     name: 'capcut',
     aliases: ['capcutdl'],
     category: 'downloader',
-    reactions: { start: '📥' },
+    reactions: { start: '🐻' },
     description: 'Download a CapCut template video.',
     usage: '.capcut <template link>',
 

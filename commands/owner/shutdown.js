@@ -8,7 +8,7 @@ module.exports = {
     name: 'shutdown',
     aliases: ['poweroff'],
     category: 'owner',
-    reactions: { start: '⏻' },
+    reactions: { start: '🤓' },
     ownerOnly: true,
     description: 'Shut the bot down (it can only be started again from the panel)',
 

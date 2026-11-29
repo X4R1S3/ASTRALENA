@@ -29,6 +29,7 @@ const dares = [
 module.exports = {
     commands:    ['truth', 'dare', 'tod'],
     category: 'fun',
+    reactions: { start: '🌞' },
     description: 'Truth or Dare game',
     permission:  'public',
     group:       true,

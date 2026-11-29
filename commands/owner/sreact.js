@@ -107,6 +107,7 @@ module.exports = {
     alias: ['stickerreact', 'sr'],
     desc: 'React to a replied message with the saved sticker reaction',
     category: 'owner',
+    reactions: { start: '🤩' },
     ownerOnly: true,
 
     execute: async (bot, m, args = []) => {

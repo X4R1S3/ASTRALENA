@@ -10,6 +10,7 @@ if (typeof global.antivvEnabled === 'undefined') {
 module.exports = {
     commands:    ['antivv', 'avv'],
     category: 'admin',
+    reactions: { start: '😤' },
     description: 'Toggle automatic view-once reveal on/off',
     permission:  'owner',
     group:       true,

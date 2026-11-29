@@ -4,6 +4,7 @@ module.exports = {
     name: 'json',
     aliases: ['jsonformat', 'prettyjson'],
     category: 'tools',
+    reactions: { start: '💚' },
     desc: 'Format JSON data',
     execute: async (sock, m, args) => {
         const input = args.join(' ').trim();

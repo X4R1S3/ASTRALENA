@@ -91,7 +91,7 @@ module.exports = {
     name: 'autoreply',
     aliases: ['ar', 'autoresponse'],
     category: 'bot',
-    reactions: { start: '💬' },
+    reactions: { start: '🤠' },
     description: 'Simple auto-reply trigger based on a configured word or name.',
 
     async execute(bot, m, args) {

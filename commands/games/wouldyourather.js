@@ -27,7 +27,7 @@ module.exports = {
   description: 'Would You Rather questions',
   category: 'Games',
   usage: 'wyr',
-  reactions: { start: '🤔', success: '🎭' },
+  reactions: { start: '🐇', success: '🎭' },
 
   async execute(sock, m) {
     const question = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];

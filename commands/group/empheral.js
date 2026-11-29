@@ -2,7 +2,7 @@ module.exports = {
     name: 'ephemeral',
     aliases: ['disappearing', 'toggleephemeral', 'settimer'],
     category: 'group',
-    reactions: { start: '⏳' },
+    reactions: { start: '🍊' },
     description: 'Set the disappearing-messages timer for this group — e.g. .ephemeral 24hr, 7d, 90d, off.',
     groupOnly: true,
     adminOnly: true,

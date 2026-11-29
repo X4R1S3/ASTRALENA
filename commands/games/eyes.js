@@ -57,6 +57,7 @@ module.exports = {
     name: 'eye',
     aliases: [],
     category: 'games',
+    reactions: { start: '🦏' },
     description: 'Would You Rather - Choose between 3 options',
 
     // Was: `execute: async (context) => { const { sock, msg, from, reply } = context; ... }`

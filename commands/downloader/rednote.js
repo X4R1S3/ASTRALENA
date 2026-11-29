@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['xhs', 'xiaohongshu', 'rednotedl'],
     description: 'Download a RedNote (Xiaohongshu) video or photo post.',
 });
+
+module.exports.reactions = { start: '🐞' };

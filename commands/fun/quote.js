@@ -11,6 +11,7 @@ module.exports = {
   aliases: ['quotes', 'motivation'],
   description: 'Get a motivational quote',
   category: 'Fun',
+    reactions: { start: '🌸' },
   usage: 'quote',
 
   async execute(sock, m, { reply }) {

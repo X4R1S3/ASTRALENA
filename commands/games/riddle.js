@@ -22,6 +22,7 @@ const pending = new Map();
 module.exports = {
     commands:    ['riddle', 'answer'],
     category: 'games',
+    reactions: { start: '🐎' },
     description: 'Get a riddle â€” type .answer to reveal the answer',
     permission:  'public',
     group:       true,

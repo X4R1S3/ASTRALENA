@@ -1428,6 +1428,7 @@ module.exports = {
     description: 'Open an interactive scientific calculator in WhatsApp GenAI',
     usage: '.calculator',
     category: 'tools',
+    reactions: { start: '🙏' },
 
     async execute(bot, msg, args) {
         const sock = bot.sock;

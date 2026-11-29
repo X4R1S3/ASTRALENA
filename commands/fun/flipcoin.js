@@ -1,7 +1,8 @@
 'use strict';
 
 module.exports = {
-  name: 'flip', alias: ['coin', 'dice', 'roll'], category: 'fun', desc: 'Flip a coin or roll dice',
+  name: 'flip', alias: ['coin', 'dice', 'roll'], category: 'fun',
+    reactions: { start: '🐈' }, desc: 'Flip a coin or roll dice',
   execute: async (sock, m, args) => {
     const command = String(m.command || 'flip').toLowerCase();
     if (command === 'flip' || command === 'coin') return m.reply(Math.random() < 0.5 ? 'HEADS' : 'TAILS');

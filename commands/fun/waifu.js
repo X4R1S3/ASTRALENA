@@ -68,6 +68,7 @@ module.exports = {
                              'wink', 'blush', 'smile', 'wave', 'happy'])],
     description: 'Anime girl/guy images â€” waifu, neko, maid, husbando, shinobu, megumin, raiden, rias, and more',
     category:   'fun',
+    reactions: { start: '⭐' },
     usage:      '.waifu | .neko | .maid | .husbando | .shinobu | .megumin',
     permission: 'public',
     group:      true,

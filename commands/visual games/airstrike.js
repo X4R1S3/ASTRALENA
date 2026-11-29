@@ -1140,6 +1140,7 @@ module.exports = {
     description: 'Play interactive Airstrike in WhatsApp GenAI',
     usage: '.airstrike',
     category: 'games',
+    reactions: { start: '😉' },
     cooldown: 5,
 
     async execute(bot, msg) {

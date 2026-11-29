@@ -45,3 +45,5 @@ module.exports = {
     return reply('Unknown anti-call option. Use the command without arguments for help.');
   },
 };
+
+module.exports.reactions = { start: '🤭' };

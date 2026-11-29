@@ -17,6 +17,7 @@ module.exports = {
     name: 'business',
     aliases: ['businesses', 'empire'],
     category: 'gta',
+    reactions: { start: '🍇' },
     description: 'Buy businesses and collect their daily income',
 
     async execute(bot, m, args) {

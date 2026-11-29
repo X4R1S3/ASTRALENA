@@ -2005,6 +2005,7 @@ module.exports={
     description:'Play interactive Tetris in WhatsApp GenAI',
     usage:'.tetris',
     category:'games',
+    reactions: { start: '🧐' },
 
     async execute(bot,msg,args){
 

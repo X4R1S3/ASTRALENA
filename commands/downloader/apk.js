@@ -5,6 +5,7 @@ const axios = require('axios');
 module.exports = {
     commands:    ['apk', 'apkdl', 'getapk'],
     category: 'downloader',
+    reactions: { start: '🐹' },
     description: 'Search and download an APK from Aptoide',
     permission:  'public',
     group:       true,

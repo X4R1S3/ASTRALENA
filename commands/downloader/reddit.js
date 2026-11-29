@@ -5,6 +5,7 @@ const { quotedUrl } = require('../../lib/quotedUrl');
 module.exports = {
     commands:    ['reddit', 'rdl'],
     category: 'downloader',
+    reactions: { start: '🐝' },
     description: 'Download Reddit images and videos',
     permission:  'public',
     group:       true,

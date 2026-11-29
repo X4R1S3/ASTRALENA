@@ -38,6 +38,7 @@ module.exports = {
     name: 'listoffline',
     aliases: [],
     category: 'group',
+    reactions: { start: '🍟' },
     description: 'List members who sent no message for a given time, e.g. .listoffline 24h (max 24h).',
     groupOnly: true,
     adminOnly: true,

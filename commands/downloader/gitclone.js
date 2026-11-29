@@ -6,6 +6,7 @@ const GH_REGEX = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i;
 module.exports = {
     commands:    ['gitclone'],
     category: 'downloader',
+    reactions: { start: '🐵' },
     description: 'Download a GitHub repository as a ZIP file',
     permission:  'public',
     group:       true,

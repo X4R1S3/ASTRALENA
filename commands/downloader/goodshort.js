@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['gshort'],
     description: 'Download a GoodShort short-drama episode.',
 });
+
+module.exports.reactions = { start: '🦄' };

@@ -5,6 +5,7 @@
 module.exports = {
     commands:    ['blocklist', 'listblock'],
     category: 'owner',
+    reactions: { start: '💰' },
     description: 'Show the bot\'s blocked numbers list â€” owner only',
     permission:  'owner',
     group:       false,

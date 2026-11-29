@@ -2064,6 +2064,7 @@ module.exports = {
 
     category:
         'games',
+    reactions: { start: '🤩' },
 
     cooldown:
         5,

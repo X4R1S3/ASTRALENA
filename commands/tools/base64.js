@@ -4,6 +4,7 @@ module.exports = {
     name: 'base64',
     alias: ['b64'],
     category: 'tools',
+    reactions: { start: '👋' },
     desc: 'Encode or decode Base64 text',
     usage: 'base64 <encode|decode> <text>',
     execute: async (sock, m, args) => {

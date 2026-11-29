@@ -2,7 +2,7 @@ module.exports = {
     name: 'addmode',
     aliases: ['memberaddmode', 'setaddmode'],
     category: 'group',
-    reactions: { start: '👥' },
+    reactions: { start: '✨' },
     description: 'Let all members add people to this group (on) or only admins (off).',
     groupOnly: true,
     adminOnly: true,

@@ -1348,6 +1348,7 @@ module.exports = {
     description: 'Play an endless dino runner in WhatsApp GenAI',
     usage: '.runner',
     category: 'games',
+    reactions: { start: '😎' },
     cooldown: 5,
 
     async execute(bot, msg) {

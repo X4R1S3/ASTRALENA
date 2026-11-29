@@ -24,7 +24,7 @@ module.exports = {
     category: 'general',
     description: 'Contact the ASTRALENA AI developers (vCards)',
     usage: '.developers',
-    reactions: { start: '👨‍💻' },
+    reactions: { start: '🐿️' },
 
     async execute(bot, m) {
         const org = bot.config?.botName || 'ASTRALENA AI';

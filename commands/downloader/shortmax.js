@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['smax'],
     description: 'Download a ShortMax short-drama episode.',
 });
+
+module.exports.reactions = { start: '🦎' };

@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['rshort'],
     description: 'Download a ReelShort short-drama episode.',
 });
+
+module.exports.reactions = { start: '🐢' };

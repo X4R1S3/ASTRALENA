@@ -1,7 +1,8 @@
 'use strict';
 const crypto = require('crypto');
 module.exports = {
-  name: 'hash', alias: ['md5', 'sha1', 'sha256'], category: 'tools', desc: 'Generate hashes',
+  name: 'hash', alias: ['md5', 'sha1', 'sha256'], category: 'tools',
+    reactions: { start: '💙' }, desc: 'Generate hashes',
   execute: async (sock, m, args) => {
     const text = args.join(' '); if (!text) return m.reply('Usage: hash <text>');
     const command = String(m.command || 'hash').toLowerCase();

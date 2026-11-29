@@ -4,7 +4,7 @@ module.exports = {
     name: 'cmdreact',
     aliases: ['commandreact'],
     category: 'bot',
-    reactions: { start: '⚙️' },
+    reactions: { start: '🥳' },
     description: 'Toggle command reactions',
 
     async execute(bot, m, args) {

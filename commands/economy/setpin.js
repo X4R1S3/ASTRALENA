@@ -5,6 +5,7 @@ module.exports = {
   name: 'setpin',
   aliases: ['economypin', 'changepin'],
   category: 'economy',
+    reactions: { start: '✨' },
   description: 'Set or change your economy PIN.',
   async execute(bot, m, args) {
     const db = loadDB();

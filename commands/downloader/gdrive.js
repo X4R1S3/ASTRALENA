@@ -5,6 +5,7 @@ const { quotedUrl } = require('../../lib/quotedUrl');
 module.exports = {
     commands:    ['gdrive', 'googledrive', 'gdl'],
     category: 'downloader',
+    reactions: { start: '🐸' },
     description: 'Get direct download link from Google Drive',
     permission:  'public',
     group:       true,

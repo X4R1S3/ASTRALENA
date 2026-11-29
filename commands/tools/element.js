@@ -136,6 +136,7 @@ module.exports = {
     name: "element",
     alias: ["elements", "periodic"],
     category: "Info",
+    reactions: { start: '👀' },
     desc: "Search for a periodic table element by name, symbol, or atomic number.",
     execute: async (bot, m, { args, reply }) => {
         if (!args.length) {

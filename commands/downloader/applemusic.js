@@ -8,3 +8,5 @@ module.exports = makePlatformCommand({
     aliases: ['apple', 'amusic', 'applemusicdl'],
     description: 'Download an Apple Music track as audio.',
 });
+
+module.exports.reactions = { start: '🐰' };

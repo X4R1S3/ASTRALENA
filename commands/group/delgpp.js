@@ -2,6 +2,7 @@ module.exports = {
     name: 'delgpp',
     aliases: ['removegpp', 'deletegpp', 'rmgpp', 'removepfp'],
     category: 'group',
+    reactions: { start: '❄️' },
     description: "Remove the group's profile picture.",
     groupOnly: true,
     adminOnly: true,

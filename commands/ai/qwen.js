@@ -1,2 +1,4 @@
 // AI command: .qwen — see lib/ai/models.js to change the model behind it.
-module.exports = require('../../lib/ai/makeCommand')('qwen');
+const command = require('../../lib/ai/makeCommand')('qwen');
+command.reactions = { start: '🤭' };
+module.exports = command;

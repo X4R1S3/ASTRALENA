@@ -11,7 +11,7 @@
  */
 'use strict';
 
-const { downloadContentFromMessage } = require('@astralenaverified/baileys');
+const { downloadContentFromMessage } = require('@x4r1s3/baileys');
 const { exec }  = require('child_process');
 const fs        = require('fs');
 const os        = require('os');

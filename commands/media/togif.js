@@ -10,7 +10,7 @@ const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, 
 
 const { exec } = require('child_process');
 const sharp = require('sharp');
-const { downloadContentFromMessage } = require('@astralenaverified/baileys');
+const { downloadContentFromMessage } = require('@x4r1s3/baileys');
 
 module.exports = {
     name: 'togif',

@@ -1,0 +1,58 @@
+const autoVV = require('../../lib/autoVV');
+const { box } = require('../../lib/viewOnce');
+
+// Enforcement lives in lib/autoVV.js#handleAutoVV, called from
+// lib/messageHandler.js for every incoming message. This file is only the
+// on/off/mode toggle. AutoVV copies view-once media to you; it never deletes it.
+module.exports = {
+    name: 'autovv',
+    aliases: ['autoviewonce'],
+    category: 'owner',
+    reactions: { start: '👁️' },
+    description: 'Auto-unlock every view-once message to your DM (or the same chat)',
+    ownerOnly: true,
+
+    async execute(bot, m, args) {
+        const p = args.prefix ?? bot.prefix;
+        const sub = (args[0] || 'status').toLowerCase();
+        const arg = (args[1] || '').toLowerCase();
+
+        if (sub === 'mode') {
+            if (!['dm', 'chat'].includes(arg)) return m.reply(`_⚉ Use ${p}autovv mode dm or ${p}autovv mode chat_`);
+            autoVV.setMode(arg);
+            return m.reply(arg === 'dm'
+                ? '`—͟͟͞͞👁️ AutoVV → sent to your DM`'
+                : '`—͟͟͞͞👁️ AutoVV → sent back to the same chat`');
+        }
+
+        // `.autovv on all` / `.autovv off all` (or `.autovv all on`)
+        const allAction = sub === 'all' ? arg : (arg === 'all' ? sub : null);
+        if (allAction === 'on' || allAction === 'off') {
+            autoVV.setAll(allAction === 'on');
+            return m.reply(allAction === 'on'
+                ? '`—͟͟͞͞👁️ AutoVV ENABLED for all PMs and groups`'
+                : '`⟁⃝✘ AutoVV DISABLED for all PMs and groups`');
+        }
+
+        if (sub === 'on' || sub === 'off') {
+            autoVV.setChat(m.chat, sub === 'on');
+            return m.reply(sub === 'on'
+                ? '`—͟͟͞͞👁️ AutoVV ENABLED in this chat`'
+                : '`⟁⃝✘ AutoVV DISABLED in this chat`');
+        }
+
+        if (sub === 'status' || (sub === 'all' && arg === 'status')) {
+            return m.reply(box('AUTOVV 👁️',
+                `This chat : *${autoVV.isEnabled(m.chat) ? 'ON' : 'OFF'}*`,
+                `All chats : *${autoVV.getAll() ? 'ON' : 'OFF'}*`,
+                `Send to   : *${autoVV.getMode().toUpperCase()}*`,
+                '',
+                'Commands:',
+                `${p}autovv on / off  (this chat)`,
+                `${p}autovv on all / off all`,
+                `${p}autovv mode dm / chat`));
+        }
+
+        return m.reply(`_⚉ Unknown. Use ${p}autovv on/off, ${p}autovv on all, ${p}autovv mode dm/chat_`);
+    }
+};

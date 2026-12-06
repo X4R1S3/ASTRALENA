@@ -30,7 +30,7 @@ Status: ${s.enabled ? 'ON' : 'OFF'}
 Action: ${antiMute.label(s, 'warn')}${antiMute.sched(s)}
 MaxWarns: ${s.maxWarns||3}
 
-Deletes any view-once photo, video or voice note sent by a non-admin member.
+Deletes any view-once photo, video, voice note or text sent by a non-admin member (all wrappers detected; replying to a view-once is ignored).\nTo copy view-once media to yourself instead, use ${bot.prefix}autovv.
 
 Usage:
 ${bot.prefix}antivv on/off

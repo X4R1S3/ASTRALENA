@@ -1,4 +1,4 @@
-const { getContentType, downloadContentFromMessage } = require('../../lib/baileys');
+const vo = require('../../lib/viewOnce');
 
 module.exports = {
     name: 'vv',
@@ -8,70 +8,29 @@ module.exports = {
     description: 'Decrypt a view-once message and send it in this chat',
 
     async execute(bot, m, args) {
-        // Get the quoted message context
-        const ctx = m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo;
-        const quotedMsg = ctx?.quotedMessage;
-
-        if (!quotedMsg) {
-            return await m.reply(
-`VV - View Once Decryptor
-
-Reply to a view-once message with ${bot.prefix}vv to decrypt it here.
-Use ${bot.prefix}vvp to send to your DM instead.`
-            );
+        const prefix = args.prefix ?? bot.prefix;
+        const ctx = m.contextInfo || m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo;
+        if (!ctx?.quotedMessage) {
+            return await m.reply(vo.box('VV - VIEW ONCE',
+                `Reply to a view-once with ${prefix}vv`,
+                'to unlock it here.',
+                `Use ${prefix}vvp to get it in your DM.`));
         }
 
         try {
-            // Unwrap view-once from quoted message
-            let mediaMsg = null;
-            let mediaType = null;
+            const r = await vo.unlockQuoted(bot, m);
+            if (r.error) return await m.reply(vo.errorBox(r));
+            const quoted = { quoted: m._raw || m };
 
-            // All view-once variants
-            const voTypes = ['viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension'];
-            for (const vt of voTypes) {
-                if (quotedMsg[vt]) {
-                    const inner = quotedMsg[vt]?.message || quotedMsg[vt];
-                    mediaType   = getContentType(inner);
-                    mediaMsg    = inner?.[mediaType];
-                    break;
-                }
-            }
+            if (r.text) return await bot.sendMessage(m.chat, { text: r.text }, quoted);
 
-            // Also handle if the message itself is a direct media (non-view-once reply)
-            if (!mediaMsg) {
-                mediaType = getContentType(quotedMsg);
-                mediaMsg  = quotedMsg?.[mediaType];
-            }
-
-            if (!mediaMsg) return await m.reply('Could not read the view-once message. Make sure you reply to it directly.');
-
-            const caption = 'DECRYPTED VIA ASTRALENA AI';
-
-            // Download and re-upload
-            const stream = await downloadContentFromMessage(mediaMsg, mediaType.replace('Message', ''));
-            let buffer = Buffer.alloc(0);
-            for await (const chunk of stream) {
-                buffer = Buffer.concat([buffer, chunk]);
-            }
-
-            if (mediaType === 'imageMessage') {
-                await bot.sendMessage(m.chat, { image: buffer, caption });
-            } else if (mediaType === 'videoMessage') {
-                await bot.sendMessage(m.chat, { video: buffer, caption, gifPlayback: false });
-            } else if (mediaType === 'audioMessage') {
-                await bot.sendMessage(m.chat, {
-                    audio: buffer,
-                    mimetype: mediaMsg.mimetype || 'audio/ogg; codecs=opus',
-                    ptt: mediaMsg.ptt !== undefined ? mediaMsg.ptt : true,
-                    caption
-                });
-            } else {
-                await m.reply('Unsupported media type: ' + mediaType);
-            }
-
+            const caption = vo.box('ASTRALENA AI', '✓ View-once unlocked.');
+            const payload = vo.buildMediaPayload(r.type, r.buffer, r.media, caption);
+            if (!payload) return await m.reply(vo.box('VV', '✘ Unsupported type.'));
+            await bot.sendMessage(m.chat, payload, quoted);
         } catch (err) {
             console.error('vv error:', err);
-            await m.reply('Failed to decrypt view-once: ' + err.message);
+            await m.reply(vo.box('VV', '✘ Error unlocking view-once.', `Reason: ${String(err.message || err).slice(0, 200)}`));
         }
     }
 };

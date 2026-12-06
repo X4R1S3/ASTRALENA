@@ -1,73 +1,40 @@
-const { getContentType, downloadContentFromMessage } = require('../../lib/baileys');
+const vo = require('../../lib/viewOnce');
 
 module.exports = {
     name: 'vvp',
     aliases: ['viewoncedm', 'revealdm'],
     category: 'general',
     reactions: { start: '🍓' },
-    description: 'Decrypt a view-once message and send it to owner DM',
+    description: 'Decrypt a view-once message and send it to the owner DM',
 
     async execute(bot, m, args) {
-        const ctx = m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo;
-        const quotedMsg = ctx?.quotedMessage;
-
-        if (!quotedMsg) {
-            return await m.reply(
-`VVP - View Once to DM
-
-Reply to a view-once message with ${bot.prefix}vvp to receive it in your DM privately.`
-            );
+        const prefix = args.prefix ?? bot.prefix;
+        const ctx = m.contextInfo || m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo;
+        if (!ctx?.quotedMessage) {
+            return await m.reply(vo.box('VVP - VIEW ONCE TO DM',
+                `Reply to a view-once with ${prefix}vvp`,
+                'to receive it privately in your DM.'));
         }
 
         try {
-            let mediaMsg = null;
-            let mediaType = null;
+            const dm = vo.ownerJid(bot);
+            if (!dm) return await m.reply(vo.box('VVP', '✘ Owner number is not configured.'));
 
-            const voTypes = ['viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension'];
-            for (const vt of voTypes) {
-                if (quotedMsg[vt]) {
-                    const inner = quotedMsg[vt]?.message || quotedMsg[vt];
-                    mediaType   = getContentType(inner);
-                    mediaMsg    = inner?.[mediaType];
-                    break;
-                }
-            }
+            const r = await vo.unlockQuoted(bot, m);
+            if (r.error) return await m.reply(vo.errorBox(r));
 
-            if (!mediaMsg) {
-                mediaType = getContentType(quotedMsg);
-                mediaMsg  = quotedMsg?.[mediaType];
-            }
-
-            if (!mediaMsg) return await m.reply('Could not read the view-once message. Make sure you reply to it directly.');
-
-            const ownerDM = bot.config.owner.number;
-            const caption = 'DECRYPTED VIA ASTRALENA AI';
-
-            const stream = await downloadContentFromMessage(mediaMsg, mediaType.replace('Message', ''));
-            let buffer = Buffer.alloc(0);
-            for await (const chunk of stream) {
-                buffer = Buffer.concat([buffer, chunk]);
-            }
-
-            if (mediaType === 'imageMessage') {
-                await bot.sendMessage(ownerDM, { image: buffer, caption });
-            } else if (mediaType === 'videoMessage') {
-                await bot.sendMessage(ownerDM, { video: buffer, caption, gifPlayback: false });
-            } else if (mediaType === 'audioMessage') {
-                await bot.sendMessage(ownerDM, {
-                    audio: buffer,
-                    mimetype: mediaMsg.mimetype || 'audio/ogg; codecs=opus',
-                    ptt: mediaMsg.ptt !== undefined ? mediaMsg.ptt : true,
-                    caption
-                });
+            if (r.text) {
+                await bot.sendMessage(dm, { text: r.text });
             } else {
-                return await m.reply('Unsupported media type: ' + mediaType);
+                const caption = vo.box('ASTRALENA AI', '✓ View-once saved privately.');
+                const payload = vo.buildMediaPayload(r.type, r.buffer, r.media, caption);
+                if (!payload) return await m.reply(vo.box('VVP', '✘ Unsupported type.'));
+                await bot.sendMessage(dm, payload);
             }
-
-            await m.reply('VIEW ONCE SENT TO YOUR DM');
+            await m.reply(vo.box('VVP', '✓ Sent to your DM.'));
         } catch (err) {
             console.error('vvp error:', err);
-            await m.reply('Failed: ' + err.message);
+            await m.reply(vo.box('VVP', '✘ Failed.', `Reason: ${String(err.message || err).slice(0, 200)}`));
         }
     }
 };

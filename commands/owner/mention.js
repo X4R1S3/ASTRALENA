@@ -12,6 +12,8 @@ const MENTION_FILE = path.join(__dirname, '../../database/mention_config.json');
 const STICKER_FILE = path.join(__dirname, '../../database/mention_sticker.webp');
 // The audio the owner chose with `.mention -audio` (raw bytes, sent as-is).
 const AUDIO_FILE = path.join(__dirname, '../../database/mention_audio.bin');
+// The sticker the owner chose with `.mention saudio <audio url>` (sent with its sound).
+const SAUDIO_STICKER_FILE = path.join(__dirname, '../../database/mention_saudio.webp');
 
 // IMPORTANT: Never reassign this object — always mutate it with Object.assign
 // so that the exported reference in handler stays valid across reloads
@@ -22,7 +24,9 @@ const mentionConfig = {
     text:   '',
     sreactCount: 1,             // how many sticker-reaction attempts per mention (1-10)
     audioMime: 'audio/mpeg',   // mimetype of the saved audio
-    audioPtt:  false           // true = send as a voice note
+    audioPtt:  false,          // true = send as a voice note
+    saudioSticker: '',         // path of the saved sticker-audio sticker
+    saudioAudio:   ''          // data: URL (or http URL) of the sound it plays
 };
 
 const loadMentionConfig = () => {
@@ -80,6 +84,7 @@ module.exports = {
                 `│ ✧ Sticker: ${fs.existsSync(STICKER_FILE) ? 'saved' : '-'}\n` +
                 `│ 🎭 SReact : ${mentionConfig.action === 'sreact' ? `${mentionConfig.sreactCount || 1}x` : '-'}\n` +
                 `│ ♫ Audio  : ${fs.existsSync(AUDIO_FILE) ? 'saved' : '-'}\n` +
+                `│ 🔊 Saudio : ${mentionConfig.saudioSticker && mentionConfig.saudioAudio ? 'saved' : '-'}\n` +
                 `╰──────────────────`
             );
         }
@@ -240,6 +245,51 @@ module.exports = {
             return reply('╭─❍ *MENTION-AUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : AUDIO\n│ ♫ Audio saved\n╰──────────────────');
         }
 
+        // SAUDIO: reply to a sticker with `.mention saudio <audio url>`; whenever
+        // you are mentioned that sticker is sent playing the sound.
+        // `.mention saudio off` disables it; `.mention saudio on` re-enables the saved one.
+        if (option === 'saudio' || option === '-saudio') {
+            const sub = (args[1] || '').toLowerCase();
+            if (sub === 'off') {
+                mentionConfig.active = false;
+                mentionConfig.action = '';
+                saveMentionConfig();
+                return reply('╭─❍ *MENTION-SAUDIO*\n│\n│ ✦ Status : OFF\n╰──────────────────');
+            }
+            if (sub === 'on' && mentionConfig.saudioSticker && mentionConfig.saudioAudio && fs.existsSync(mentionConfig.saudioSticker)) {
+                mentionConfig.active = true;
+                mentionConfig.action = 'saudio';
+                mentionConfig.emoji = '';
+                mentionConfig.text = '';
+                saveMentionConfig();
+                return reply('╭─❍ *MENTION-SAUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Using your saved sticker audio\n╰──────────────────');
+            }
+            if (!value || !/^https?:\/\//i.test(value)) {
+                return reply(`╭─❍ *MENTION-SAUDIO*\n│\n│ ✘ Provide an audio URL\n│ ⚉ Reply to a sticker\n│ ⚉ Example: ${prefix}mention saudio <audio url>\n╰──────────────────`);
+            }
+            const sa = require('../../lib/stickerAudio');
+            const quoted = m.quoted;
+            if (!quoted || !sa.mediaKind(quoted).sticker) {
+                return reply(`╭─❍ *MENTION-SAUDIO*\n│\n│ ✘ Reply to a sticker first\n│ ⚉ Example: ${prefix}mention saudio <audio url>\n╰──────────────────`);
+            }
+            try {
+                const payload = await sa.createStickerAudioPayload(quoted, value);
+                fs.mkdirSync(path.dirname(SAUDIO_STICKER_FILE), { recursive: true });
+                fs.writeFileSync(SAUDIO_STICKER_FILE, payload.stickerBuffer);
+                mentionConfig.saudioSticker = SAUDIO_STICKER_FILE;
+                mentionConfig.saudioAudio = payload.stickerAudio?.url || '';
+                mentionConfig.active = true;
+                mentionConfig.action = 'saudio';
+                mentionConfig.emoji = '';
+                mentionConfig.text = '';
+                saveMentionConfig();
+                return reply('╭─❍ *MENTION-SAUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : STICKER AUDIO\n│ 🔊 Sticker-audio response saved\n╰──────────────────');
+            } catch (e) {
+                console.error('[MENTION SAUDIO]', e?.message || e);
+                return reply(`╭─❍ *MENTION-SAUDIO*\n│\n│ ✘ Could not create sticker-audio response: ${e?.message || 'unknown error'}\n╰──────────────────`);
+            }
+        }
+
         // TEXT
         if (option === 'text' || option === '-text') {
             if (!value) {
@@ -278,6 +328,9 @@ module.exports = {
             `│ ➫ ${prefix}mention -audio\n` +
             `│   Reply to an audio: it is sent when you are mentioned\n` +
             `│   (${prefix}mention -audio off to disable)\n│\n` +
+            `│ ➫ ${prefix}mention saudio <audio url>\n` +
+            `│   Reply to a sticker: it is sent playing that sound when you are mentioned\n` +
+            `│   (${prefix}mention saudio off to disable)\n│\n` +
             `│ ➫ ${prefix}mention -text <message>\n` +
             `│   Auto-reply when mentioned\n` +
             `│   Example: ${prefix}mention -text Busy, back later\n│\n` +
@@ -291,5 +344,18 @@ module.exports.loadMentionConfig = loadMentionConfig;
 module.exports.norm = norm;
 module.exports.STICKER_FILE = STICKER_FILE;
 module.exports.AUDIO_FILE = AUDIO_FILE;
+module.exports.SAUDIO_STICKER_FILE = SAUDIO_STICKER_FILE;
+
+// Sends the saved sticker-audio response (used by the mention handler).
+module.exports.sendMentionSaudio = async function sendMentionSaudio(sock, jid, options = {}) {
+    const stickerPath = mentionConfig.saudioSticker || SAUDIO_STICKER_FILE;
+    if (!fs.existsSync(stickerPath)) throw new Error('Configured mention saudio sticker is missing');
+    if (!mentionConfig.saudioAudio) throw new Error('Configured mention saudio audio is missing');
+    return require('../../lib/stickerAudio').sendStickerAudio(
+        sock, jid,
+        { sticker: await fs.promises.readFile(stickerPath), stickerAudio: { url: mentionConfig.saudioAudio } },
+        options.quoted ? { quoted: options.quoted } : undefined,
+    );
+};
 
             

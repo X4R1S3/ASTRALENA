@@ -17,12 +17,13 @@ new Function('console', 'process', iife)(fake, { env: {} });
 const C = (code, t) => `\u001b[${code}m${t}\u001b[39m`;
 
 const story = [
-  'Running in USER MODE', C(34, 'Starting ASTRALENA..'),
-  'Update completed successfully', '1. [41d37cdd] :)', '.',
+  '🌌 Mission control online — crew mode', C(34, '🚀 Igniting ASTRALENA engines..'),
+  '🛸 Orbit upgrade complete', '1. [41d37cdd] :)', '.',
   C(33, '⚠ Session ID changed or missing local creds, fetching from server...'), C(32, '✓ Credentials fetched and cached successfully'),
-  C(32, '✓ Session ID unchanged, using local credentials'), C(32, 'Using WA v2.3000.1043857760, isLatest: true'),
-  C(93, 'Connecting to WhatsApp...'), C(32, 'Connection established'), C(36, 'Installing Commands/Assets'),
-  'Environment variables reloaded', 'Installed 379 commands', C(35, 'Successfully deployed on pterodactyl (panel)'), 'Bot is up to date',
+  C(32, '✓ Session ID unchanged, using local credentials'), C(32, '📡 Locked on WA v2.3000.1043857760, isLatest: true'),
+  C(93, '🛸 Docking with WhatsApp...'), C(32, '✨ Docking complete — link established'), C(36, '📦 Loading the cargo bay (Commands/Assets)'),
+  '🌠 Cosmic variables reloaded', '🔧 Strapped in 379 commands', C(35, '🌍 Touchdown! Deployed on pterodactyl (panel)'), '🪐 Systems nominal — flying the latest orbit',
+  C(32, 'Using phone number from your settings'),
   // login / pairing prompts must stay visible
   '\nNo saved credentials found choose how to login', '1 session id', '\nEnter your phone number starting with 234xxx', 'Your pairing code is ABCD-1234',
   C(31, '❌ config.json has problems that must be fixed before starting:'), 'Boot attempt 1/3 failed:',
@@ -63,14 +64,14 @@ const lines = []; const realLog = console.log; console.log = (...a) => lines.pus
   try {
     mode = 'ok'; await run({});                               // first deploy: no .version file
     assert.deepStrictEqual(calls, ['apply']);
-    assert.deepStrictEqual(lines, ['Update completed successfully', '1. [41d37cdd] :)', '.']);
+    assert.deepStrictEqual(lines, ['🛸 Orbit upgrade complete', '1. [41d37cdd] :)', '.']);
     fs.writeFileSync(VERSION_FILE, 'abc'); calls.length = 0; lines.length = 0;
     await run({});                                            // restart
-    assert.deepStrictEqual(calls, ['check']); assert.deepStrictEqual(lines, ['Bot is up to date', '.']);
+    assert.deepStrictEqual(calls, ['check']); assert.deepStrictEqual(lines, ['🪐 Systems nominal — flying the latest orbit', '.']);
     mode = 'behind'; calls.length = 0; lines.length = 0; await run({});
-    assert.match(lines[0], /Update available: 3 new commit\(s\)/);
+    assert.match(lines[0], /New cargo spotted: 3 new commit\(s\)/);
     fs.unlinkSync(VERSION_FILE); mode = 'throw'; lines.length = 0; await run({});
-    assert.match(lines[0], /Update check skipped: network down/); assert.strictEqual(lines[1], '.');
+    assert.match(lines[0], /Radar check skipped: network down/); assert.strictEqual(lines[1], '.');
     console.log = realLog; console.log('ok - start-up update step');
   } catch (e) { console.log = realLog; console.error(e); process.exit(1); }
 })();

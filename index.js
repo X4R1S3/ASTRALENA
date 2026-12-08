@@ -14,7 +14,9 @@
 // pm2 (banner + table + "0|ASTRALENA-V3  |" prefix); otherwise make sure the prefix is
 // still printed. Under pm2 this does nothing. See lib/pm2Boot.js.
 const _pm2Boot = require('./lib/pm2Boot');
-if (_pm2Boot.shouldRelaunch()) {
+// A first-time login needs the panel keyboard, which pm2 does not pass on, so
+// that one start runs without pm2 (see lib/loginPrompt.js / lib/startGate.js).
+if (_pm2Boot.shouldRelaunch() && !require('./lib/loginPrompt').loginPending()) {
     _pm2Boot.relaunch(__filename);
     return;
 }
@@ -22,12 +24,12 @@ _pm2Boot.installPrefix();
 
 // ── Quiet panel ─────────────────────────────────────────────────────────────
 // The console shows ONLY the start-up story, in this order:
-//   Running in USER MODE / Starting ASTRALENA..
-//   Update completed successfully + commits (first deploy)  |  Bot is up to date (restart)
+//   Mission control online / Igniting ASTRALENA engines..
+//   Orbit upgrade complete + commits (first deploy)  |  Systems nominal (restart)
 //   session lines (✓ Session ID unchanged ... / ⚠ ... fetching from server...)
-//   Using WA v…, isLatest: …  →  Connecting to WhatsApp...  →  Connection established
-//   Installing Commands/Assets / Environment variables reloaded / Installed N commands
-//   Successfully deployed on pterodactyl (panel)
+//   Locked on WA v…, isLatest: …  →  Docking with WhatsApp...  →  Docking complete
+//   Loading the cargo bay / Cosmic variables reloaded / Strapped in N commands
+//   Touchdown! Deployed on pterodactyl (panel)
 // plus the normal Baileys pre-key / session output, the login + pairing prompts
 // (so a first-time pairing can be completed) and errors that stop the bot from
 // starting at all. Everything else — temp cleaner, health server, connection
@@ -38,20 +40,21 @@ _pm2Boot.installPrefix();
     const ANSI = /\u001b\[[0-9;]*m/g;
     const SHOW = [
         // start-up story
-        /^Running in USER MODE/, /^Starting ASTRALENA\.\./,
-        /^Update completed successfully/, /^\d+\. \[[0-9a-f]+\]/, /^Bot is up to date/,
-        /^Update available/, /^Update failed/, /^Update check skipped/, /^\.$/,
+        /^🌌 Mission control online/, /^🚀 Igniting ASTRALENA engines/,
+        /^🛸 Orbit upgrade complete/, /^\d+\. \[[0-9a-f]+\]/, /^🪐 Systems nominal/,
+        /^📡 New cargo spotted/, /^💥 Orbit upgrade failed/, /^🔭 Radar check skipped/, /^\.$/,
         /Session ID changed or missing local creds/, /Credentials fetched and cached successfully/,
         /Session ID unchanged, using local credentials/, /^\W*Using local credentials/,
-        /^Using WA v/, /^Connecting to WhatsApp\.\.\./, /^Connection established/,
-        /^Installing Commands\/Assets/, /^Environment variables reloaded/, /^Installed \d+ commands/,
+        /^📡 Locked on WA v/, /^🛸 Docking with WhatsApp\.\.\./, /^✨ Docking complete/,
+        /^📦 Loading the cargo bay/, /^🌠 Cosmic variables reloaded/, /^🔧 Strapped in \d+ commands/,
         /^\[web-capture\]/,
-        /^Successfully deployed on pterodactyl \(panel\)/,
+        /^🌍 Touchdown! Deployed on pterodactyl \(panel\)/,
         /^\d+ commands failed to load/i,
         // login / session restore / pairing (lib/connection.js) — the prompts must
         // stay visible or a first-time pairing on the panel can't be completed
         /^No saved credentials found/i, /^1 session id/i, /^2 phone number/i,
-        /^Enter your (session id|phone number)/i,
+        /^Enter your (session id|phone number)/i, /^Using phone number from your settings/i,
+        /^\(No keyboard\?/i, /^This panel is not passing console typing/i, /^Open login\.txt in the file manager/i,
         /Downloading session '/i, /No session files found/i, /Raw server response/i,
         /returned no usable files/i, /Restored \d+ session file/i,
         /Session server didn't respond/i, /Failed to fetch session/i,
@@ -78,8 +81,8 @@ _pm2Boot.installPrefix();
 })();
 
 // First lines of the start-up story (the pm2 banner and table are printed by pm2 itself).
-console.log('Running in USER MODE');
-console.log('\u001b[34mStarting ASTRALENA..\u001b[0m');
+console.log('🌌 Mission control online — crew mode');
+console.log('\u001b[34m🚀 Igniting ASTRALENA engines..\u001b[0m');
 
 // Centralized temp directory MUST be set up before any library that reads
 // TMPDIR/TMP/TEMP at load time (ffmpeg, canvas, Baileys media handling).

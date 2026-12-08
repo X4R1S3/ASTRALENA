@@ -11,7 +11,7 @@ module.exports = {
         const prefix = args.prefix ?? bot.prefix;
         const ctx = m.contextInfo || m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo;
         if (!ctx?.quotedMessage) {
-            return await m.reply(vo.box('VV - VIEW ONCE',
+            return await m.reply(vo.note('VV - VIEW ONCE',
                 `Reply to a view-once with ${prefix}vv`,
                 'to unlock it here.',
                 `Use ${prefix}vvp to get it in your DM.`));
@@ -24,13 +24,13 @@ module.exports = {
 
             if (r.text) return await bot.sendMessage(m.chat, { text: r.text }, quoted);
 
-            const caption = vo.box('ASTRALENA AI', '✓ View-once unlocked.');
+            const caption = vo.note('ASTRALENA AI', '✓ View-once unlocked.');
             const payload = vo.buildMediaPayload(r.type, r.buffer, r.media, caption);
-            if (!payload) return await m.reply(vo.box('VV', '✘ Unsupported type.'));
+            if (!payload) return await m.reply(vo.note('VV', '✘ Unsupported type.'));
             await bot.sendMessage(m.chat, payload, quoted);
         } catch (err) {
             console.error('vv error:', err);
-            await m.reply(vo.box('VV', '✘ Error unlocking view-once.', `Reason: ${String(err.message || err).slice(0, 200)}`));
+            await m.reply(vo.note('VV', '✘ Error unlocking view-once.', `Reason: ${String(err.message || err).slice(0, 200)}`));
         }
     }
 };

@@ -1,5 +1,5 @@
 const autoVV = require('../../lib/autoVV');
-const { box } = require('../../lib/viewOnce');
+const { note } = require('../../lib/viewOnce');
 
 // Enforcement lives in lib/autoVV.js#handleAutoVV, called from
 // lib/messageHandler.js for every incoming message. This file is only the
@@ -42,7 +42,7 @@ module.exports = {
         }
 
         if (sub === 'status' || (sub === 'all' && arg === 'status')) {
-            return m.reply(box('AUTOVV 👁️',
+            return m.reply(note('AUTOVV 👁️',
                 `This chat : *${autoVV.isEnabled(m.chat) ? 'ON' : 'OFF'}*`,
                 `All chats : *${autoVV.getAll() ? 'ON' : 'OFF'}*`,
                 `Send to   : *${autoVV.getMode().toUpperCase()}*`,

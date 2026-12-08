@@ -90,14 +90,69 @@ const check = async (name, fn) => { await fn(); n++; console.log('  ✓', name);
     assert.strictEqual(sent.length, 1);
   });
 
-  await check('early resend only for enabled chats and only once', () => {
-    autoVV._reset(); autoVV.setAll(true);
-    let calls = 0;
-    const bot = { sock: { requestPlaceholderResend: async () => { calls++; } } };
+  await check('early resend fires for every view-once placeholder (autovv on or off), once per message', () => {
+    autoVV._reset();                                   // autovv is OFF by default here
+    const bot = { sock: { requestPlaceholderResend: async () => {} } };
     const stub = { key: { remoteJid: 'g@g.us', id: 'S1', isViewOnce: true } };
     assert.strictEqual(autoVV.requestEarlyResend(bot, stub), true);
     assert.strictEqual(autoVV.requestEarlyResend(bot, stub), false);
-    assert.strictEqual(autoVV.requestEarlyResend({ sock: {} }, stub), false);
+    assert.strictEqual(autoVV.requestEarlyResend({ sock: {} }, stub), false, 'library without resend support');
+  });
+
+  await check('placeholder in a group: asks the phone AND lets antivv act on it, only once', async () => {
+    autoVV._reset();
+    const asked = [], seen = [];
+    const bot = {
+      sock: { requestPlaceholderResend: async k => { asked.push(k.id); } },
+      messageHandler: { smsg: msg => ({ chat: msg.key.remoteJid, key: msg.key, message: msg.message, type: Object.keys(msg.message)[0], viewOnce: true }) },
+      antiSystems: { checkAll: async m => { assert(!autoVV.wasStubHandled(m.key.id), 'antivv must still run on the placeholder itself'); seen.push(m); return true; } },
+    };
+    const stub = { key: { remoteJid: 'g@g.us', id: 'P1', participant: 'u@s.whatsapp.net', isViewOnce: true } };
+    assert.strictEqual(await autoVV.handleStub(bot, stub), true);
+    await new Promise(r => setTimeout(r, 10));
+    assert.deepStrictEqual(asked, ['P1']);
+    assert(vo.isViewOnceOwn(seen[0].message), 'antivv sees a view-once');
+    assert(autoVV.wasStubHandled('P1'));
+    assert.strictEqual(await autoVV.handleStub(bot, stub), false, 'not twice');
+    assert.strictEqual(seen.length, 1);
+    // DMs: resend only, no group moderation
+    const dm = { key: { remoteJid: 'u@s.whatsapp.net', id: 'P2', isViewOnce: true } };
+    assert.strictEqual(await autoVV.handleStub(bot, dm), false);
+    assert.strictEqual(seen.length, 1);
+  });
+
+  await check('resend result is reported precisely (unsupported / timeout / ok)', async () => {
+    assert.strictEqual((await vo.requestMissingMedia({}, { id: 'a', remoteJid: 'g' }, ['g'])).reason, 'unsupported');
+    const quiet = { requestPlaceholderResend: async () => {}, ev: { on() {}, off() {} } };
+    assert.strictEqual((await vo.requestMissingMedia(quiet, { id: 'b', remoteJid: 'g' }, ['g'], 40)).reason, 'timeout');
+    // the phone answers through messages.upsert
+    let listener;
+    const live = { ev: { on: (n, f) => { if (n === 'messages.upsert') listener = f; }, off() {} },
+      requestPlaceholderResend: async () => { setTimeout(() => listener({ messages: [{ key: { remoteJid: 'g', id: 'c' }, message: wrap('viewOnceMessageV2', img()) }] }), 10); } };
+    const r = await vo.requestMissingMedia(live, { id: 'c', remoteJid: 'g' }, ['g'], 500);
+    assert.strictEqual(r.reason, 'ok'); assert(vo.isDownloadable(vo.findMedia(vo.unwrap(r.envelope.message)).media));
+    const boom = { requestPlaceholderResend: async () => { throw new Error('offline'); }, ev: { on() {}, off() {} } };
+    assert.strictEqual((await vo.requestMissingMedia(boom, { id: 'd', remoteJid: 'g' }, ['g'])).reason, 'error');
+  });
+
+  await check('.vv recovers a placeholder whose original only arrives after the resend', async () => {
+    baileys.downloadMediaMessage = async () => Buffer.from('LATE');
+    let listener;
+    const sock = { ev: { on: (n, f) => { if (n === 'messages.upsert') listener = f; }, off() {} },
+      requestPlaceholderResend: async () => { setTimeout(() => listener({ messages: [{ key: { remoteJid: 'g@g.us', id: 'L1' }, message: wrap('viewOnceMessageV2', img()) }] }), 10); } };
+    const m = { chat: 'g@g.us', key: {}, contextInfo: { stanzaId: 'L1', quotedMessage: wrap('viewOnceMessageV2', { imageMessage: { mimetype: 'image/jpeg', viewOnce: true } }) } };
+    const r = await vo.unlockQuoted({ sock }, m);
+    assert.strictEqual(r.buffer.toString(), 'LATE');
+  });
+
+  await check('failure message tells the user the real reason', async () => {
+    baileys.downloadMediaMessage = async () => { throw new Error('x'); };
+    baileys.downloadContentFromMessage = async () => { throw new Error('x'); };
+    const quiet = { requestPlaceholderResend: async () => {}, ev: { on() {}, off() {} } };
+    const m = { chat: 'g@g.us', key: {}, contextInfo: { stanzaId: 'T9', quotedMessage: wrap('viewOnceMessageV2', { imageMessage: { viewOnce: true } }) } };
+    const r = await vo.unlockQuoted({ sock: quiet }, m);
+    assert.strictEqual(r.resend, 'timeout');
+    assert(!/[╭╰│]/.test(vo.errorBox(r)), 'plain text, no frame');
   });
 
   console.log(`viewOnce: ${n} checks passed`);

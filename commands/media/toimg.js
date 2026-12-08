@@ -11,7 +11,8 @@
  */
 'use strict';
 
-const { downloadContentFromMessage } = require('@x4r1s3/baileys');
+// Use the shared bridge so command loading matches the app's Baileys initialization.
+const { downloadContentFromMessage } = require('../../lib/baileys');
 const { exec }  = require('child_process');
 const fs        = require('fs');
 const os        = require('os');

@@ -6,7 +6,8 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const ffmpegPath = require('ffmpeg-static');
-const { downloadContentFromMessage } = require('@x4r1s3/baileys');
+// Use the shared bridge so command loading matches the app's Baileys initialization.
+const { downloadContentFromMessage } = require('../../lib/baileys');
 
 const TIMEOUT_MS = 45_000;
 

@@ -10,7 +10,8 @@ const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, 
 
 const { exec } = require('child_process');
 const sharp = require('sharp');
-const { downloadContentFromMessage } = require('@x4r1s3/baileys');
+// Use the shared bridge so command loading matches the app's Baileys initialization.
+const { downloadContentFromMessage } = require('../../lib/baileys');
 
 module.exports = {
     name: 'togif',

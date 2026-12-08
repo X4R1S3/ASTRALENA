@@ -1,7 +1,7 @@
 const tz = require('../../lib/timezone');
 module.exports = {
-    name: 'cdx',
-    alias: ['cdx!', 'astralenaai!', 'cdxai'],
+    name: 'astra',
+    alias: ['astra!', 'astralenaai!', 'astraai'],
     description: 'Direct ASTRALENA AI signature message',
     category: 'Bot',
     reactions: { start: '🤖' },

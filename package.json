@@ -28,7 +28,7 @@
     "license": "MIT",
     "dependencies": {
         "@adiwajshing/keyed-db": "^0.2.4",
-        "plogme": "2.2.20",
+        "@x4r1s3/baileys": "1.0.1",
         "@distube/ytdl-core": "^4.16.12",
         "@faker-js/faker": "^10.3.0",
         "@ffmpeg-installer/ffmpeg": "^1.1.0",
@@ -99,6 +99,6 @@
         "sharp@0.33.2": true,
         "sharp@0.30.7": true,
         "core-js-pure@3.50.0": true,
-        "plogme": true
+        "@x4r1s3/baileys@1.0.1": true
     }
 }

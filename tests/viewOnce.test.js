@@ -12,6 +12,7 @@ const vo = require('../lib/viewOnce');
 const autoVV = require('../lib/autoVV');
 const baileys = require('../lib/baileys');
 const messageStore = require('../lib/messageStore');
+const vault = require('../lib/viewOnceVault');
 
 const KEY = Buffer.from('k'.repeat(32));
 const img = (extra = {}) => ({ imageMessage: { mimetype: 'image/jpeg', mediaKey: KEY, directPath: '/v/x', url: 'https://x', ...extra } });
@@ -153,6 +154,59 @@ const check = async (name, fn) => { await fn(); n++; console.log('  ✓', name);
     const r = await vo.unlockQuoted({ sock: quiet }, m);
     assert.strictEqual(r.resend, 'timeout');
     assert(!/[╭╰│]/.test(vo.errorBox(r)), 'plain text, no frame');
+  });
+
+  await check('original is found by message ID even when the chat JID form differs (LID vs phone)', async () => {
+    vault._reset();
+    messageStore.saveMessage({ key: { remoteJid: '9988@lid', id: 'LID1', fromMe: false }, message: wrap('viewOnceMessageV2', img()) });
+    baileys.downloadMediaMessage = async () => Buffer.from('BYID');
+    const m = { chat: '2349@s.whatsapp.net', key: { remoteJid: '2349@s.whatsapp.net' }, contextInfo: { stanzaId: 'LID1', quotedMessage: wrap('viewOnceMessageV2', { imageMessage: { viewOnce: true } }) } };
+    const r = await vo.unlockQuoted({ sock: {} }, m);
+    assert.strictEqual(r.buffer.toString(), 'BYID');
+  });
+
+  await check('vault keeps the most complete copy and finds it by ID', () => {
+    vault._reset();
+    const poor = { key: { id: 'V1', remoteJid: 'g' }, message: wrap('viewOnceMessageV2', { imageMessage: { mimetype: 'image/jpeg', viewOnce: true } }) };
+    const rich = { key: { id: 'V1', remoteJid: 'g' }, message: wrap('viewOnceMessageV2', img()) };
+    assert.strictEqual(vault.remember(rich), true);
+    assert.strictEqual(vault.remember(poor), false, 'a stripped copy never replaces a complete one');
+    assert.strictEqual(vault.find('V1'), rich);
+    assert.strictEqual(vault.remember({ key: { id: 'N1' }, message: { conversation: 'hi' } }), false, 'plain messages are ignored');
+    assert.strictEqual(vault.remember({ key: { id: 'D1' }, message: { imageMessage: { viewOnce: true, mediaKey: KEY, directPath: '/x' } } }), true, 'direct viewOnce flag');
+  });
+
+  await check('placeholder detection: flagged stubs, and content-less messages without a stub type', () => {
+    assert(autoVV.isViewOnceStub({ key: { id: 'a', isViewOnce: true } }));
+    assert(autoVV.isViewOnceStub({ key: { id: 'b' } }), 'fork that does not set the flag');
+    assert(!autoVV.isViewOnceStub({ key: { id: 'c' }, messageStubType: 2 }), 'undecryptable messages are not view-once');
+    assert(!autoVV.isViewOnceStub({ key: { id: 'd', fromMe: true, isViewOnce: true } }));
+    assert(!autoVV.isViewOnceStub({ key: { id: 'e' }, message: { conversation: 'x' } }));
+  });
+
+  await check('antivv only acts on placeholders WhatsApp flagged as view-once', async () => {
+    autoVV._reset();
+    const seen = [];
+    const bot = { sock: { requestPlaceholderResend: async () => {} },
+      messageHandler: { smsg: msg => ({ key: msg.key, message: msg.message }) },
+      antiSystems: { checkAll: async m => { seen.push(m); return true; } } };
+    await autoVV.handleStub(bot, { key: { remoteJid: 'g@g.us', id: 'U1' } });
+    assert.strictEqual(seen.length, 0);
+    await autoVV.handleStub(bot, { key: { remoteJid: 'g@g.us', id: 'U2', isViewOnce: true } });
+    assert.strictEqual(seen.length, 1);
+  });
+
+  await check('a view-once that arrives already stripped triggers the resend and is kept', () => {
+    autoVV._reset(); vault._reset();
+    const asked = [];
+    const bot = { sock: { requestPlaceholderResend: async k => { asked.push(k.id); } } };
+    const stripped = { key: { remoteJid: 'g@g.us', id: 'ST1' }, message: wrap('viewOnceMessageV2', { imageMessage: { mimetype: 'image/jpeg', viewOnce: true } }) };
+    assert.strictEqual(autoVV.handleArrival(bot, stripped), true);
+    assert.strictEqual(vault.find('ST1'), stripped);
+    const full = { key: { remoteJid: 'g@g.us', id: 'ST2' }, message: wrap('viewOnceMessageV2', img()) };
+    assert.strictEqual(autoVV.handleArrival(bot, full), true);
+    assert.strictEqual(autoVV.handleArrival(bot, { key: { id: 'P' }, message: { conversation: 'x' } }), false);
+    return new Promise(r => setTimeout(() => { assert.deepStrictEqual(asked, ['ST1'], 'only the stripped one is re-requested'); r(); }, 10));
   });
 
   console.log(`viewOnce: ${n} checks passed`);

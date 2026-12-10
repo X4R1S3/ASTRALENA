@@ -63,6 +63,8 @@ _pm2Boot.installPrefix();
         /^Your pairing code is/i, /^Enter it on your phone to link/i,
         /^Pairing code (request )?failed/i,
         /^WhatsApp logged out; clearing/i, /^Could not clear session dir/i,
+        // link + view-once debug lines (lib/debugLog.js) — screenshot these
+        /^\[DEBUG-(CONN|VV)\]/,
     ];
     const FATAL = [/^❌/, /^\s+- /, /^Edit config\.json/, /^Boot attempt/, /^Fatal:/];
     const SESSION = /(prekey bundle|closing (open )?session|removing old closed session|opening session|migrating session|session already (open|closed))/i;

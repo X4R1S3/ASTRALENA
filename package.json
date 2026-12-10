@@ -34,7 +34,6 @@
         "@google/generative-ai": "^0.24.1",
         "@hapi/boom": "^10.0.1",
         "@napi-rs/canvas": "^0.1.53",
-        "@x4r1s3/baileys": "1.0.2",
         "adm-zip": "^0.5.16",
         "archiver": "^7.0.1",
         "axios": "^1.13.5",
@@ -100,7 +99,6 @@
         "sharp@0.33.2": true,
         "sharp@0.30.7": true,
         "core-js-pure@3.50.0": true,
-        "@x4r1s3/baileys@1.0.2": true,
         "plogme@2.2.24": true
     }
 }

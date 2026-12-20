@@ -1,6 +1,5 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
-const { box } = require('../../lib/viewOnce');
 
 module.exports = {
     name: 'theme',
@@ -16,15 +15,19 @@ module.exports = {
         try {
             const r = await ct.resolveAllowedTarget(bot, m, [...args]);
             const clean = r.args.filter(a => !/^--(?:dark|light)$/i.test(String(a)));
-            if (!clean.length || (clean.length === 1 && /^list$/i.test(clean[0]))) {
-                return reply(box('CHAT THEMES 🎨', ...ct.listThemes(), '', `Example: ${prefix}theme emerald`));
+            if (clean.length === 1 && /^list$/i.test(clean[0])) {
+                return reply(`Available colour-scheme themes:\n${ct.listThemes().join('\n')}`);
+            }
+            if (!clean.length) {
+                return reply(`Available themes:\n${ct.listThemes().join('\n')}\n\nExample: ${prefix}theme emerald`);
             }
             const id = ct.resolveTheme(clean.join(' '));
-            if (!id) return reply(box('THEME', '✘ Unknown theme.', `Try a name, a full colour-scheme ID, or ${prefix}theme list.`));
+            if (!id) return reply(`Unknown theme. Try a name, a full colour-scheme ID, or ${prefix}theme list.`);
             await ct.sendChatTheme(bot.sock, r.target, ct.themePayload(id).chatTheme);
-            return reply(box('THEME 🎨', `✓ Chat theme changed to ${id}`, ...(r.remote ? [`Chat: ${r.target}`] : [])));
+            return reply(`Chat theme changed to ${id}${r.remote ? ` for ${r.target}` : ''}.`);
         } catch (e) {
-            return reply(box('THEME', `✘ Chat theme failed: ${e.message}`));
+            console.error('[theme]', e);
+            return reply(`✘ Chat theme failed: ${e.message}`);
         }
     },
 };

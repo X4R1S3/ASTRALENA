@@ -14,7 +14,7 @@ let n = 0;
 const check = async (name, fn) => { await fn(); n++; console.log('  ✓', name); };
 
 const msg = { chat: '123@s.whatsapp.net', sender: '1@s.whatsapp.net', key: { id: 't' } };
-function harness({ owner = false, nativeProto = false } = {}) {
+function harness({ owner = false, nativeProto = false, encodeProto = false } = {}) {
   const sent = [], relayed = [], replies = [];
   baileys.proto = nativeProto ? {
     Message: {
@@ -22,7 +22,7 @@ function harness({ owner = false, nativeProto = false } = {}) {
       ChatThemeSetting: { fromObject: o => o },
       ChatSolidColorWallpaper: { fromObject: o => o },
     },
-  } : { Message: {} };
+  } : encodeProto ? { Message: { encode: m => ({ finish: () => Buffer.from('ORIG:' + Object.keys(m).join(',')) }) } } : { Message: {} };
   baileys.generateMessageIDV2 = () => 'MSGID';
   const sock = {
     user: { id: 'bot@s.whatsapp.net' },
@@ -45,7 +45,7 @@ function harness({ owner = false, nativeProto = false } = {}) {
   await check('list output for every command, nothing sent', async () => {
     for (const c of [theme, chattheme, bubble, background]) {
       const h = harness(); await c.execute(h.bot, msg, h.args(['list']));
-      assert(/THEMES|BUBBLES|BACKGROUND/.test(h.replies[0])); assert.strictEqual(h.sent.length + h.relayed.length, 0);
+      assert(/Available|supports/.test(h.replies[0])); assert.strictEqual(h.sent.length + h.relayed.length, 0);
     }
   });
 
@@ -167,6 +167,81 @@ function harness({ owner = false, nativeProto = false } = {}) {
     await testwp.execute(h.bot, msg, h.args(['bogus']));
     assert(/Unknown theme ID/.test(h.replies.at(-1)));
     assert.strictEqual(testwp.ownerOnly, true); assert.strictEqual(wpids.ownerOnly, true);
+  });
+
+  // ── hand-encoded protobuf (library proto without ChatThemeSetting) ──────────
+  // Minimal protobuf reader used to verify the bytes against WhatsApp's field numbers.
+  const readVarint = (b, o) => { let v = 0n, sh = 0n, i = o; for (;;) { const x = b[i++]; v |= BigInt(x & 0x7f) << sh; if (!(x & 0x80)) break; sh += 7n; } return [v, i]; };
+  function fields(buf) {
+    const out = []; let o = 0;
+    while (o < buf.length) {
+      let tag; [tag, o] = readVarint(buf, o);
+      const field = Number(tag >> 3n), wire = Number(tag & 7n);
+      if (wire === 0) { let v; [v, o] = readVarint(buf, o); out.push({ field, v }); }
+      else if (wire === 2) { let l; [l, o] = readVarint(buf, o); out.push({ field, b: buf.subarray(o, o + Number(l)) }); o += Number(l); }
+      else if (wire === 5) { out.push({ field, f: buf.readFloatLE(o) }); o += 4; }
+      else throw new Error('wire ' + wire);
+    }
+    return out;
+  }
+  const one = (list, f) => list.find(x => x.field === f);
+
+  await check('wire format: colour scheme -> Message.protocolMessage{ type 34, chatThemeSetting{ id } }', () => {
+    const msgF = fields(ct.encodeThemeMessage({ settingTimestampMs: 1766229000000, colorSchemeId: 'Emerald@Minimal' }));
+    assert.strictEqual(msgF.length, 1); assert.strictEqual(msgF[0].field, 12);
+    const pm = fields(msgF[0].b);
+    assert.strictEqual(one(pm, 2).v, 34n);
+    const st = fields(one(pm, 30).b);
+    assert.strictEqual(one(st, 3).b.toString(), 'Emerald@Minimal');
+    assert.strictEqual(one(st, 1).v, 1766229000000n);
+  });
+
+  await check('wire format: solid colour, custom image and animated wallpaper fields', () => {
+    const pm = fields(one(fields(ct.encodeThemeMessage({ settingTimestampMs: 1, solidColor: { colorLight: '#FFE8F5E9', colorDark: '#FF04120D', isDoodleEnabled: true } })), 12).b);
+    const solid = fields(one(fields(one(pm, 30).b), 11).b);
+    assert.deepStrictEqual([one(solid, 1).b.toString(), one(solid, 2).b.toString(), one(solid, 3).v], ['#FFE8F5E9', '#FF04120D', 1n]);
+    const ci = fields(one(fields(one(fields(one(fields(ct.encodeThemeMessage({ settingTimestampMs: 1, customImage: { directPath: '/v/p', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s'), dimLevel: 0.5 } }), ), 12).b), 30).b), 13).b);
+    assert.deepStrictEqual([one(ci, 1).b.toString(), one(ci, 2).b.toString(), one(ci, 3).b.toString(), one(ci, 4).b.toString(), one(ci, 5).f], ['/v/p', 'k', 'e', 's', 0.5]);
+    const an = fields(one(fields(one(fields(one(fields(ct.encodeThemeMessage({ settingTimestampMs: 1, animatedWallpaper: { animatedWallpaperId: 'AW1', dimLevel: 0.25 } })), 12).b), 30).b), 14).b);
+    assert.deepStrictEqual([one(an, 1).b.toString(), one(an, 2).f], ['AW1', 0.25]);
+  });
+
+  await check('proto without ChatThemeSetting: theme is relayed as hand-encoded bytes', async () => {
+    const h = harness({ encodeProto: true });
+    await theme.execute(h.bot, msg, h.args(['emerald']));
+    assert.strictEqual(h.sent.length, 0); assert.strictEqual(h.relayed.length, 1);
+    const [jid, message, opts] = h.relayed[0];
+    assert.strictEqual(jid, msg.chat); assert.strictEqual(opts.messageId, 'MSGID');
+    assert.strictEqual(message.protocolMessage.type, 34);
+    // the library's encoder is now hooked: our message encodes to the raw bytes...
+    const bytes = Buffer.from(baileys.proto.Message.encode(message).finish());
+    const st = fields(one(fields(one(fields(bytes), 12).b), 30).b);
+    assert.strictEqual(one(st, 3).b.toString(), 'Emerald@Minimal');
+    // ...and every other message still goes through the library's own encoder
+    assert.strictEqual(baileys.proto.Message.encode({ conversation: 'hi' }).finish().toString(), 'ORIG:conversation');
+    assert(/Chat theme changed to Emerald@Minimal\./.test(h.replies[0]));
+  });
+
+  await check('own-device copy (deviceSentMessage) also carries the theme setting', async () => {
+    const h = harness({ encodeProto: true });
+    await chattheme.execute(h.bot, msg, h.args(['emerald']));
+    const message = h.relayed[0][1];
+    const wrapped = { deviceSentMessage: { destinationJid: msg.chat, message }, messageContextInfo: {} };
+    const out = Buffer.from(baileys.proto.Message.encode(wrapped).finish());
+    assert(out.subarray(0, 5).toString() === 'ORIG:');
+    const tail = out.subarray(out.indexOf(Buffer.from([0xfa, 0x01])));     // field 31, wire 2
+    const dev = fields(one(fields(tail), 31).b);
+    const st = fields(one(fields(one(fields(one(dev, 2).b), 12).b), 30).b);
+    assert.strictEqual(one(fields(one(st, 11).b), 1).b.toString(), '#FFE8F5E9');
+  });
+
+  await check('replies are plain text: no box frames anywhere', async () => {
+    for (const c of [theme, chattheme, bubble, background, testwp, wpids]) {
+      for (const a of [['list'], ['nope'], []]) {
+        const h = harness(); await c.execute(h.bot, msg, h.args(a));
+        for (const r of h.replies) assert(!/[╭╰│❍]/.test(r), `${c.name}: ${r}`);
+      }
+    }
   });
 
   console.log(`chatTheme: ${n} checks passed`);

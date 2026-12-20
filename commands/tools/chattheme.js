@@ -1,6 +1,5 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
-const { box } = require('../../lib/viewOnce');
 
 module.exports = {
     name: 'chattheme',
@@ -16,16 +15,17 @@ module.exports = {
         try {
             const r = await ct.resolveAllowedTarget(bot, m, [...args]);
             if (r.args.length === 1 && /^list$/i.test(r.args[0])) {
-                return reply(box('SOLID THEMES 🎨', ct.listBubblePresets().join(', '), '', 'Doodles are always enabled by chattheme.'));
+                return reply(`Available solid-colour themes:\n${ct.listBubblePresets().join(', ')}\n\nDoodles are always enabled by ${prefix}chattheme.`);
             }
             const requested = r.args.join(' ').trim() || 'default';
             const solidColor = ct.parseBubbleCustomization(r.args);
-            if (!solidColor) return reply(box('CHATTHEME', '✘ Unknown solid-colour theme.', `Choose: ${ct.listBubblePresets().join(', ')}`, `or use ${prefix}chattheme list.`));
+            if (!solidColor) return reply(`Unknown solid-colour theme. Choose: ${ct.listBubblePresets().join(', ')} or use ${prefix}chattheme list.`);
             solidColor.isDoodleEnabled = true;
             await ct.sendChatTheme(bot.sock, r.target, ct.bubblePayload(solidColor).chatTheme);
-            return reply(box('CHATTHEME 🎨', `✓ Solid theme applied: ${requested.toLowerCase()}`, 'Doodles enabled', ...(r.remote ? [`Chat: ${r.target}`] : [])));
+            return reply(`Solid chat theme applied: ${requested.toLowerCase()} (doodles enabled)${r.remote ? ` for ${r.target}` : ''}.`);
         } catch (e) {
-            return reply(box('CHATTHEME', `✘ Solid chat theme update failed: ${e.message}`));
+            console.error('[chattheme]', e);
+            return reply(`✘ Solid chat theme update failed: ${e.message}`);
         }
     },
 };

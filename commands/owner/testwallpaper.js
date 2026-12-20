@@ -1,6 +1,5 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
-const { box } = require('../../lib/viewOnce');
 
 module.exports = {
     name: 'testwallpaper',
@@ -20,15 +19,15 @@ module.exports = {
             if (!id) return reply(`Usage: ${prefix}testwallpaper animated <real animated wallpaper ID>`);
             try {
                 await ct.sendChatTheme(bot.sock, m.chat, { animatedWallpaper: { id, dimLevel: 0.25 } });
-                return reply(box('TESTWALLPAPER', `✓ Animated wallpaper payload sent for ID: ${id}`));
-            } catch (e) { return reply(box('TESTWALLPAPER', `✘ Animated wallpaper failed: ${e.message}`)); }
+                return reply(`Animated wallpaper payload sent for ID: ${id}`);
+            } catch (e) { return reply(`✘ Animated wallpaper failed: ${e.message}`); }
         }
 
         const selected = ct.findFamily(action);
         if (!selected) return reply(`Unknown theme ID. Use ${prefix}wallpaperids first.`);
         try {
             await ct.sendChatTheme(bot.sock, m.chat, { chatThemeId: selected });
-            return reply(box('TESTWALLPAPER', `✓ Chat theme payload sent: ${selected} (${ct.familyWireId(selected)})`));
-        } catch (e) { return reply(box('TESTWALLPAPER', `✘ Chat theme failed: ${e.message}`)); }
+            return reply(`Chat theme payload sent: ${selected} (${ct.familyWireId(selected)})`);
+        } catch (e) { return reply(`✘ Chat theme failed: ${e.message}`); }
     },
 };

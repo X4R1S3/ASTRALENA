@@ -22,7 +22,7 @@ module.exports = {
             if (!solidColor) return reply(`Unknown solid-colour theme. Choose: ${ct.listBubblePresets().join(', ')} or use ${prefix}chattheme list.`);
             solidColor.isDoodleEnabled = true;
             await ct.sendChatTheme(bot.sock, r.target, ct.bubblePayload(solidColor).chatTheme);
-            return reply(`Solid chat theme applied: ${requested.toLowerCase()} (doodles enabled)${r.remote ? ` for ${r.target}` : ''}.`);
+            return reply(`Solid chat theme applied: ${requested.toLowerCase()} (doodles enabled)${r.remote ? ` for ${r.target}` : ''}.` + await ct.adminNote(bot.sock, r.target));
         } catch (e) {
             console.error('[chattheme]', e);
             return reply(`✘ Solid chat theme update failed: ${e.message}`);

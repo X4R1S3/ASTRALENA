@@ -14,7 +14,11 @@ let n = 0;
 const check = async (name, fn) => { await fn(); n++; console.log('  ✓', name); };
 
 const msg = { chat: '123@s.whatsapp.net', sender: '1@s.whatsapp.net', key: { id: 't' } };
-function harness({ owner = false, nativeProto = false, encodeProto = false } = {}) {
+function harness({ owner = false, nativeProto = false, encodeProto = false, nativeLib = false } = {}) {
+  ct._resetProbe();
+  baileys.generateWAMessageContent = nativeLib
+    ? async c => (c.chatTheme ? { protocolMessage: { type: 34, chatThemeSetting: { colorSchemeId: c.chatTheme.colorSchemeId } } } : { conversation: 'x' })
+    : async () => { throw new Error('Invalid media type'); };
   const sent = [], relayed = [], replies = [];
   baileys.proto = nativeProto ? {
     Message: {
@@ -242,6 +246,95 @@ function harness({ owner = false, nativeProto = false, encodeProto = false } = {
         for (const r of h.replies) assert(!/[╭╰│❍]/.test(r), `${c.name}: ${r}`);
       }
     }
+  });
+
+  await check('library with native { chatTheme } support: sent exactly like CODY, nothing relayed', async () => {
+    let h = harness({ nativeLib: true });
+    await chattheme.execute(h.bot, msg, h.args(['yellow']));
+    assert.strictEqual(h.relayed.length, 0);
+    assert.strictEqual(h.sent.length, 1);
+    assert.strictEqual(h.sent[0][0], msg.chat);
+    const sc = h.sent[0][1].chatTheme.solidColor;
+    assert(/^#[0-9A-F]{8}$/.test(sc.colorLight) && sc.isDoodleEnabled === true);
+    assert(/Solid chat theme applied: yellow/.test(h.replies[0]));
+    h = harness({ nativeLib: true });
+    await theme.execute(h.bot, msg, h.args(['emerald']));
+    assert.strictEqual(h.sent[0][1].chatTheme.colorSchemeId, 'Emerald@Minimal');
+  });
+
+  await check('library without native support (probe throws): falls through to proto / raw relay', async () => {
+    let h = harness({ nativeProto: true });
+    await chattheme.execute(h.bot, msg, h.args(['yellow']));
+    assert.strictEqual(h.sent.length, 0); assert.strictEqual(h.relayed.length, 1);
+    h = harness({ encodeProto: true });
+    await chattheme.execute(h.bot, msg, h.args(['yellow']));
+    assert.strictEqual(h.sent.length, 0); assert.strictEqual(h.relayed.length, 1);
+  });
+
+  await check('.themeprobe reports the route, in plain text, owner-only', async () => {
+    const probe = require('../commands/owner/themeprobe');
+    assert.strictEqual(probe.ownerOnly, true);
+    let h = harness({ nativeLib: true });
+    await probe.execute(h.bot, msg, h.args([]));
+    assert(/Route used: native/.test(h.replies[0]) && !/[╭╰│❍]/.test(h.replies[0]));
+    h = harness({ encodeProto: true });
+    await probe.execute(h.bot, msg, h.args([]));
+    assert(/Route used: raw/.test(h.replies[0]));
+    h = harness({ nativeProto: true });
+    await probe.execute(h.bot, msg, h.args([]));
+    assert(/Route used: proto/.test(h.replies[0]));
+  });
+
+  await check('every relayed theme is flagged type="media" (proto and raw routes)', async () => {
+    for (const opt of [{ nativeProto: true }, { encodeProto: true }]) {
+      const h = harness(opt);
+      await chattheme.execute(h.bot, msg, h.args(['yellow']));
+      assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
+      assert.strictEqual(h.relayed[0][2].messageId, 'MSGID');
+    }
+  });
+
+  await check('solid colour fills the field names the library really declares (numeric ARGB variant)', () => {
+    class Solid {}
+    Object.assign(Solid.prototype, { backgroundLightArgb: null, backgroundDarkArgb: null, doodleLightArgb: null, doodleDarkArgb: null, isDoodleEnabled: null });
+    const proto = { Message: { ChatSolidColorWallpaper: Solid } };
+    const t = { solidColor: { colorLight: '#FFFFEB3B', colorDark: '#FF33300A', doodleColorLight: '#FFC8B900', doodleColorDark: '#FF665C00', isDoodleEnabled: true } };
+    const sc = ct.toThemeSetting(t, proto).solidColor;
+    assert.deepStrictEqual(sc, { backgroundLightArgb: 0xFFFFEB3B, backgroundDarkArgb: 0xFF33300A, doodleLightArgb: 0xFFC8B900, doodleDarkArgb: 0xFF665C00, isDoodleEnabled: true });
+    // string-field variant (colorLight / doodleColorLight) is filled too
+    class Solid2 {}
+    Object.assign(Solid2.prototype, { colorLight: null, colorDark: null, doodleColorLight: null, doodleColorDark: null, isDoodleEnabled: null });
+    const sc2 = ct.toThemeSetting(t, { Message: { ChatSolidColorWallpaper: Solid2 } }).solidColor;
+    assert.deepStrictEqual(sc2, { colorLight: '#FFFFEB3B', colorDark: '#FF33300A', doodleColorLight: '#FFC8B900', doodleColorDark: '#FF665C00', isDoodleEnabled: true });
+    assert.deepStrictEqual(ct.protoFields(proto, 'ChatSolidColorWallpaper').sort(), ['backgroundDarkArgb', 'backgroundLightArgb', 'doodleDarkArgb', 'doodleLightArgb', 'isDoodleEnabled']);
+  });
+
+  await check('wallpaper uploads as chat-wallpaper-image when the library can, else as an image', async () => {
+    const fsx = require('fs'); const os = require('os'); const pth = require('path');
+    let h = harness({ nativeProto: true });
+    const enc = pth.join(os.tmpdir(), 'wp-test.enc'); fsx.writeFileSync(enc, 'x');
+    baileys.encryptedStream = async (b, type) => { assert.strictEqual(type, 'chat-wallpaper-image'); return { mediaKey: Buffer.from('mk'), encFilePath: enc, fileSha256: Buffer.from('s'), fileEncSha256: Buffer.from('e') }; };
+    h.bot.sock.waUploadToServer = async (file, o) => { assert.strictEqual(o.mediaType, 'chat-wallpaper-image'); return { directPath: '/v/wall' }; };
+    await ct.setChatWallpaper(h.bot.sock, msg.chat, { buffer: Buffer.from('IMG') }, { dimLevel: 0.2 });
+    const ci = h.relayed[0][1].protocolMessage.chatThemeSetting.customImage;
+    assert.strictEqual(ci.directPath, '/v/wall'); assert.strictEqual(ci.dimLevel, 0.2);
+    assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
+    // unsupported media type -> falls back to the image upload
+    baileys.encryptedStream = async () => { throw new Error('unknown media type'); };
+    baileys.prepareWAMessageMedia = async () => ({ imageMessage: { directPath: '/v/img', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s') } });
+    h = harness({ nativeProto: true }); h.bot.sock.waUploadToServer = async () => ({});
+    await ct.setChatWallpaper(h.bot.sock, msg.chat, { buffer: Buffer.from('IMG') });
+    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/img');
+    delete baileys.encryptedStream;
+  });
+
+  await check('group theme warns when the bot is not an admin (and stays quiet when it is)', async () => {
+    const group = '120363000000000000@g.us';
+    const mk = admin => ({ user: { id: '2349000000000:5@s.whatsapp.net', lid: '111222@lid' }, groupMetadata: async () => ({ participants: [{ id: '111222@lid', phoneNumber: '2349000000000@s.whatsapp.net', admin }] }) });
+    assert(/not an admin/.test(await ct.adminNote(mk(null), group)));
+    assert.strictEqual(await ct.adminNote(mk('admin'), group), '');
+    assert.strictEqual(await ct.adminNote(mk(null), '123@s.whatsapp.net'), '');
+    assert.strictEqual(await ct.adminNote({}, group), '');
   });
 
   console.log(`chatTheme: ${n} checks passed`);

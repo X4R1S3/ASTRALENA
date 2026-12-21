@@ -24,7 +24,7 @@ module.exports = {
             const id = ct.resolveTheme(clean.join(' '));
             if (!id) return reply(`Unknown theme. Try a name, a full colour-scheme ID, or ${prefix}theme list.`);
             await ct.sendChatTheme(bot.sock, r.target, ct.themePayload(id).chatTheme);
-            return reply(`Chat theme changed to ${id}${r.remote ? ` for ${r.target}` : ''}.`);
+            return reply(`Chat theme changed to ${id}${r.remote ? ` for ${r.target}` : ''}.` + await ct.adminNote(bot.sock, r.target));
         } catch (e) {
             console.error('[theme]', e);
             return reply(`✘ Chat theme failed: ${e.message}`);

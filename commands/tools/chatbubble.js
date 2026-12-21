@@ -21,7 +21,7 @@ module.exports = {
             const solidColor = ct.parseBubbleCustomization(r.args);
             if (!solidColor) return reply(`Unknown bubble preset. Choose: ${ct.listBubblePresets().join(', ')} or use ${prefix}chatbubble list.`);
             await ct.sendChatTheme(bot.sock, r.target, ct.bubblePayload(solidColor).chatTheme);
-            return reply(`Chat bubbles changed to ${requested.toLowerCase()}${r.remote ? ` for ${r.target}` : ''}.`);
+            return reply(`Chat bubbles changed to ${requested.toLowerCase()}${r.remote ? ` for ${r.target}` : ''}.` + await ct.adminNote(bot.sock, r.target));
         } catch (e) {
             console.error('[chatbubble]', e);
             return reply(`✘ Chat bubble update failed: ${e.message}`);

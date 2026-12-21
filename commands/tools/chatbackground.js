@@ -21,7 +21,7 @@ module.exports = {
             const source = await ct.getWallpaperSource(m, r.args);
             if (!source) return reply(`Send an image URL or reply to an image with ${prefix}chatbackground. Optional: dim=0.3 to dim the wallpaper.`);
             await ct.setChatWallpaper(bot.sock, r.target, source, { dimLevel: ct.parseDimLevel(r.args) });
-            return reply(`Chat wallpaper updated${r.remote ? ` for ${r.target}` : ''}.`);
+            return reply(`Chat wallpaper updated${r.remote ? ` for ${r.target}` : ''}.` + await ct.adminNote(bot.sock, r.target));
         } catch (e) {
             console.error('[chatbackground]', e);
             return reply(`✘ Chat wallpaper failed: ${e.message}`);

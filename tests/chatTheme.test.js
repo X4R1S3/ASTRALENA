@@ -262,6 +262,23 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.sent[0][1].chatTheme.colorSchemeId, 'Emerald@Minimal');
   });
 
+  await check('native support does not swallow custom wallpaper payloads', async () => {
+    const h = harness({ nativeLib: true, nativeProto: true });
+    await ct.sendChatTheme(h.bot.sock, msg.chat, {
+      customImage: {
+        directPath: '/v/wall',
+        mediaKey: Buffer.from('k'),
+        fileEncSha256: Buffer.from('e'),
+        fileSha256: Buffer.from('s'),
+        dimLevel: 0.25,
+      },
+    });
+    assert.strictEqual(h.sent.length, 0);
+    assert.strictEqual(h.relayed.length, 1);
+    assert.strictEqual(h.relayed[0][1].protocolMessage.type, 34);
+    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/wall');
+  });
+
   await check('library without native support (probe throws): falls through to proto / raw relay', async () => {
     let h = harness({ nativeProto: true });
     await chattheme.execute(h.bot, msg, h.args(['yellow']));

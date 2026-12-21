@@ -256,6 +256,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.sent[0][0], msg.chat);
     const sc = h.sent[0][1].chatTheme.solidColor;
     assert(/^#[0-9A-F]{8}$/.test(sc.colorLight) && sc.isDoodleEnabled === true);
+    assert.deepStrictEqual(h.sent[0][2].additionalAttributes, { type: 'media' });
     assert(/Solid chat theme applied: yellow/.test(h.replies[0]));
     h = harness({ nativeLib: true });
     await theme.execute(h.bot, msg, h.args(['emerald']));

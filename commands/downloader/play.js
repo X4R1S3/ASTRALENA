@@ -41,19 +41,31 @@ module.exports = {
             const videoId = id || ytsa.videoId || extractYouTubeId(ytsa.url);
             const url = ytsa.url || `https://www.youtube.com/watch?v=${videoId}`;
 
-            // 1. Converter providers first (works on hosts where YouTube blocks yt-dlp)
-            // 2. social-dl as the fallback
+            // Prefer the same shared downloader used by the other ASTRALENA
+            // YouTube commands. Keep the converter as a fallback for hosts where
+            // YouTube blocks the bundled yt-dlp engine.
             let audio = null;
             try {
-                audio = await getYouTubeAudio(videoId);
+                media = await fetchMedia(url, { platform: 'youtube', audioOnly: true });
             } catch (err) {
-                console.warn('[play] converters failed, trying social-dl:', err.message);
-                media = await fetchMedia(url, { audioOnly: true });
+                console.warn('[play] shared downloader failed, trying converters:', err.message);
+                audio = await getYouTubeAudio(videoId);
             }
 
             const stamp = ytsa.duration?.timestamp || ytsa.timestamp || '?';
             const cap = `*${ytsa.title}*\n\n00:00 ───◁ㅤ ❚❚ ㅤ▷─── ${stamp} ♡`;
             const thumb = ytsa.thumbnail || ytsa.image;
+            const preview = thumb ? {
+                externalAdReply: {
+                    title: ytsa.title,
+                    body: cap,
+                    mediaType: 1,
+                    thumbnailUrl: thumb,
+                    sourceUrl: url,
+                    renderLargerThumbnail: true,
+                    showAdAttribution: false,
+                },
+            } : undefined;
 
             // 1. Thumbnail WITH the caption
             if (thumb) {
@@ -71,10 +83,14 @@ module.exports = {
                     audio: audio.buffer,
                     mimetype: 'audio/mpeg',
                     ptt: false,
-                    fileName: `${safeName(ytsa.title, 'song')}.mp3`
+                    fileName: `${safeName(ytsa.title, 'song')}.mp3`,
+                    ...(preview ? { contextInfo: preview } : {}),
                 }, { quoted: m });
             } else {
-                await sendMedia(sock, m, media, { name: safeName(ytsa.title, 'song') });
+                await sendMedia(sock, m, media, {
+                    name: safeName(ytsa.title, 'song'),
+                    contextInfo: preview,
+                });
             }
 
         } catch (err) {

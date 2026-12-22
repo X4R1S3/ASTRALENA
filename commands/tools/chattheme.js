@@ -6,7 +6,7 @@ module.exports = {
     aliases: ['solidtheme', 'doodletheme'],
     category: 'tools',
     description: 'Apply a solid-colour chat theme with doodles enabled',
-    usage: '.chattheme [jid/lid/group-link] <preset|list> [--dark|--light] [light=#... dark=#...]',
+    usage: '.chattheme [jid/lid/group-link] <preset|colour|#hex|list> [dark-colour] [--dark|--light] [nodoodle] [light=#... dark=#...]',
     reactions: { start: '🎨' },
 
     async execute(bot, m, args) {
@@ -15,14 +15,18 @@ module.exports = {
         try {
             const r = await ct.resolveAllowedTarget(bot, m, [...args]);
             if (r.args.length === 1 && /^list$/i.test(r.args[0])) {
-                return reply(`Available solid-colour themes:\n${ct.listBubblePresets().join(', ')}\n\nDoodles are always enabled by ${prefix}chattheme.`);
+                return reply(`Available solid-colour themes:\n${ct.listBubblePresets().join(', ')}\n\nMore colours: ${Object.keys(ct.VORTEX_COLORS).filter(c => c !== 'gray').join(', ')} or any #hex\nLight + dark: ${prefix}chattheme blue navy\nDoodles are on by default; add nodoodle for a flat colour.`);
             }
             const requested = r.args.join(' ').trim() || 'default';
-            const solidColor = ct.parseBubbleCustomization(r.args);
-            if (!solidColor) return reply(`Unknown solid-colour theme. Choose: ${ct.listBubblePresets().join(', ')} or use ${prefix}chattheme list.`);
-            solidColor.isDoodleEnabled = true;
+            const spec = ct.parseSolidSpec(r.args.length ? r.args : ['default'], { vortexFirst: false });
+            if (spec?.error) return reply(`That dark colour is not valid. Use a colour name or hex, like ${prefix}chattheme blue navy`);
+            if (!spec) return reply(`Unknown solid-colour theme. Choose: ${ct.listBubblePresets().join(', ')}, a colour name, or a #hex, or use ${prefix}chattheme list.`);
+            const solidColor = spec.solidColor;
+            const flat = r.args.some(a => /^(nodoodle|no-doodle|plain|flat)$/i.test(String(a)));
+            solidColor.isDoodleEnabled = !flat;
+            if (await ct.groupEditBlocked(bot.sock, r.target)) return reply(ct.GROUP_BLOCK_MESSAGE);
             await ct.sendChatTheme(bot.sock, r.target, ct.bubblePayload(solidColor).chatTheme);
-            return reply(`Solid chat theme applied: ${requested.toLowerCase()} (doodles enabled)${r.remote ? ` for ${r.target}` : ''}.` + await ct.adminNote(bot.sock, r.target));
+            return reply(`Solid chat theme applied: ${requested.toLowerCase()} (${flat ? 'flat, no doodle' : 'doodles enabled'})${r.remote ? ` for ${r.target}` : ''}.`);
         } catch (e) {
             console.error('[chattheme]', e);
             return reply(`✘ Solid chat theme update failed: ${e.message}`);

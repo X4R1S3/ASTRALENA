@@ -2,6 +2,7 @@
 const ct = require('../../lib/chatTheme');
 
 // Named chatbackground (not "background") to avoid clashing with other commands.
+// Same wallpaper pipeline as Vortex's .setwallpaper (portrait-fit, saved for .getwallpaper).
 module.exports = {
     name: 'chatbackground',
     aliases: ['chatwallpaper', 'wallpaperchat'],
@@ -18,10 +19,19 @@ module.exports = {
             if (r.args.length === 1 && /^list$/i.test(r.args[0])) {
                 return reply('Chat background supports direct http(s) image URLs, replied images, and dim=0 through dim=1.');
             }
-            const source = await ct.getWallpaperSource(m, r.args);
+            let source = null;
+            const img = await ct.downloadCommandImage(m);
+            if (img.present) {
+                if (!img.buffer) return reply('Could not download that image. Try again with a fresh copy.');
+                source = img.buffer;
+            } else {
+                source = await ct.getWallpaperSource(m, r.args);
+            }
             if (!source) return reply(`Send an image URL or reply to an image with ${prefix}chatbackground. Optional: dim=0.3 to dim the wallpaper.`);
-            await ct.setChatWallpaper(bot.sock, r.target, source, { dimLevel: ct.parseDimLevel(r.args) });
-            return reply(`Chat wallpaper updated${r.remote ? ` for ${r.target}` : ''}.` + await ct.adminNote(bot.sock, r.target));
+            if (await ct.groupEditBlocked(bot.sock, r.target)) return reply(ct.GROUP_BLOCK_MESSAGE);
+            const prepared = await ct.setChatWallpaper(bot.sock, r.target, source, { dimLevel: ct.parseDimLevel(r.args) });
+            ct.recordWallpaper(r.target, prepared);
+            return reply(`Chat wallpaper updated${r.remote ? ` for ${r.target}` : ''}.`);
         } catch (e) {
             console.error('[chatbackground]', e);
             return reply(`✘ Chat wallpaper failed: ${e.message}`);

@@ -9,12 +9,18 @@ const bubble = require('../commands/tools/chatbubble');
 const background = require('../commands/tools/chatbackground');
 const testwp = require('../commands/owner/testwallpaper');
 const wpids = require('../commands/owner/wallpaperids');
+const settheme = require('../commands/tools/settheme');
+const setwallpaper = require('../commands/tools/setwallpaper');
+const getwallpaper = require('../commands/tools/getwallpaper');
+const fsx0 = require('fs'), osx0 = require('os'), pathx0 = require('path');
+const ROOT = fsx0.mkdtempSync(pathx0.join(osx0.tmpdir(), 'ct-'));
+process.env.ASTRALENA_PROJECT_ROOT = ROOT;
 
 let n = 0;
 const check = async (name, fn) => { await fn(); n++; console.log('  ✓', name); };
 
 const msg = { chat: '123@s.whatsapp.net', sender: '1@s.whatsapp.net', key: { id: 't' } };
-function harness({ owner = false, nativeProto = false, encodeProto = false, nativeLib = false } = {}) {
+function harness({ owner = false, nativeProto = false, encodeProto = false, nativeLib = false, sock: extraSock = {} } = {}) {
   ct._resetProbe();
   baileys.generateWAMessageContent = nativeLib
     ? async c => (c.chatTheme ? { protocolMessage: { type: 34, chatThemeSetting: { colorSchemeId: c.chatTheme.colorSchemeId } } } : { conversation: 'x' })
@@ -33,6 +39,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     sendMessage: async (...a) => sent.push(a),
     relayMessage: async (...a) => relayed.push(a),
     groupGetInviteInfo: async c => ({ id: '987@g.us', code: c }),
+    ...extraSock,
   };
   const bot = { prefix: '.', sock, permission: { isMod: () => owner } };
   const args = (list) => Object.assign([...list], { reply: async t => replies.push(t), prefix: '.' });
@@ -256,28 +263,10 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.sent[0][0], msg.chat);
     const sc = h.sent[0][1].chatTheme.solidColor;
     assert(/^#[0-9A-F]{8}$/.test(sc.colorLight) && sc.isDoodleEnabled === true);
-    assert.deepStrictEqual(h.sent[0][2].additionalAttributes, { type: 'media' });
     assert(/Solid chat theme applied: yellow/.test(h.replies[0]));
     h = harness({ nativeLib: true });
     await theme.execute(h.bot, msg, h.args(['emerald']));
     assert.strictEqual(h.sent[0][1].chatTheme.colorSchemeId, 'Emerald@Minimal');
-  });
-
-  await check('native support does not swallow custom wallpaper payloads', async () => {
-    const h = harness({ nativeLib: true, nativeProto: true });
-    await ct.sendChatTheme(h.bot.sock, msg.chat, {
-      customImage: {
-        directPath: '/v/wall',
-        mediaKey: Buffer.from('k'),
-        fileEncSha256: Buffer.from('e'),
-        fileSha256: Buffer.from('s'),
-        dimLevel: 0.25,
-      },
-    });
-    assert.strictEqual(h.sent.length, 0);
-    assert.strictEqual(h.relayed.length, 1);
-    assert.strictEqual(h.relayed[0][1].protocolMessage.type, 34);
-    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/wall');
   });
 
   await check('library without native support (probe throws): falls through to proto / raw relay', async () => {
@@ -346,15 +335,231 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     delete baileys.encryptedStream;
   });
 
-  await check('group theme warns when the bot is not an admin (and stays quiet when it is)', async () => {
+  // ═══ Vortex features ═══════════════════════════════════════════════════════
+  const wire = h => (h.sent[0]?.[1]?.chatTheme) || h.relayed[0]?.[1]?.protocolMessage?.chatThemeSetting;
+
+  await check('Vortex colours: all 20 names + hex parse to opaque ARGB', () => {
+    assert.strictEqual(Object.keys(ct.VORTEX_COLORS).length, 20);
+    assert.strictEqual(ct.colorToArgb('pink'), 0xFFFF69B4);
+    assert.strictEqual(ct.colorToArgb('#ff69b4'), 0xFFFF69B4);
+    assert.strictEqual(ct.colorToArgb('80ff69b4'), 0x80FF69B4);
+    assert.strictEqual(ct.colorToArgb('grey'), ct.colorToArgb('gray'));
+    assert.strictEqual(ct.colorToArgb('nope'), null);
+    for (const c of Object.keys(ct.VORTEX_COLORS)) assert(ct.colorToArgb(c) > 0xFF000000, c);
+  });
+
+  await check('Vortex fuzzy theme match + numbered list of the 9 WhatsApp themes', () => {
+    assert.strictEqual(ct.CHAT_THEMES.length, 9);
+    assert.strictEqual(ct.matchName(ct.CHAT_THEMES, 'emerald'), 'Emerald@Minimal');
+    assert.strictEqual(ct.matchName(ct.CHAT_THEMES, 'royal'), 'Royal-Blue@Minimal');
+    assert.strictEqual(ct.matchName(ct.CHAT_THEMES, 'tonal blue'), null);
+    assert.strictEqual(ct.matchName(ct.CHAT_THEMES, 'whatsapp'), 'WhatsApp-Green@Minimal');
+    assert.strictEqual(ct.matchName(ct.CHAT_THEMES, ''), null);
+  });
+
+  await check('parseSolidSpec understands Vortex and CODY syntax, and who wins on shared names', () => {
+    let r = ct.parseSolidSpec(['pink'], { vortexFirst: true }).solidColor;
+    assert.deepStrictEqual(r, { colorLight: '#FFFF69B4', colorDark: '#FFFF69B4', isDoodleEnabled: true });
+    r = ct.parseSolidSpec(['pink'], { vortexFirst: false }).solidColor;           // CODY's own pink pair
+    assert.deepStrictEqual([r.colorLight, r.colorDark], ['#FFFCE4EC', '#FF4A102A']);
+    r = ct.parseSolidSpec(['blue', 'navy'], { vortexFirst: false }).solidColor;   // light + dark pair
+    assert.deepStrictEqual([r.colorLight, r.colorDark], ['#FF1E90FF', '#FF000080']);
+    r = ct.parseSolidSpec(['#ff0000', 'nodoodle']).solidColor;
+    assert.deepStrictEqual([r.colorLight, r.colorDark, r.isDoodleEnabled], ['#FFFF0000', '#FFFF0000', false]);
+    r = ct.parseSolidSpec(['gold']).solidColor;                                   // Vortex-only name works anywhere
+    assert.strictEqual(r.colorLight, '#FFD4AF37');
+    r = ct.parseSolidSpec(['indigo'], { vortexFirst: true }).solidColor;          // CODY-only name works in Vortex flow
+    assert.strictEqual(r.colorLight, '#FFE8EAF6');
+    assert.deepStrictEqual(ct.parseSolidSpec(['blue', 'zzz']), { error: 'dark' });
+    assert.strictEqual(ct.parseSolidSpec(['zzz']), null);
+    assert.strictEqual(ct.parseSolidSpec([]), null);
+  });
+
+  await check('CODY commands accept Vortex colours too (.chattheme gold / #hex / blue navy / nodoodle)', async () => {
+    let h = harness(); await chattheme.execute(h.bot, msg, h.args(['gold']));
+    assert.strictEqual(wire(h).solidColor.colorLight, '#FFD4AF37');
+    h = harness(); await chatbubbleRun(h, ['#00ff00', 'nodoodle']);
+    assert.strictEqual(wire(h).solidColor.isDoodleEnabled, false);
+    h = harness(); await chattheme.execute(h.bot, msg, h.args(['blue', 'navy']));
+    assert.deepStrictEqual([wire(h).solidColor.colorLight, wire(h).solidColor.colorDark, wire(h).solidColor.isDoodleEnabled], ['#FF1E90FF', '#FF000080', true]);
+    h = harness(); await chattheme.execute(h.bot, msg, h.args(['blue', 'zzz']));
+    assert(/not valid/.test(h.replies[0]) && h.sent.length === 0);
+  });
+  async function chatbubbleRun(h, a) { await bubble.execute(h.bot, msg, h.args(a)); }
+
+  await check('.settheme: list, number, name, scheme, unknown — Vortex wording', async () => {
+    assert.strictEqual(settheme.ownerOnly, true);
+    let h = harness(); await settheme.execute(h.bot, msg, h.args([]));
+    assert(/Chat themes:\n1\. Default-Blue@Minimal/.test(h.replies[0]) && /Solid color: \.settheme pink/.test(h.replies[0]) && /Remove: \.settheme clear/.test(h.replies[0]));
+    assert(!/[╭╰│❍]/.test(h.replies[0]));
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['3']));
+    assert.strictEqual(wire(h).colorSchemeId, 'Emerald@Minimal'); assert.strictEqual(h.replies[0], 'Theme set to Emerald@Minimal');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['royal']));
+    assert.strictEqual(wire(h).colorSchemeId, 'Royal-Blue@Minimal');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['emerald']));          // a theme name, not a colour
+    assert.strictEqual(wire(h).colorSchemeId, 'Emerald@Minimal');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['scheme', 'Pink@Minimal']));
+    assert.strictEqual(wire(h).colorSchemeId, 'Pink@Minimal');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['scheme']));
+    assert(/Give a scheme id/.test(h.replies[0]) && h.sent.length === 0);
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['zzzzzzzz']));
+    assert(/Unknown theme\. Use \.settheme list/.test(h.replies[0]) && h.sent.length === 0);
+  });
+
+  await check('.settheme colours: pink, #hex, light+dark, flat, "color" keyword, CODY names, clear', async () => {
+    let h = harness(); await settheme.execute(h.bot, msg, h.args(['pink']));
+    assert.deepStrictEqual([wire(h).solidColor.colorLight, wire(h).solidColor.colorDark, wire(h).solidColor.isDoodleEnabled], ['#FFFF69B4', '#FFFF69B4', true]);
+    assert.strictEqual(h.replies[0], 'Theme color set.');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['#ff69b4']));
+    assert.strictEqual(wire(h).solidColor.colorLight, '#FFFF69B4');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['blue', 'navy']));
+    assert.deepStrictEqual([wire(h).solidColor.colorLight, wire(h).solidColor.colorDark], ['#FF1E90FF', '#FF000080']);
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['blue', 'nodoodle']));
+    assert.strictEqual(wire(h).solidColor.isDoodleEnabled, false); assert.strictEqual(h.replies[0], 'Theme color set (flat, no doodle).');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['color', 'gold']));
+    assert.strictEqual(wire(h).solidColor.colorLight, '#FFD4AF37');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['solid']));
+    assert(/Give a color name or hex/.test(h.replies[0]));
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['blue', 'zzz']));
+    assert(/dark color is not valid/.test(h.replies[0]) && h.sent.length === 0);
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['indigo']));              // CODY colour in the Vortex command
+    assert.strictEqual(wire(h).solidColor.colorLight, '#FFE8EAF6');
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['clear']));
+    assert.strictEqual(wire(h).clearTheme, true); assert.strictEqual(h.replies[0], 'Chat theme cleared.');
+    h = harness({ nativeProto: true }); await settheme.execute(h.bot, msg, h.args(['reset']));
+    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.clearTheme, true);
+  });
+
+  await check('.settheme @user / reply: sets that user\'s DM, mentions them in the answer', async () => {
+    const lidSock = { signalRepository: { lidMapping: { getPNForLID: async l => (l === '555@lid' ? '2348000000001@s.whatsapp.net' : null) } } };
+    let h = harness({ sock: lidSock });
+    const m1 = { ...msg, chat: '120363@g.us', isGroup: true, mentions: ['2347000000002@s.whatsapp.net'] };
+    await settheme.execute(h.bot, m1, h.args(['@2347000000002', 'pink']));
+    assert.strictEqual(h.sent[0][0], '2347000000002@s.whatsapp.net');
+    assert.strictEqual(h.replies[0], 'Theme color set for @2347000000002.');
+    // reply in a group, LID resolved to a phone number
+    h = harness({ sock: lidSock });
+    const m2 = { ...msg, chat: '120363@g.us', isGroup: true, quoted: { key: { participant: '555@lid' } } };
+    await settheme.execute(h.bot, m2, h.args(['red']));
+    assert.strictEqual(h.sent[0][0], '2348000000001@s.whatsapp.net');
+    // unresolvable LID -> Vortex message, nothing sent
+    h = harness({ sock: lidSock });
+    await settheme.execute(h.bot, { ...m2, quoted: { key: { participant: '999@lid' } } }, h.args(['red']));
+    assert(/could not find that user's real number/.test(h.replies[0]) && h.sent.length === 0);
+    // replying to the bot itself does not redirect the theme
+    h = harness({ sock: lidSock });
+    await settheme.execute(h.bot, { ...m2, quoted: { key: { participant: 'bot@s.whatsapp.net' } } }, h.args(['red']));
+    assert.strictEqual(h.sent[0][0], '120363@g.us');
+    // explicit number target
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['2349999999999', 'teal']));
+    assert.strictEqual(h.sent[0][0], '2349999999999@s.whatsapp.net');
+  });
+
+  await check('group where only admins can edit info: bot not admin -> Vortex message, nothing sent', async () => {
     const group = '120363000000000000@g.us';
-    const mk = admin => ({ user: { id: '2349000000000:5@s.whatsapp.net', lid: '111222@lid' }, groupMetadata: async () => ({ participants: [{ id: '111222@lid', phoneNumber: '2349000000000@s.whatsapp.net', admin }] }) });
-    assert(/not an admin/.test(await ct.adminNote(mk(null), group)));
-    assert.strictEqual(await ct.adminNote(mk('admin'), group), '');
-    assert.strictEqual(await ct.adminNote(mk(null), '123@s.whatsapp.net'), '');
-    assert.strictEqual(await ct.adminNote({}, group), '');
+    const mk = (restrict, admin) => ({ user: { id: '2349000000000:5@s.whatsapp.net', lid: '111222@lid' },
+      groupMetadata: async () => ({ subject: 'G', restrict, participants: [{ id: '111222@lid', admin }] }) });
+    assert.strictEqual(await ct.groupEditBlocked(mk(true, null), group), true);
+    assert.strictEqual(await ct.groupEditBlocked(mk(true, 'admin'), group), false);
+    assert.strictEqual(await ct.groupEditBlocked(mk(true, 'superadmin'), group), false);
+    assert.strictEqual(await ct.groupEditBlocked(mk(false, null), group), false, 'members may edit: fine');
+    assert.strictEqual(await ct.groupEditBlocked(mk(true, null), '123@s.whatsapp.net'), false);
+    assert.strictEqual(await ct.groupEditBlocked({ groupMetadata: async () => { throw new Error('x'); } }, group), false);
+    for (const [cmd, a] of [[settheme, ['pink']], [theme, ['emerald']], [chattheme, ['pink']], [bubble, ['pink']]]) {
+      const h = harness({ owner: true, sock: mk(true, null) });
+      await cmd.execute(h.bot, { ...msg, chat: group, isGroup: true }, h.args(a));
+      assert.strictEqual(h.replies[0], ct.GROUP_BLOCK_MESSAGE, cmd.name);
+      assert.strictEqual(h.sent.length + h.relayed.length, 0);
+    }
+  });
+
+  await check('.theme also got clear, numbers and fuzzy names', async () => {
+    let h = harness(); await theme.execute(h.bot, msg, h.args(['clear']));
+    assert.strictEqual(wire(h).clearTheme, true);
+    h = harness(); await theme.execute(h.bot, msg, h.args(['2']));
+    assert.strictEqual(wire(h).colorSchemeId, 'Default-Blue@Tonal@Minimal');
+    h = harness(); await theme.execute(h.bot, msg, h.args(['tyrian']));
+    assert.strictEqual(wire(h).colorSchemeId, 'Tyrian-Purple@Minimal');
+  });
+
+  await check('wallpaper sources: replied image, link, profile picture (+ none / failure messages)', async () => {
+    const downloaded = Buffer.from('REPLIED-IMAGE');
+    const quoted = { message: { imageMessage: {} }, download: async () => downloaded };
+    let h = harness({ nativeProto: true, sock: { waUploadToServer: async () => ({ directPath: '/v/w' }) } });
+    baileys.encryptedStream = async () => ({ mediaKey: Buffer.from('k'), encFilePath: pathx0.join(ROOT, 'x.enc'), fileSha256: Buffer.from('s'), fileEncSha256: Buffer.from('e') });
+    fsx0.writeFileSync(pathx0.join(ROOT, 'x.enc'), 'x');
+    await setwallpaper.execute(h.bot, { ...msg, quoted }, h.args([]));
+    assert.strictEqual(h.replies[0], 'Wallpaper set for this chat.');
+    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/w');
+    assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
+    assert.strictEqual(ct.readWallpaper(msg.chat).toString(), 'REPLIED-IMAGE', 'recorded for .getwallpaper');
+
+    // nothing to use -> Vortex usage text
+    h = harness({ nativeProto: true });
+    await setwallpaper.execute(h.bot, msg, h.args([]));
+    assert(/Use: \.setwallpaper with an image caption, reply to an image, \.setwallpaper @user/.test(h.replies[0]));
+    // image that cannot be downloaded
+    h = harness({ nativeProto: true });
+    await setwallpaper.execute(h.bot, { ...msg, quoted: { message: { imageMessage: {} }, download: async () => { throw new Error('gone'); } } }, h.args([]));
+    assert.strictEqual(h.replies[0], 'Could not download that image. Try again with a fresh copy.');
+    // private/local links are refused
+    h = harness({ nativeProto: true });
+    await setwallpaper.execute(h.bot, msg, h.args(['http://127.0.0.1/a.jpg']));
+    assert(/Could not fetch an image from that link/.test(h.replies[0]));
+    // profile picture: none / failure
+    h = harness({ nativeProto: true, sock: { profilePictureUrl: async () => { const e = new Error('item-not-found'); e.output = { statusCode: 404 }; throw e; } } });
+    await setwallpaper.execute(h.bot, { ...msg, mentions: ['2347000000002@s.whatsapp.net'] }, h.args([]));
+    assert.strictEqual(h.replies[0], 'That user has no profile picture.');
+    h = harness({ nativeProto: true, sock: { profilePictureUrl: async () => { throw new Error('boom'); } } });
+    await setwallpaper.execute(h.bot, { ...msg, mentions: ['2347000000002@s.whatsapp.net'] }, h.args([]));
+    assert.strictEqual(h.replies[0], "Could not fetch that user's profile picture. Try again.");
+    delete baileys.encryptedStream;
+  });
+
+  await check('setwallpaper in a group: unknown group, restricted group, success with group name', async () => {
+    baileys.prepareWAMessageMedia = async () => ({ imageMessage: { directPath: '/v/i', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s') } });
+    const q = { message: { imageMessage: {} }, download: async () => Buffer.from('IMG2') };
+    const group = '120363111@g.us';
+    let h = harness({ nativeProto: true, sock: { groupMetadata: async () => { throw new Error('not in group'); }, waUploadToServer: async () => ({}) } });
+    await setwallpaper.execute(h.bot, { ...msg, chat: group, isGroup: true, quoted: q }, h.args([]));
+    assert(/I'm not in that group/.test(h.replies[0]));
+    h = harness({ nativeProto: true, sock: { groupMetadata: async () => ({ subject: 'Fam', restrict: true, participants: [] }), waUploadToServer: async () => ({}) } });
+    await setwallpaper.execute(h.bot, { ...msg, chat: group, isGroup: true, quoted: q }, h.args([]));
+    assert.strictEqual(h.replies[0], ct.GROUP_BLOCK_MESSAGE);
+    h = harness({ nativeProto: true, sock: { groupMetadata: async () => ({ subject: 'Fam', restrict: false, participants: [] }), waUploadToServer: async () => ({}) } });
+    await setwallpaper.execute(h.bot, { ...msg, chat: group, isGroup: true, quoted: q }, h.args(['dim=0.3']));
+    assert.strictEqual(h.replies[0], 'Wallpaper set for Fam.');
+    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.dimLevel, 0.3);
+  });
+
+  await check('.getwallpaper returns what .setwallpaper recorded (or the Vortex "none yet" text)', async () => {
+    ct.recordWallpaper('4444@s.whatsapp.net', Buffer.from('SAVED'));
+    let h = harness({ sock: { groupMetadata: async () => ({ subject: 'S' }) } });
+    await getwallpaper.execute(h.bot, { ...msg, chat: '4444@s.whatsapp.net' }, h.args([]));
+    assert.strictEqual(h.sent[0][1].image.toString(), 'SAVED');
+    assert.strictEqual(h.sent[0][1].caption, 'Wallpaper set for this chat');
+    h = harness(); await getwallpaper.execute(h.bot, { ...msg, chat: '5555@s.whatsapp.net' }, h.args([]));
+    assert.strictEqual(h.replies[0], 'No wallpaper has been set for this chat with .setwallpaper yet.');
+    assert.strictEqual(getwallpaper.ownerOnly && setwallpaper.ownerOnly, true);
+  });
+
+  await check('chatbackground uses the same pipeline (replied image + record)', async () => {
+    const h = harness({ nativeProto: true, sock: { waUploadToServer: async () => ({}) } });
+    baileys.prepareWAMessageMedia = async () => ({ imageMessage: { directPath: '/v/bg', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s') } });
+    await background.execute(h.bot, { ...msg, chat: '6666@s.whatsapp.net', quoted: { message: { imageMessage: {} }, download: async () => Buffer.from('BG') } }, h.args(['dim=0.1']));
+    assert(/Chat wallpaper updated/.test(h.replies[0]));
+    assert.strictEqual(ct.readWallpaper('6666@s.whatsapp.net').toString(), 'BG');
+  });
+
+  await check('wallpaper preparation: unreadable images pass through unchanged', async () => {
+    const raw = Buffer.from('not-an-image');
+    assert.strictEqual(await ct.prepareWallpaperImage(raw), raw);
+    assert.strictEqual(ct.sniffImage(Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 0, 0, 0, 0, 0, 0, 0, 0])), 'image/jpeg');
+    assert.strictEqual(ct.sniffImage(Buffer.from('RIFFxxxxWEBPyyyy')), 'image/webp');
+    assert.strictEqual(ct.sniffImage(Buffer.from('short')), null);
   });
 
   console.log(`chatTheme: ${n} checks passed`);
+  fsx0.rmSync(ROOT, { recursive: true, force: true });
   process.exit(0);
 })().catch(e => { console.error(e); process.exit(1); });

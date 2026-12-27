@@ -39,7 +39,7 @@ check('installPrefix does nothing under pm2 (pm2 prefixes itself — no double p
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'astralena-pm2-'));
 const bin = path.join(dir, 'bin'); fs.mkdirSync(bin);
 const writeNpx = (startExit) => {
-    fs.writeFileSync(path.join(bin, 'npx'), `#!/bin/sh\ncase "$*" in\n  *delete*) echo "PM2 DELETE" >> "${dir}/calls.log"; exit 0;;\n  *start*) echo "PM2 STARTED $*" ; echo "PM2 START" >> "${dir}/calls.log"; exit ${startExit};;\nesac\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(bin, 'npx'), `#!/bin/sh\ncase "$*" in\n  *kill*) echo "PM2 KILL" >> "${dir}/calls.log"; exit 0;;\n  *start*) echo "PM2 STARTED $*" ; echo "PM2 START" >> "${dir}/calls.log"; exit ${startExit};;\nesac\n`, { mode: 0o755 });
 };
 const entry = path.join(dir, 'index.js');
 fs.writeFileSync(entry, `
@@ -48,14 +48,16 @@ if (boot.shouldRelaunch()) { boot.relaunch(__filename); return; }
 boot.installPrefix();
 console.log('BOT RUNNING');
 `);
-const run = (env) => spawnSync(process.execPath, [entry], { env: { PATH: `${bin}:${process.env.PATH}`, ...env }, encoding: 'utf8', timeout: 30000 });
+const run = (env) => spawnSync(process.execPath, [entry], { env: { PATH: `${bin}:${process.env.PATH}`, HOME: dir, ...env }, encoding: 'utf8', timeout: 30000 });
 
-check('panel + started outside pm2 → relaunched THROUGH pm2 (old app deleted first)', () => {
+check('panel + started outside pm2 → relaunched THROUGH pm2 (old pm2 cleared first)', () => {
     writeNpx(0); fs.rmSync(path.join(dir, 'calls.log'), { force: true });
+    fs.mkdirSync(path.join(dir, '.pm2'), { recursive: true });
     const r = run({ P_SERVER_UUID: 'abc' });
     assert.ok(/PM2 STARTED .*start .*index\.js --attach --name ASTRALENA-V3 -- --color/.test(r.stdout), r.stdout);
     assert.ok(!/BOT RUNNING/.test(r.stdout), 'the bot body does not also run here');
-    assert.deepStrictEqual(fs.readFileSync(path.join(dir, 'calls.log'), 'utf8').trim().split('\n'), ['PM2 DELETE', 'PM2 START']);
+    assert.ok(!fs.existsSync(path.join(dir, '.pm2')), 'pm2 folder cleared so the banner prints again');
+    assert.deepStrictEqual(fs.readFileSync(path.join(dir, 'calls.log'), 'utf8').trim().split('\n'), ['PM2 KILL', 'PM2 START']);
 });
 
 check('pm2 cannot start → falls back to a normal boot, still with the prefix', () => {

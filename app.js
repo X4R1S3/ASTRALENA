@@ -63,7 +63,7 @@ const config = require("./config.json");
   }
 
   if (problems.length) {
-    console.log(chalk.red("\n❌ config.json has problems that must be fixed before starting:"));
+    console.log(chalk.red("\n[FAULT] config.json has problems that must be fixed before starting:"));
     problems.forEach((p) => console.log(chalk.red(`   - ${p}`)));
     console.log(chalk.red("Edit config.json and restart.\n"));
     process.exit(1);
@@ -531,7 +531,7 @@ class ASTRALENAAI {
     const sessionDirForLock = path.join(__dirname, 'session');
     const lockResult = await this._acquireProcessLockWithRetry(sessionDirForLock);
     if (!lockResult.ok) {
-      console.log(chalk.red(`\n❌ ${lockResult.reason}\n`));
+      console.log(chalk.red(`\n[FAULT] ${lockResult.reason}\n`));
       process.exit(1);
       return;
     }

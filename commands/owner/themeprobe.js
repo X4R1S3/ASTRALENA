@@ -24,7 +24,7 @@ module.exports = {
                 `ChatThemeSetting fields: ${r.themeFields.join(', ') || 'none (hand-encoded)'}`,
                 `Solid colour fields: ${r.solidFields.join(', ') || 'none (hand-encoded)'}`,
                 '',
-                'Now run .chattheme yellow, set ASTRALENA_DEBUG=1 and ASTRALENA_DEBUG_LINK=1, then send me the [DEBUG-THEME] line from the console.',
+                'Now run .chattheme yellow, then send me the [DEBUG-THEME] line from the console.',
             ].join('\n'));
         } catch (e) {
             return reply(`✘ Probe failed: ${e.message}`);

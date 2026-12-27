@@ -17,24 +17,24 @@ new Function('console', 'process', iife)(fake, { env: {} });
 const C = (code, t) => `\u001b[${code}m${t}\u001b[39m`;
 
 const story = [
-  'ASTRALENA // CORE ONLINE', C(34, 'Igniting ASTRALENA drive..'),
-  'Firmware sync complete', '1. [41d37cdd] :)',
-  C(33, 'Session ID changed or missing local creds, fetching from server...'), C(32, 'Credentials fetched and cached successfully'),
-  C(32, 'Session ID unchanged, using local credentials'), C(32, 'Protocol WA v2.3000.1043857760, latest: true'),
-  C(93, 'Opening uplink to WhatsApp...'), C(32, 'Uplink established'), C(36, 'Loading command modules'),
-  'Environment synced', 'Modules armed: 379', C(35, 'ASTRALENA in orbit // pterodactyl panel'), 'Systems nominal',
+  '🌌 Mission control online — crew mode', C(34, '🚀 Igniting ASTRALENA engines..'),
+  '🛸 Orbit upgrade complete', '1. [41d37cdd] :)', '.',
+  C(33, '⚠ Session ID changed or missing local creds, fetching from server...'), C(32, '✓ Credentials fetched and cached successfully'),
+  C(32, '✓ Session ID unchanged, using local credentials'), C(32, '📡 Locked on WA v2.3000.1043857760, isLatest: true'),
+  C(93, '🛸 Docking with WhatsApp...'), C(32, '✨ Docking complete — link established'), C(36, '📦 Loading the cargo bay (Commands/Assets)'),
+  '🌠 Cosmic variables reloaded', '🔧 Strapped in 379 commands', C(35, '🌍 Touchdown! Deployed on pterodactyl (panel)'), '🪐 Systems nominal — flying the latest orbit',
   C(32, 'Using phone number from your settings'),
   // login / pairing prompts must stay visible
   '\nNo saved credentials found choose how to login', '1 session id', '\nEnter your phone number starting with 234xxx', 'Your pairing code is ABCD-1234',
-  C(31, '[FAULT] config.json has problems that must be fixed before starting:'), 'Boot attempt 1/3 failed:',
+  C(31, '❌ config.json has problems that must be fixed before starting:'), 'Boot attempt 1/3 failed:',
 ];
 for (const l of story) fake.log(l);
 const chain = { _chains: { k: 'chain-data' } };
-const shown = out.length;
-assert.strictEqual(shown, story.length, 'every start-up line is shown');
 fake.info('Closing open session in favor of incoming prekey bundle');
-fake.info('Closing session:', { _chains: {} });
-fake.log('[DEBUG-CONN] 12:00:00 x'); fake.log('[DEBUG-VV] 12:00:00 x');
+fake.info('Closing session:', chain);
+const shown = out.length;
+assert.strictEqual(shown, story.length + 2, 'every start-up line and the pre-key output is shown');
+assert.strictEqual(out[shown - 1][1], chain, 'session chain is printed with its message');
 
 for (const t of ['Starting astralena ai...', 'Loading environment variables..', '(412) cmds loaded', '| ASTRALENA V3 | connected | 6:00 PM',
   'ASTRALENA V3 DEPLOYED ON PTERODACTYL (PANEL)', 'Starting mute timer restoration...', 'Found 0 stored timer(s)', '✓ Restored 0 mute timer(s)',
@@ -64,14 +64,14 @@ const lines = []; const realLog = console.log; console.log = (...a) => lines.pus
   try {
     mode = 'ok'; await run({});                               // first deploy: no .version file
     assert.deepStrictEqual(calls, ['apply']);
-    assert.deepStrictEqual(lines, ['Firmware sync complete', '1. [41d37cdd] :)']);
+    assert.deepStrictEqual(lines, ['🛸 Orbit upgrade complete', '1. [41d37cdd] :)', '.']);
     fs.writeFileSync(VERSION_FILE, 'abc'); calls.length = 0; lines.length = 0;
     await run({});                                            // restart
-    assert.deepStrictEqual(calls, ['check']); assert.deepStrictEqual(lines, ['Systems nominal']);
+    assert.deepStrictEqual(calls, ['check']); assert.deepStrictEqual(lines, ['🪐 Systems nominal — flying the latest orbit', '.']);
     mode = 'behind'; calls.length = 0; lines.length = 0; await run({});
-    assert.match(lines[0], /Update signal: 3 new commit\(s\)/);
+    assert.match(lines[0], /New cargo spotted: 3 new commit\(s\)/);
     fs.unlinkSync(VERSION_FILE); mode = 'throw'; lines.length = 0; await run({});
-    assert.match(lines[0], /Update scan skipped: network down/);
+    assert.match(lines[0], /Radar check skipped: network down/); assert.strictEqual(lines[1], '.');
     console.log = realLog; console.log('ok - start-up update step');
   } catch (e) { console.log = realLog; console.error(e); process.exit(1); }
 })();

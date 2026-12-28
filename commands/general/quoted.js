@@ -4,7 +4,7 @@ const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib
 
 module.exports = {
     name: 'quoted',
-    aliases: ['q', 'getquoted', 'quote'],
+    aliases: ['getquoted'],
     category: 'general',
     reactions: { start: '🌙' },
     description: 'Extract a replied text or media message',
@@ -102,4 +102,3 @@ function unwrap(message) {
     }
     return message?.message || message;
 }
-

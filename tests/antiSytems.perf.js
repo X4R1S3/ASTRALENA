@@ -1,5 +1,5 @@
 // Tests for the antiSystems / permission performance changes.
-// Run with: node tests/antiSystems.perf.test.js   (no network, no WhatsApp)
+// Run with: node tests/antiSytems.perf.js   (no network, no WhatsApp)
 'use strict';
 const assert = require('assert');
 const Module = require('module');

@@ -6,7 +6,7 @@
     "scripts": {
         "start": "FORCE_COLOR=1 node lib/startGate.js",
         "start:plain": "ASTRALENA_NO_PM2=1 node index.js",
-        "dev": "nodemon index.js",
+        "dev": "nodemon --watch lib --ext js,json index.js",
         "test": "node tests/antiSystems.perf.test.js && node tests/healthEndpoints.test.js && node tests/connection.test.js && node tests/sessionCleanup.test.js && node tests/processLock.test.js && node tests/pluginManager.test.js && node tests/aiChatbot.test.js && node tests/pm2Boot.test.js && node tests/fontEngine.test.js && node tests/gtaEconomy.test.js && node tests/viewOnce.test.js && node tests/stickerAudio.test.js && node tests/chatTheme.test.js && node tests/loginPrompt.test.js && node tests/consoleFilter.test.js && node --test tests/captionEngine.test.js tests/ping.test.js",
         "bench": "node tests/bench/antiSystems.bench.js",
         "pm2:start": "pm2 start ecosystem.config.cjs --only astralena-ai-v3",

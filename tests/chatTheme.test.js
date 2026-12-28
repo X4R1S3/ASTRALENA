@@ -190,7 +190,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
       const field = Number(tag >> 3n), wire = Number(tag & 7n);
       if (wire === 0) { let v; [v, o] = readVarint(buf, o); out.push({ field, v }); }
       else if (wire === 2) { let l; [l, o] = readVarint(buf, o); out.push({ field, b: buf.subarray(o, o + Number(l)) }); o += Number(l); }
-      else if (wire === 5) { out.push({ field, f: buf.readFloatLE(o) }); o += 4; }
+      else if (wire === 5) { out.push({ field, f: buf.readFloatLE(o), n: buf.readUInt32LE(o) }); o += 4; }
       else throw new Error('wire ' + wire);
     }
     return out;
@@ -210,7 +210,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
   await check('wire format: solid colour, custom image and animated wallpaper fields', () => {
     const pm = fields(one(fields(ct.encodeThemeMessage({ settingTimestampMs: 1, solidColor: { colorLight: '#FFE8F5E9', colorDark: '#FF04120D', isDoodleEnabled: true } })), 12).b);
     const solid = fields(one(fields(one(pm, 30).b), 11).b);
-    assert.deepStrictEqual([one(solid, 1).b.toString(), one(solid, 2).b.toString(), one(solid, 3).v], ['#FFE8F5E9', '#FF04120D', 1n]);
+    assert.deepStrictEqual([one(solid, 1).n, one(solid, 2).n, one(solid, 3).v], [0xFFE8F5E9, 0xFF04120D, 1n]);
     const ci = fields(one(fields(one(fields(one(fields(ct.encodeThemeMessage({ settingTimestampMs: 1, customImage: { directPath: '/v/p', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s'), dimLevel: 0.5 } }), ), 12).b), 30).b), 13).b);
     assert.deepStrictEqual([one(ci, 1).b.toString(), one(ci, 2).b.toString(), one(ci, 3).b.toString(), one(ci, 4).b.toString(), one(ci, 5).f], ['/v/p', 'k', 'e', 's', 0.5]);
     const an = fields(one(fields(one(fields(one(fields(ct.encodeThemeMessage({ settingTimestampMs: 1, animatedWallpaper: { animatedWallpaperId: 'AW1', dimLevel: 0.25 } })), 12).b), 30).b), 14).b);
@@ -243,7 +243,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     const tail = out.subarray(out.indexOf(Buffer.from([0xfa, 0x01])));     // field 31, wire 2
     const dev = fields(one(fields(tail), 31).b);
     const st = fields(one(fields(one(fields(one(dev, 2).b), 12).b), 30).b);
-    assert.strictEqual(one(fields(one(st, 11).b), 1).b.toString(), '#FFE8F5E9');
+    assert.strictEqual(one(fields(one(st, 11).b), 1).n, 0xFFE8F5E9);
   });
 
   await check('replies are plain text: no box frames anywhere', async () => {

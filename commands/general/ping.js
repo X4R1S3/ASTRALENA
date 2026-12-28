@@ -18,13 +18,6 @@ module.exports = {
             : null;
 
         const start = Date.now();
-
-        // One message only: send "Pinging...", measure the round-trip, then
-        // EDIT that same message into the final card — never a second send.
-        let sent = null;
-        try {
-            sent = await reply('_◌ Pinging..._');
-        } catch {}
         const ms = Date.now() - start;
 
         const text = [
@@ -35,13 +28,9 @@ module.exports = {
 
         const title = 'ASTRALENA  PING';
         const footer = CAPTION;
-        const editKey = sent?.key;
-
-        // Edit the pinging message into the interactive card in place.
-        // Baileys carries the card content inside the type-14 edit
-        // (protocolMessage.editedMessage), so the single message renders
-        // as the card instead of plain text.
-        if (sendCard && editKey) {
+        // Send only the final result. Do not emit a preliminary "Pinging..."
+        // message that would create a second chat bubble.
+        if (sendCard) {
             try {
                 await sendCard(m.chat, {
                     title,
@@ -49,21 +38,14 @@ module.exports = {
                     footer,
                     buttonName: 'inapp_signup',
                     buttonParams: { command: 'ping', status: 'completed' },
-                    edit: editKey,
                 }, { quoted: m._raw || m });
                 return;
             } catch (err) {
-                console.error('[PING CARD EDIT]', err.message);
-                // Fall through to the text edit below.
+                console.error('[PING CARD]', err.message);
+                // Fall through to a single plain-text result.
             }
         }
 
-        // Fallbacks still edit the same message — never send a second one
-        // when we have a key to edit.
-        if (editKey) {
-            await sock.sendMessage(m.chat, { edit: editKey, text: `${text}\n\n${footer}` });
-        } else {
-            await reply(text);
-        }
+        await reply(`${text}\n\n${footer}`);
     },
 };

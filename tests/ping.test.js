@@ -5,44 +5,47 @@ const { CAPTION } = require('../lib/captionEngine');
 
 function setup({ card = true } = {}) {
     const sent = [];
-    const edits = [];
+    const cardSends = [];
     const socket = {
         sendMessage: async (chat, content) => {
-            edits.push({ chat, content });
-            return { key: { id: 'initial' } };
+            sent.push({ chat, content });
+            return { key: { id: 'result' } };
         },
     };
     if (card) {
         socket.sendInteractiveContactCard = async (chat, content, options) => {
-            edits.push({ chat, content, options, kind: 'card' });
+            cardSends.push({ chat, content, options });
         };
     }
     const sock = { sock: socket, sendMessage: socket.sendMessage.bind(socket) };
     const m = { chat: 'chat-1', key: { id: 'quoted' } };
+    const replies = [];
     const reply = async (text) => {
-        sent.push(text);
-        return { key: { id: 'initial' } };
+        replies.push(text);
+        return { key: { id: 'result' } };
     };
-    return { sent, edits, sock, m, reply };
+    return { sent, cardSends, sock, m, replies, reply };
 }
 
-test('ping edits its initial message into a captioned contact card', async () => {
+test('ping sends one final captioned contact card without an edit or preliminary message', async () => {
     const h = setup();
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
-    assert.deepEqual(h.sent, ['_◌ Pinging..._']);
-    assert.equal(h.edits.length, 1);
-    assert.equal(h.edits[0].kind, 'card');
-    assert.equal(h.edits[0].content.edit.id, 'initial');
-    assert.equal(h.edits[0].content.footer, CAPTION);
+    assert.deepEqual(h.replies, []);
+    assert.equal(h.sent.length, 0);
+    assert.equal(h.cardSends.length, 1);
+    assert.equal(h.cardSends[0].content.footer, CAPTION);
+    assert.equal(Object.hasOwn(h.cardSends[0].content, 'edit'), false);
+    assert.match(h.cardSends[0].content.body, /SPEED\s+\d+ ms/);
 });
 
-test('ping text fallback edits the initial message and includes the caption', async () => {
+test('ping sends one plain-text result with the caption when cards are unavailable', async () => {
     const h = setup({ card: false });
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
-    assert.deepEqual(h.sent, ['_◌ Pinging..._']);
-    assert.equal(h.edits.length, 1);
-    assert.equal(h.edits[0].content.edit.id, 'initial');
-    assert.ok(h.edits[0].content.text.endsWith(CAPTION));
+    assert.equal(h.replies.length, 1);
+    assert.match(h.replies[0], /SPEED\s+\d+ ms/);
+    assert.ok(h.replies[0].endsWith(CAPTION));
+    assert.equal(h.replies.some(text => /Pinging/i.test(text)), false);
+    assert.equal(h.cardSends.length, 0);
 });

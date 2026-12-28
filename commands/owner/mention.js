@@ -51,6 +51,14 @@ const saveMentionConfig = () => {
 
 loadMentionConfig();
 
+// Keep successful setting acknowledgements simple and visually centered,
+// without the large Unicode box used by the older replies.
+const acknowledgement = (title, ...rows) => {
+    const lines = [`✓ ${title}`, ...rows];
+    const width = Math.max(...lines.map(line => [...line].length));
+    return lines.map(line => `${' '.repeat(Math.max(0, Math.floor((width - [...line].length) / 2)))}${line}`).join('\n');
+};
+
 // Helper: normalize JID for comparison
 const norm = (j) => (j || '').replace(/:\d+@/, '@').toLowerCase().trim();
 
@@ -71,7 +79,7 @@ module.exports = {
             mentionConfig.active = false;
             mentionConfig.action = '';
             saveMentionConfig();
-            return reply('╭─❍ *MENTION*\n│\n│ ✦ Status : OFF\n│ 𓄄 Action : disabled\n╰──────────────────');
+            return reply(acknowledgement('MENTION DISABLED', 'Action: disabled'));
         }
 
         // STATUS
@@ -98,7 +106,7 @@ module.exports = {
                 mentionConfig.active = false;
                 mentionConfig.action = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-REACT*\n│\n│ ✦ Status : OFF\n╰──────────────────');
+                return reply(acknowledgement('MENTION REACTIONS OFF'));
             }
             if (reactValue.toLowerCase() === 'on' || !reactValue) {
                 mentionConfig.active = true;
@@ -111,7 +119,7 @@ module.exports = {
             }
             mentionConfig.text   = '';
             saveMentionConfig();
-            return reply(`╭─❍ *MENTION*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : REACT\n│ ⚉ Emoji  : ${mentionConfig.emoji}\n╰──────────────────`);
+            return reply(acknowledgement('MENTION REACTIONS ON', `Emoji: ${mentionConfig.emoji}`));
         }
 
         // STICKER REACTION: `.mention -sreact [count]` reacts to every message that
@@ -124,7 +132,7 @@ module.exports = {
                 mentionConfig.active = false;
                 mentionConfig.action = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-SREACT*\n│\n│ ✦ Status : OFF\n╰──────────────────');
+                return reply(acknowledgement('MENTION STICKER REACTIONS OFF'));
             }
             const repeatCount = args.length <= 2 ? parseReactionCount(sub === 'on' ? undefined : args[1]) : null;
             if (!repeatCount) {
@@ -143,7 +151,7 @@ module.exports = {
             mentionConfig.emoji       = '';
             mentionConfig.text        = '';
             saveMentionConfig();
-            return reply(`╭─❍ *MENTION*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : STICKER REACTION\n│ 🎭 Repeat : ${repeatCount}x\n╰──────────────────`);
+            return reply(acknowledgement('MENTION STICKER REACTIONS ON', `Repeat: ${repeatCount}x`));
         }
 
         // STICKER: reply to the sticker you want with `.mention -sticker`.
@@ -155,7 +163,7 @@ module.exports = {
                 mentionConfig.active = false;
                 mentionConfig.action = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-STICKER*\n│\n│ ✦ Status : OFF\n╰──────────────────');
+                return reply(acknowledgement('MENTION STICKER OFF'));
             }
             const ctx = m.contextInfo || m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo || {};
             const quotedSticker = ctx.quotedMessage?.stickerMessage;
@@ -165,7 +173,7 @@ module.exports = {
                     mentionConfig.action = 'sticker';
                     mentionConfig.text = '';
                     saveMentionConfig();
-                    return reply('╭─❍ *MENTION-STICKER*\n│\n│ ✦ Status : ON\n│ 𓄄 Using your saved sticker\n╰──────────────────');
+                    return reply(acknowledgement('MENTION STICKER ON', 'Using your saved sticker'));
                 }
                 return reply(`╭─❍ *MENTION-STICKER*\n│\n│ ✘ Reply to a sticker with ${prefix}mention -sticker\n│ ⚉ That sticker will be sent whenever you are mentioned\n╰──────────────────`);
             }
@@ -192,7 +200,7 @@ module.exports = {
             mentionConfig.emoji  = '';
             mentionConfig.text   = '';
             saveMentionConfig();
-            return reply('╭─❍ *MENTION-STICKER*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : STICKER\n│ ✧ Sticker saved\n╰──────────────────');
+            return reply(acknowledgement('MENTION STICKER ON', 'Sticker saved'));
         }
 
         // AUDIO: reply to an audio / voice note with `.mention -audio`.
@@ -204,7 +212,7 @@ module.exports = {
                 mentionConfig.active = false;
                 mentionConfig.action = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-AUDIO*\n│\n│ ✦ Status : OFF\n╰──────────────────');
+                return reply(acknowledgement('MENTION AUDIO OFF'));
             }
             const ctx = m.contextInfo || m.msg?.contextInfo || m.message?.extendedTextMessage?.contextInfo || {};
             const quotedAudio = ctx.quotedMessage?.audioMessage;
@@ -214,7 +222,7 @@ module.exports = {
                     mentionConfig.action = 'audio';
                     mentionConfig.text = '';
                     saveMentionConfig();
-                    return reply('╭─❍ *MENTION-AUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Using your saved audio\n╰──────────────────');
+                    return reply(acknowledgement('MENTION AUDIO ON', 'Using your saved audio'));
                 }
                 return reply(`╭─❍ *MENTION-AUDIO*\n│\n│ ✘ Reply to an audio with ${prefix}mention -audio\n│ ⚉ That audio will be sent whenever you are mentioned\n╰──────────────────`);
             }
@@ -243,7 +251,7 @@ module.exports = {
             mentionConfig.emoji     = '';
             mentionConfig.text      = '';
             saveMentionConfig();
-            return reply('╭─❍ *MENTION-AUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : AUDIO\n│ ♫ Audio saved\n╰──────────────────');
+            return reply(acknowledgement('MENTION AUDIO ON', 'Audio saved'));
         }
 
         // SAUDIO: reply to a sticker with `.mention saudio <audio url>`; whenever
@@ -255,7 +263,7 @@ module.exports = {
                 mentionConfig.active = false;
                 mentionConfig.action = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-SAUDIO*\n│\n│ ✦ Status : OFF\n╰──────────────────');
+                return reply(acknowledgement('MENTION STICKER AUDIO OFF'));
             }
             if (sub === 'on' && mentionConfig.saudioSticker && mentionConfig.saudioAudio && fs.existsSync(mentionConfig.saudioSticker)) {
                 mentionConfig.active = true;
@@ -263,7 +271,7 @@ module.exports = {
                 mentionConfig.emoji = '';
                 mentionConfig.text = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-SAUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Using your saved sticker audio\n╰──────────────────');
+                return reply(acknowledgement('MENTION STICKER AUDIO ON', 'Using your saved sticker audio'));
             }
             if (!value || !/^https?:\/\//i.test(value)) {
                 return reply(`╭─❍ *MENTION-SAUDIO*\n│\n│ ✘ Provide an audio URL\n│ ⚉ Reply to a sticker\n│ ⚉ Example: ${prefix}mention saudio <audio url>\n╰──────────────────`);
@@ -284,7 +292,7 @@ module.exports = {
                 mentionConfig.emoji = '';
                 mentionConfig.text = '';
                 saveMentionConfig();
-                return reply('╭─❍ *MENTION-SAUDIO*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : STICKER AUDIO\n│ 🔊 Sticker-audio response saved\n╰──────────────────');
+                return reply(acknowledgement('MENTION STICKER AUDIO ON', 'Sticker-audio response saved'));
             } catch (e) {
                 console.error('[MENTION SAUDIO]', e?.message || e);
                 return reply(`╭─❍ *MENTION-SAUDIO*\n│\n│ ✘ Could not create sticker-audio response: ${e?.message || 'unknown error'}\n╰──────────────────`);
@@ -301,7 +309,7 @@ module.exports = {
             mentionConfig.text   = value;
             mentionConfig.emoji  = '';
             saveMentionConfig();
-            return reply(`╭─❍ *MENTION*\n│\n│ ✦ Status : ON\n│ 𓄄 Action : TEXT\n│ ⚉ Text   : ${value.slice(0, 30)}${value.length > 30 ? '...' : ''}\n╰──────────────────`);
+            return reply(acknowledgement('MENTION TEXT ON', `Text: ${value.slice(0, 30)}${value.length > 30 ? '...' : ''}`));
         }
 
         // HELP

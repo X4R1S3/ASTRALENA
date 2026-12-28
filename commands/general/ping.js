@@ -61,7 +61,7 @@ module.exports = {
         // Fallbacks still edit the same message — never send a second one
         // when we have a key to edit.
         if (editKey) {
-            await sock.sendMessage(m.chat, { edit: editKey, text });
+            await sock.sendMessage(m.chat, { edit: editKey, text: `${text}\n\n${footer}` });
         } else {
             await reply(text);
         }

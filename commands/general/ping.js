@@ -17,9 +17,8 @@ module.exports = {
 
         const start = Date.now();
 
-        // Measure one real round-trip through WhatsApp first, so the number
-        // on the card is the bot's actual response speed — then send the
-        // card once with only the ping on it (no status line, no edit).
+        // One message only: send "Pinging...", measure the round-trip, then
+        // EDIT that same message into the final card — never a second send.
         let sent = null;
         try {
             sent = await reply('_◌ Pinging..._');
@@ -32,35 +31,37 @@ module.exports = {
             '```',
         ].join('\n');
 
-        const title = 'ASTRALENA // PING';
+        const title = 'ASTRALENA  PING';
         const footer = 'ASTRALENA';
+        const editKey = sent?.key;
 
-        if (!sendCard) {
-            if (sent?.key) {
-                await sock.sendMessage(m.chat, { edit: sent.key, text });
-            } else {
-                await reply(text);
+        // Edit the pinging message into the interactive card in place.
+        // Baileys carries the card content inside the type-14 edit
+        // (protocolMessage.editedMessage), so the single message renders
+        // as the card instead of plain text.
+        if (sendCard && editKey) {
+            try {
+                await sendCard(m.chat, {
+                    title,
+                    body: text,
+                    footer,
+                    buttonName: 'inapp_signup',
+                    buttonParams: { command: 'ping', status: 'completed' },
+                    edit: editKey,
+                }, { quoted: m._raw || m });
+                return;
+            } catch (err) {
+                console.error('[PING CARD EDIT]', err.message);
+                // Fall through to the text edit below.
             }
-            return;
         }
 
-        try {
-            await sendCard(m.chat, {
-                title,
-                body: text,
-                footer,
-                buttonName: 'inapp_signup',
-                buttonParams: { command: 'ping', status: 'completed' },
-            }, { quoted: m._raw || m });
-        } catch (err) {
-            // Card not available or refused: edit the pinging message to
-            // the same panel as text, like before.
-            console.error('[PING CARD]', err.message);
-            if (sent?.key) {
-                await sock.sendMessage(m.chat, { edit: sent.key, text });
-            } else {
-                await reply(text);
-            }
+        // Fallbacks still edit the same message — never send a second one
+        // when we have a key to edit.
+        if (editKey) {
+            await sock.sendMessage(m.chat, { edit: editKey, text });
+        } else {
+            await reply(text);
         }
     },
 };

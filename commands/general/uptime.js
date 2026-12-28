@@ -60,7 +60,7 @@ module.exports = {
             `_⌖ ${tz.label()}_`,
         ].join('\n');
 
-        const title = 'ASTRALENA // UPTIME';
+        const title = 'ASTRALENA  UPTIME';
         const footer = 'ASTRALENA';
 
         if (!sendCard) {

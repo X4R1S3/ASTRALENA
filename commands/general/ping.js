@@ -1,4 +1,5 @@
 const { CAPTION } = require('../../lib/captionEngine');
+const { measureSocketLatency } = require('../../lib/socketLatency');
 
 module.exports = {
     name: 'ping',
@@ -17,12 +18,14 @@ module.exports = {
             ? socket.sendInteractiveContactCard.bind(socket)
             : null;
 
-        const start = Date.now();
-        const ms = Date.now() - start;
+        const latency = await measureSocketLatency(socket?.ws);
+        const speed = latency == null
+            ? 'N/A'
+            : `${latency < 1 ? '<1' : Math.round(latency)} ms`;
 
         const text = [
             '```',
-            `◢ SPEED    ${ms} ms`,
+            `◢ SPEED    ${speed}`,
             '```',
         ].join('\n');
 

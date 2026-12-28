@@ -1,9 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
 const ping = require('../commands/general/ping');
 const { CAPTION } = require('../lib/captionEngine');
 
-function setup({ card = true } = {}) {
+function setup({ card = true, latencyAvailable = true } = {}) {
     const sent = [];
     const cardSends = [];
     const socket = {
@@ -12,6 +13,14 @@ function setup({ card = true } = {}) {
             return { key: { id: 'result' } };
         },
     };
+    if (latencyAvailable) {
+        const ws = new EventEmitter();
+        ws.ping = (payload, callback) => {
+            callback?.();
+            setTimeout(() => ws.emit('pong', payload), 8);
+        };
+        socket.ws = ws;
+    }
     if (card) {
         socket.sendInteractiveContactCard = async (chat, content, options) => {
             cardSends.push({ chat, content, options });
@@ -27,7 +36,7 @@ function setup({ card = true } = {}) {
     return { sent, cardSends, sock, m, replies, reply };
 }
 
-test('ping sends one final captioned contact card without an edit or preliminary message', async () => {
+test('ping sends one final captioned contact card with measured socket RTT', async () => {
     const h = setup();
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
@@ -37,9 +46,10 @@ test('ping sends one final captioned contact card without an edit or preliminary
     assert.equal(h.cardSends[0].content.footer, CAPTION);
     assert.equal(Object.hasOwn(h.cardSends[0].content, 'edit'), false);
     assert.match(h.cardSends[0].content.body, /SPEED\s+\d+ ms/);
+    assert.doesNotMatch(h.cardSends[0].content.body, /SPEED\s+0 ms/);
 });
 
-test('ping sends one plain-text result with the caption when cards are unavailable', async () => {
+test('ping sends one plain-text RTT result with caption when cards are unavailable', async () => {
     const h = setup({ card: false });
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
@@ -48,4 +58,11 @@ test('ping sends one plain-text result with the caption when cards are unavailab
     assert.ok(h.replies[0].endsWith(CAPTION));
     assert.equal(h.replies.some(text => /Pinging/i.test(text)), false);
     assert.equal(h.cardSends.length, 0);
+});
+
+test('ping shows N/A rather than a fake zero when WebSocket RTT is unavailable', async () => {
+    const h = setup({ latencyAvailable: false });
+    await ping.execute(h.sock, h.m, { reply: h.reply });
+
+    assert.match(h.cardSends[0].content.body, /SPEED\s+N\/A/);
 });

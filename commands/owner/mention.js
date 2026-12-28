@@ -314,36 +314,25 @@ module.exports = {
 
         // HELP
         return reply(
-            `╭─❍ *MENTION CONFIGURATION*\n│\n` +
-            `│ Configure auto-response when owner is mentioned.\n│\n` +
-            `│ ⚉ *Commands:*\n│\n` +
-            `│ ➫ ${prefix}mention off\n` +
-            `│   Disable mention responses\n│\n` +
-            `│ ➫ ${prefix}mention -status\n` +
-            `│   Show current configuration\n│\n` +
-            `│ ➫ ${prefix}mention -react\n` +
-            `│   Enable with the current emoji\n│\n` +
-            `│ ➫ ${prefix}mention -react on/off\n` +
-            `│   Toggle mention reactions\n│\n` +
-            `│ ➫ ${prefix}mention -react <emoji>\n` +
-            `│   Set emoji and enable\n` +
-            `│   Example: ${prefix}mention -react 💚\n│\n` +
-            `│ ➫ ${prefix}mention -sreact [1-${MAX_STICKER_REACTION_ATTEMPTS}]\n` +
-            `│   React with a sticker when you are mentioned\n` +
-            `│   (reply to a sticker to change it, ${prefix}mention -sreact off to disable)\n│\n` +
-            `│ ➫ ${prefix}mention -sticker\n` +
-            `│   Reply to a sticker: it is sent when you are mentioned\n` +
-            `│   (${prefix}mention -sticker off to disable)\n│\n` +
-            `│ ➫ ${prefix}mention -audio\n` +
-            `│   Reply to an audio: it is sent when you are mentioned\n` +
-            `│   (${prefix}mention -audio off to disable)\n│\n` +
-            `│ ➫ ${prefix}mention saudio <audio url>\n` +
-            `│   Reply to a sticker: it is sent playing that sound when you are mentioned\n` +
-            `│   (${prefix}mention saudio off to disable)\n│\n` +
-            `│ ➫ ${prefix}mention -text <message>\n` +
-            `│   Auto-reply when mentioned\n` +
-            `│   Example: ${prefix}mention -text Busy, back later\n│\n` +
-            `╰──────────────────`
+            `*MENTION CONFIGURATION*\n\n` +
+            `Configure auto-response when the owner is mentioned.\n\n` +
+            `*Commands*\n\n` +
+            `${prefix}mention off — Disable mention responses\n\n` +
+            `${prefix}mention -status — Show current configuration\n\n` +
+            `${prefix}mention -react — Enable with the current emoji\n` +
+            `${prefix}mention -react on/off — Toggle mention reactions\n` +
+            `${prefix}mention -react <emoji> — Set emoji and enable\n` +
+            `Example: ${prefix}mention -react 💚\n\n` +
+            `${prefix}mention -sreact [1-${MAX_STICKER_REACTION_ATTEMPTS}] — React with a sticker when mentioned\n` +
+            `Reply to a sticker to change it; use ${prefix}mention -sreact off to disable.\n\n` +
+            `${prefix}mention -sticker — Reply to a sticker to use it when mentioned\n` +
+            `Use ${prefix}mention -sticker off to disable.\n\n` +
+            `${prefix}mention -audio — Reply to an audio to use it when mentioned\n` +
+            `Use ${prefix}mention -audio off to disable.\n\n` +
+            `${prefix}mention saudio <audio url> — Reply to a sticker to pair it with audio\n` +
+            `Use ${prefix}mention saudio off to disable.\n\n` +
+            `${prefix}mention -text <message> — Auto-reply when mentioned\n` +
+            `Example: ${prefix}mention -text Busy, back later`
         );
     }
 };

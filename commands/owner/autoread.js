@@ -1,4 +1,5 @@
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const MODES = { all: 'all chats', dm: 'DMs only', group: 'group chats only' };
 

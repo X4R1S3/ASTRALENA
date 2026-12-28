@@ -1,5 +1,6 @@
 
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // ─── HELPER FUNCTIONS ─────────────────────────────────────────
 function getDaySuffix(day) {
@@ -192,8 +193,7 @@ module.exports = {
                 `☙ UV Index  : ${uv}\n\n` +
                 `☛⃠ *GLOBAL RADAR MATRIX (ALL STATES):*\n` +
                 `${fullMatrixStr}\n` +
-                `─ · · · · · · · · · · · · · · · · · · ─\n` +
-                `☯︎   Powered by C☯︎DEX`
+                `─ · · · · · · · · · · · · · · · · · · ─`
             );
 
         } catch (err) {

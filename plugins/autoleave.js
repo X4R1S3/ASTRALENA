@@ -16,6 +16,7 @@
 'use strict';
 
 const fs = require('fs-extra');
+const { CAPTION } = require('../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const DB = './database/autoleave.json';
 const LEAVE_TEXT = '_Leaving now..._';

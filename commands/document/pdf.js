@@ -1,5 +1,6 @@
 
 const { PDFDocument } = require('pdf-lib');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'pdf',

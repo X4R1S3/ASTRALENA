@@ -1,5 +1,6 @@
 
 const { Packer, Document, Paragraph, TextRun } = require('docx');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'word',

@@ -1,4 +1,5 @@
 const antiMute = require('../../lib/antiMute');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
  * AntiGCStatus — Block/delete group status posts made by members.
  * Uses the SAME enabled/action(delete|warn|kick) system as the rest of

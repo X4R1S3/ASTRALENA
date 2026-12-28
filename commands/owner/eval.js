@@ -9,6 +9,7 @@
 const util = require('util');
 const fs   = require('fs-extra');
 const { exec } = require('child_process');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: '$',

@@ -1,5 +1,6 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Vortex's .setwallpaper: image caption, replied image, an image link, or a member's
 // profile picture (@user / number). Portrait-fits the picture (blurred backdrop),

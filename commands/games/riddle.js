@@ -1,5 +1,6 @@
 'use strict';
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const RIDDLES = [
     { q: "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", a: "An echo" },

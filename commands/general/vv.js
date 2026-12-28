@@ -1,4 +1,5 @@
 const vo = require('../../lib/viewOnce');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'vv',

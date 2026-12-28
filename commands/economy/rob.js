@@ -1,6 +1,7 @@
 const { getTarget, resolveTargets } = require('../../lib/getTarget');
 const { loadDB, saveDB, getUser, addXP, hasItem, removeItem, fmt, CURRENCY } = require('../../lib/economyEngine');
 const { getGtaUser, addWantedStars, getWantedLabel } = require('../../lib/gtaEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 function cleanJid(jid) {
     if (!jid) return '';

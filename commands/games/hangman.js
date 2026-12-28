@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const WORDS = ['javascript','python','algorithm','database','network','server','browser','compiler','framework','library','variable','function','interface','protocol','encryption','authentication','deployment','repository','middleware','callback'];
 const STAGES = ['ðŸ˜','ðŸ˜®','ðŸ˜¬','ðŸ˜°','ðŸ˜¨','ðŸ˜±','ðŸ’€'];

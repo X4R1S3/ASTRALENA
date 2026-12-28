@@ -1,5 +1,6 @@
 const { getGtaUser, saveGtaUser, getGangDb, saveGangDb, GANGS, getRankByRespect } = require('../../lib/gtaEngine');
 const { loadDB, getUser, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const JOIN_COST = 1000;
 

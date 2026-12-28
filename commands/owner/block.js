@@ -5,6 +5,7 @@
 // a value safely.
 const fmt = (value) => String(value ?? '');
 const { resolvePhoneJid } = require('../../lib/phone-utils');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 // action = 'block' | 'unblock'
 async function setBlock(sock, jid, action) {

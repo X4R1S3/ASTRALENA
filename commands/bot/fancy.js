@@ -1,4 +1,5 @@
 const { applyFancyFont, FANCY_FONT_COUNT } = require('../../lib/fontEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'fancy',

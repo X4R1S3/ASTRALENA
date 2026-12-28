@@ -1,7 +1,8 @@
 'use strict';
 
-const { guard, getInputImage, sendImage, CAPTION } = require('../../lib/imageKit');
+const { guard, getInputImage, sendImage } = require('../../lib/imageKit');
 const fx = require('../../lib/imageFx');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'remini',

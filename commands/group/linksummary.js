@@ -2,6 +2,7 @@
  
 const https = require('https');
 const http = require('http');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 function fetchPage(url, timeout = 8000) {
     return new Promise((resolve, reject) => {

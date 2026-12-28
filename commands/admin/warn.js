@@ -2,6 +2,7 @@ const tz = require('../../lib/timezone');
 const fs = require('fs-extra');
 const { getTarget } = require('../../lib/getTarget');
 const { getQuoted } = require('../../lib/getQuoted');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const WARN_PATH  = './database/warnings.json';
 const MAX_WARNS  = 3; // hard cap — matches every anti-system's warn[1-3] limit

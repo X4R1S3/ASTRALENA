@@ -1,6 +1,7 @@
 'use strict';
  
 const { quotedUrl } = require('../../lib/quotedUrl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const GH_REGEX = /(?:https|git)(?::\/\/|@)github\.com[\/:]([^\/:]+)\/(.+)/i;
  
 module.exports = {

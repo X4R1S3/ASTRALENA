@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = { name: 'delpp', aliases: ['removepp', 'deletepp'], category: 'owner',
     reactions: { start: '❌' }, ownerOnly: true, execute: async (sock, m, { reply }) => { try { const profileJid = sock.user?.id || sock.user?.jid || sock.authState?.creds?.me?.id || sock.authState?.creds?.me?.jid;
             if (!profileJid) return reply('Bot profile JID is unavailable.');

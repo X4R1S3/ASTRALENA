@@ -3,6 +3,7 @@
 const engine = require('../../lib/ai/engine');
 const media = require('../../lib/ai/media');
 const { getContentType } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'transcribe',

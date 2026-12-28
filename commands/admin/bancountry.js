@@ -1,5 +1,6 @@
 const bancountryStore = require('../../lib/bancountryStore');
 const { normalizeCode } = require('../../lib/countryCodes');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Same pattern as .akick: no separate on/off switch — a banned code is
 // simply active the moment it's on the list. Enforcement lives in

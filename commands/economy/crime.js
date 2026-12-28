@@ -1,5 +1,6 @@
 const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
 const { getGtaUser, addWantedStars, getWantedLabel } = require('../../lib/gtaEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const COOLDOWN = 5 * 60 * 1000; // 5 minutes
 

@@ -1,6 +1,7 @@
 'use strict';
 
 const { runDownload, PLATFORMS } = require('../../lib/socialdl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'dl',

@@ -4,6 +4,7 @@
 const os = require('os');
 
 const tz = require('../../lib/timezone'); // bot timezone (.setvar TIME_ZONE=...)
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // 2d 3h 10m 1s — units that are zero are left out (30d 10m 1s)
 function fmtUptime(totalSeconds) {

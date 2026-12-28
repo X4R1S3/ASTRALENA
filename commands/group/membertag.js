@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 // updateMemberLabel sets the BOT's OWN display tag in this group.
 // It can't set another participant's tag — WhatsApp doesn't allow that.
 module.exports = {

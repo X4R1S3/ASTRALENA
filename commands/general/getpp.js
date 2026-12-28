@@ -1,4 +1,5 @@
 const { resolveLookupTarget, getProfilePictureUrl } = require('../../lib/lookupTarget');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'getpp',
@@ -15,7 +16,7 @@ module.exports = {
             const ppUrl = await getProfilePictureUrl(bot, target);
             const sent = await bot.sendMessage(m.chat, {
                 image:   { url: ppUrl },
-                caption: `_profile picture of_ @${target.split('@')[0]}\n\n\n*DOWNLOADED VIA ASTRALENA AI*`,
+                caption: `_profile picture of_ @${target.split('@')[0]}`,
                 mentions: [target]
             });
             if (!sent) throw new Error('send failed');

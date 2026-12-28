@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const COMPLIMENTS = [
     "You make the world a better place just by being in it. ðŸŒŸ",

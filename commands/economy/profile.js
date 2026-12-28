@@ -1,5 +1,6 @@
 const { getTarget }   = require('../../lib/getTarget');
 const { loadDB, saveDB, getUser, fmt, CURRENCY, xpForLevel } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // ── Rank titles ────────────────────────────────────────────────────────────
 const RANKS = [

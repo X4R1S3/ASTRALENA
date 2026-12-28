@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = [
     { commands: ['pickup', 'pickupline', 'rizz'],
     category: 'fun',

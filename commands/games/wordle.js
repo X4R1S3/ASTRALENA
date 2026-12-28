@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const WORD_LIST = [
   'apple', 'brave', 'crane', 'dance', 'eagle', 'flame', 'grape', 'heart',
   'igloo', 'jewel', 'lemon', 'mango', 'noble', 'ocean', 'piano', 'queen',

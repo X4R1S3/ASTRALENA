@@ -17,6 +17,7 @@
  */
 const permit = require('../../lib/permit');
 const { parseTime, humanize } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const REMOVE_WORDS = new Set(['remove', 'rm', 'del', 'delete', 'revoke', 'unpermit']);
 

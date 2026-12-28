@@ -1,5 +1,6 @@
 'use strict';
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 // meme-api.com is dead (500 errors / no response) â€” removed.
 // Using imgflip.com/get_memes (confirmed working 2026-06) as primary.

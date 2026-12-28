@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const VALID_KEYS = ['name', 'knownas', 'occupation', 'experience'];
 

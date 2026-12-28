@@ -1,5 +1,6 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Named chatbackground (not "background") to avoid clashing with other commands.
 // Same wallpaper pipeline as Vortex's .setwallpaper (portrait-fit, saved for .getwallpaper).

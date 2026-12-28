@@ -1,5 +1,6 @@
 const { loadDB, saveDB, getUser, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const BJ_DB = './database/blackjack_sessions.json';
 

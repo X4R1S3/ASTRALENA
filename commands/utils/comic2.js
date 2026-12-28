@@ -1,6 +1,7 @@
 
 const sharp = require('sharp');
 const { Jimp } = require('jimp');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'comic2',

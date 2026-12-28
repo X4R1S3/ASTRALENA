@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { downloadMediaMessage } = require('../../lib/baileys');
 const { ensure } = require('../../lib/business');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const storePath = path.join(__dirname, '../../database/bizcover.json');
 const load = () => { try { return JSON.parse(fs.readFileSync(storePath, 'utf8')); } catch { return {}; } };
 const save = (v) => { fs.mkdirSync(path.dirname(storePath), { recursive: true }); fs.writeFileSync(storePath, JSON.stringify(v, null, 2)); };

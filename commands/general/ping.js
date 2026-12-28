@@ -1,3 +1,5 @@
+const { CAPTION } = require('../../lib/captionEngine');
+
 module.exports = {
     name: 'ping',
     alias: ['speed', 'latency', 'test'],
@@ -32,7 +34,7 @@ module.exports = {
         ].join('\n');
 
         const title = 'ASTRALENA  PING';
-        const footer = 'ASTRALENA';
+        const footer = CAPTION;
         const editKey = sent?.key;
 
         // Edit the pinging message into the interactive card in place.

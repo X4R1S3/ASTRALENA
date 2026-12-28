@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser, addXP, hasItem, removeItem, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const REELS = ['🍒','🍋','🍊','🍇','💎','🎰','⭐','7️⃣'];
 

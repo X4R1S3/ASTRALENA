@@ -2,6 +2,7 @@
 
 const { guard, rawArgText, quotedText, sendImage } = require('../../lib/imageKit');
 const fx = require('../../lib/imageFx');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'carbon',

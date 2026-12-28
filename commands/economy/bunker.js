@@ -1,2 +1,3 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const { runAdventure } = require('../../lib/economyAdventure'); module.exports={name:'bunker',aliases:['bunkerbusiness'],category:'economy',
     reactions: { start: '🐝' },execute:async(bot,m,args)=>runAdventure(m,{key:'bunker',label:'Bunker Operation',cost:500,reward:[2500,11000],risk:.28,xp:65,wanted:true,text:'Your bunker stock was manufactured and sold.'})};

@@ -1,4 +1,5 @@
 const { canTag, quotedText, participantIds } = require('../../lib/groupTag');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'tagall',

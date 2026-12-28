@@ -1,5 +1,6 @@
 const { downloadContentFromMessage, getContentType } = require('../../lib/baileys');
 const { imageToWebp, videoToWebp, addExif } = require('../../library/exif');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'sticker',

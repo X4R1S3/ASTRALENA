@@ -1,4 +1,5 @@
 const { downloadContentFromMessage, getContentType } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'repost',

@@ -3,6 +3,7 @@ const fs    = require('fs');
 const path  = require('path');
 const axios = require('axios');
 const os    = require('os');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const DEFAULT_THUMB = 'https://cdn.kord.live/serve/2ssBORnrHDAK.jpg';
 const CACHED_IMG    = path.join(__dirname, '../../assets/menu.png');

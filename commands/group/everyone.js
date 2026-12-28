@@ -1,4 +1,5 @@
 const { canTag, quotedText, sendGroupTag } = require('../../lib/groupTag');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // .everyone hi            → "hi" shown as the green group tag, everyone notified.
 // reply + .everyone       → the replied message's text is shown as the green tag.

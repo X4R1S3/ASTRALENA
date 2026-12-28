@@ -1,6 +1,7 @@
 'use strict';
 const axios = require('axios');
 const { downloadContentFromMessage } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 module.exports = {
     commands:    ['ocr', 'readtext', 'textfromimage'],

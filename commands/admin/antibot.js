@@ -1,6 +1,7 @@
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const DB_PATH = path.join(__dirname, '../../database/antibot.json');
 

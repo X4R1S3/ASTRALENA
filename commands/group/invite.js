@@ -1,4 +1,5 @@
 const { prepareWAMessageMedia, generateMessageIDV2 } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'invite',

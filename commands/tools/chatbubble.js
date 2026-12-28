@@ -1,5 +1,6 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'chatbubble',

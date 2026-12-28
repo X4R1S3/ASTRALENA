@@ -1,4 +1,5 @@
 const tz = require('../../lib/timezone');
+const { CAPTION } = require('../../lib/captionEngine');
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -61,7 +62,7 @@ module.exports = {
         ].join('\n');
 
         const title = 'ASTRALENA  UPTIME';
-        const footer = 'ASTRALENA';
+        const footer = CAPTION;
 
         if (!sendCard) {
             await reply(`*${title}*\n${body}\n${footer}`);

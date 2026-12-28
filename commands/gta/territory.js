@@ -1,5 +1,6 @@
 const { getGtaUser, saveGtaUser, getTerritories, saveTerritories, getGangDb, saveGangDb, GANGS, WEAPONS, getWantedLabel } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, addXP, onCooldown, setCooldown, formatCooldown, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const WAR_CD = 2 * 60 * 60 * 1000; // 2 hours
 const TERRITORY_INCOME_CD = 24 * 60 * 60 * 1000;

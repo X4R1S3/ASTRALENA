@@ -1,4 +1,5 @@
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const DB_PATH = './database/autoreact.json';
 

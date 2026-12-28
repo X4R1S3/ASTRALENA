@@ -17,6 +17,7 @@
  */
 const banStore = require('../../lib/banStore');
 const { parseTime, humanize } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // "after 2h for 1h" / "2h" / "" → { kind, ... } | { error }
 function parseWindow(tokens) {

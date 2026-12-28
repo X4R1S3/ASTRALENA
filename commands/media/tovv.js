@@ -13,6 +13,7 @@
 
 // Use the shared bridge so command loading matches the app's Baileys initialization.
 const { downloadContentFromMessage } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const TIMEOUT_MS = 30_000;
 

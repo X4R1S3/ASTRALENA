@@ -1,6 +1,7 @@
 'use strict';
 const fs   = require('fs');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const pairsFile = path.join(__dirname, '..', 'data', 'pairs.json');
 function loadPairs() { try { return JSON.parse(fs.readFileSync(pairsFile, 'utf8')); } catch { return {}; } }

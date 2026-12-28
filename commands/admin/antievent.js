@@ -1,5 +1,6 @@
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Enforced from lib/antiSystems.js#_checkAllInner like every other anti-system.
 // This file is only the on/off/action toggle. Group admins are always exempt.

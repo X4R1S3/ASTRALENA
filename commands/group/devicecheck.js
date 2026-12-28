@@ -1,6 +1,7 @@
 'use strict';
  
 const { getCountry, resolvePhoneJid } = require('../../lib/phone-utils');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 function phoneNum(jid) {
     return jid ? jid.split('@')[0] : '?';

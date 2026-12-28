@@ -1,4 +1,5 @@
 const { jidNormalizedUser } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 function _isOwner(sender, bot) {
     return bot.permission.isOwner(sender);
 }

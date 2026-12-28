@@ -1,4 +1,5 @@
 const { enrichRequests, findRequestByNumber } = require('../../lib/joinRequests');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Anything shorter than 7 digits can't be a real phone number (this
 // matches lib/phone-utils.js's own normalize(), which already refuses to

@@ -4,6 +4,7 @@
  * Standalone on purpose: it doesn't touch the regular .demote command.
  */
 const gt = require('../../lib/groupTools');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'demoteall',

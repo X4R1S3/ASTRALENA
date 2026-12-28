@@ -1,5 +1,6 @@
 const fs = require('fs-extra');
 const { getTarget } = require('../../lib/getTarget');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const WARN_PATH = './database/warnings.json';
 

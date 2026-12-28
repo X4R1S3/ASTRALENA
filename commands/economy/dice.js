@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const DICE_EMOJI = ['','1️⃣','2️⃣','3️⃣','4️⃣','5️⃣','6️⃣'];
 

@@ -15,6 +15,7 @@
  * This replaces .delgc — its names (delgc / deletegc / dgc) are aliases here.
  */
 const gt = require('../../lib/groupTools');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const EXPIRES_MS = 2 * 60 * 1000;
 

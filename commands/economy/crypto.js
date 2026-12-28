@@ -1,5 +1,6 @@
 'use strict';
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 module.exports = {
     commands:    ['crypto', 'coin', 'price'],
@@ -25,7 +26,7 @@ module.exports = {
                 return `${emoji} *${coin.toUpperCase()}:* ${price}  (${change >= 0 ? '+' : ''}${change}% 24h)`;
             });
             await sock.sendMessage(chatId, {
-                text: `ðŸ’° *Crypto Prices*\n\n${lines.join('\n')}\n\n_Powered by CoinGecko â€¢ ASTRALENA AI_`,
+                text: `ðŸ’° *Crypto Prices*\n\n${lines.join('\n')}`,
                 contextInfo
             }, { quoted: message });
         } catch (e) {

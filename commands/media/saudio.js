@@ -1,5 +1,6 @@
 'use strict';
 const sa = require('../../lib/stickerAudio');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Sticker that plays a sound. The heavy lifting lives in lib/stickerAudio.js
 // so `.mention saudio` can reuse it.

@@ -1,6 +1,7 @@
 'use strict';
 
 const { sendRichHtml } = require('../../lib/genaiRich');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 function carDodgeHtml() {
     return `<!doctype html>

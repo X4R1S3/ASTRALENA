@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const FALLBACK_FACTS = [
   'A day on Venus is longer than a year on Venus.',
   'Octopuses have three hearts and blue blood.',

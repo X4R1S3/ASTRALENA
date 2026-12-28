@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = { name: 'setpp', aliases: ['setbotpp', 'setprofilepic'], category: 'owner',
     reactions: { start: '😉' }, ownerOnly: true, execute: async (sock, m, { reply }) => { const q = m.quoted || m; const image = q.download ? await q.download().catch(() => null) : null; if (!image || !(q.mtype || '').includes('image')) return reply('Reply to an image.'); try { const profileJid = sock.user?.id || sock.user?.jid || sock.authState?.creds?.me?.id || sock.authState?.creds?.me?.jid;
             if (!profileJid) return reply('Bot profile JID is unavailable.');

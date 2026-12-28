@@ -12,6 +12,7 @@
 const { getTarget } = require('../../lib/getTarget');
 const gt = require('../../lib/groupTools');
 const mc = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'tkick',

@@ -1,6 +1,7 @@
 const { getTarget } = require('../../lib/getTarget');
 const muteStore = require('../../lib/muteStore');
 const { parseTime, humanize, schedule, cancelAll } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
   name: 'mutestickeruser',

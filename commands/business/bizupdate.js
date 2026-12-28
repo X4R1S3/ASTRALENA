@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const dayMap = { mon: 'MONDAY', monday: 'MONDAY', tue: 'TUESDAY', tuesday: 'TUESDAY', wed: 'WEDNESDAY', wednesday: 'WEDNESDAY', thu: 'THURSDAY', thursday: 'THURSDAY', fri: 'FRIDAY', friday: 'FRIDAY', sat: 'SATURDAY', saturday: 'SATURDAY', sun: 'SUNDAY', sunday: 'SUNDAY' };
 const minutes = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + (m || 0); };
 const hours = (v) => v.split(';').map((entry) => { const [d, mode] = entry.split(','); const day = dayMap[String(d).trim().toLowerCase()]; if (!day) throw new Error(`Unknown day: ${d}`); if (mode === 'closed' || mode === 'open_24h') return { day, mode }; const [open, close] = mode.split('-'); return { day, mode: 'specific_hours', openTimeInMinutes: minutes(open.trim()), closeTimeInMinutes: minutes(close.trim()) }; });

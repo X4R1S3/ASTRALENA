@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser, addItem, SHOP_ITEMS, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'buy',

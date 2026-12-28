@@ -1,6 +1,7 @@
 'use strict';
 const axios = require('axios');
 const { quotedUrl } = require('../../lib/quotedUrl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 module.exports = {
     commands:    ['reddit', 'rdl'],
@@ -33,13 +34,13 @@ module.exports = {
                 const videoUrl = post.media.reddit_video.fallback_url.split('?')[0];
                 await sock.sendMessage(destination, {
                     video: { url: videoUrl },
-                    caption: `*${title}*\n${post.ups} upvotes\n_Powered by ASTRALENA AI_`,
+                    caption: `*${title}*\n${post.ups} upvotes`,
                     contextInfo
                 }, { quoted: message });
             } else if (post.url && /\.(jpg|jpeg|png|gif|webp)$/i.test(post.url)) {
                 await sock.sendMessage(destination, {
                     image: { url: post.url },
-                    caption: `*${title}*\n${post.ups} upvotes\n_Powered by ASTRALENA AI_`,
+                    caption: `*${title}*\n${post.ups} upvotes`,
                     contextInfo
                 }, { quoted: message });
             } else {

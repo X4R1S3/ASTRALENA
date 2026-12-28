@@ -1,5 +1,6 @@
 const { getTarget }                        = require('../../lib/getTarget');
 const muteStore                            = require('../../lib/muteStore');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const {
     parseTime,
     humanize,

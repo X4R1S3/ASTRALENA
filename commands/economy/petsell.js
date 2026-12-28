@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const SELL_PRICE = { dog:800, cat:600, wolf:2000, dragon:8000, fox:1400, lion:3200, eagle:1800, bear:2400 };
 

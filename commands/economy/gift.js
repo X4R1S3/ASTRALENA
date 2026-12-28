@@ -1,5 +1,6 @@
 const { getTarget } = require('../../lib/getTarget');
 const { loadDB, saveDB, getUser, hasItem, removeItem, addItem, SHOP_ITEMS } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'gift',

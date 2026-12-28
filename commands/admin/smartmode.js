@@ -1,4 +1,5 @@
 const { applyMode, isModeEnabled, setModeEnabled } = require('../../lib/advancedGroupSettings');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'smart',

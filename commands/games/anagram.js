@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const WORDS = [
   'listen', 'triangle', 'funeral', 'dormitory', 'the eyes',
   'debit card', 'astronomer', 'the classroom', 'election results',

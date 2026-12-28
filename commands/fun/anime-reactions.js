@@ -1,6 +1,7 @@
 'use strict';
  
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 // waifu.pics SFW reaction endpoints
 const REACTIONS = {

@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const truths = [
     "What's the most embarrassing thing you've ever done?",

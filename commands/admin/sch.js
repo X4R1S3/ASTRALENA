@@ -17,6 +17,7 @@
  */
 const { getTarget }                                        = require('../../lib/getTarget');
 const { parseTimeOfDay, humanize, addRecurring, cancelRecurring, listRecurring } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'sch',

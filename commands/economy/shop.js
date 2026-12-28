@@ -1,4 +1,5 @@
 const { SHOP_ITEMS, CURRENCY, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'shop',

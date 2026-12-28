@@ -1,4 +1,5 @@
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Enforced from lib/antiSystems.js#checkGroupJoin like akick/antifake.
 // This file controls Anti-Raid state, thresholds, and optional group lockdown.

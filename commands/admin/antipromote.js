@@ -1,4 +1,5 @@
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Enforced from lib/antiSystems.js#checkAdminChange (called from
 // app.js#handleGroupUpdate). This file is only the on/off toggle.

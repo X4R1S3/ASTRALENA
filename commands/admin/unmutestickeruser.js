@@ -1,6 +1,7 @@
 const { getTarget } = require('../../lib/getTarget');
 const muteStore = require('../../lib/muteStore');
 const { cancel } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
   name: 'unmutestickeruser',

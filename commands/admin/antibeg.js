@@ -1,5 +1,6 @@
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Detection (BEG_PATTERNS/detectBeg) lives in lib/antiPatterns.js and is
 // enforced from lib/antiSystems.js#_checkAllInner, exactly like every other

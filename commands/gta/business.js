@@ -1,4 +1,5 @@
 const { CATALOG, buy, user } = require('../../lib/gtaFeatures');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const {
     loadDB,
     saveDB,

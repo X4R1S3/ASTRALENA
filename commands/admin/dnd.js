@@ -1,6 +1,7 @@
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
 const { parseTime, humanize, schedule, cancel } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const RESERVED = ['on', 'off', 'delete', 'kick', 'warn', 'status', 'msg', 'message', 'after'];
 

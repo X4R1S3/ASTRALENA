@@ -1,5 +1,6 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Vortex's .settheme: numbered / named WhatsApp themes, solid colours (names or hex,
 // light + dark pair, flat/no-doodle), clear, and a user's DM via @mention or reply.

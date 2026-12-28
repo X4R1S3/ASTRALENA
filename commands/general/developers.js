@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
  * .developers — sends the developers as contact cards (vCards), both in ONE message.
  * Edit the two entries below to change names/numbers.

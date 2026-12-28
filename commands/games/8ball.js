@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const ANSWERS = [
   'Yes, definitely!',
   'It is certain.',

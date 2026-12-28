@@ -1,5 +1,6 @@
 const { getGtaUser, saveGtaUser, getWantedLabel } = require('../../lib/gtaEngine');
 const { user: getGtaFeaturesUser } = require('../../lib/gtaFeatures');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const WANTED_FINE = [0, 500, 1500, 5000, 15000, 50000];
 const LAY_LOW_COOLDOWN = 12 * 60 * 60 * 1000;

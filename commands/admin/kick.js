@@ -1,4 +1,5 @@
 const { getTarget } = require('../../lib/getTarget');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'kick',

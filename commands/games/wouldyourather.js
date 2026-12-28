@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const QUESTIONS = [
   ['Know when you will die', 'Know how you will die', 'Know who will be with you'],
   ['Read minds', 'See the future', 'See ten seconds into the past'],

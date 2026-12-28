@@ -1,5 +1,6 @@
 const { getGtaUser, saveGtaUser, WEAPONS, ARMOR } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'weapons',

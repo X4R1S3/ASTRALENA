@@ -1,6 +1,7 @@
 'use strict';
 const axios = require('axios');
 const { quotedUrl } = require('../../lib/quotedUrl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 // nexoracle.com returns bot-protection HTML; removed.
 // Trying scdl.vercel.app (public no-key API) as primary.
@@ -56,7 +57,7 @@ module.exports = {
                     audio: { url: audioUrl }, mimetype: 'audio/mpeg', ptt: false, contextInfo
                 }, { quoted: message });
                 await sock.sendMessage(message.chat, {
-                    text: `*${title}*\nArtist: ${author}\n_Powered by ASTRALENA AI_`, contextInfo
+                    text: `*${title}*\nArtist: ${author}`, contextInfo
                 }, { quoted: message });
                 return;
             } catch {}

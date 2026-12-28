@@ -1,5 +1,6 @@
 const { getGtaUser, saveGtaUser, CHARACTERS, EVENTS, getWantedLabel, GANGS } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, addXP, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const MISSION_CD = 30 * 60 * 1000; // 30 mins
 

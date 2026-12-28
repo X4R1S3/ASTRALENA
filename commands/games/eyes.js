@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const QUESTIONS = [
     { a: 'Know when you will die', b: 'Know how you will die', c: 'Know who will be with you' },

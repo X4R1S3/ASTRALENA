@@ -1,5 +1,6 @@
 const { getTarget, resolveTargets } = require('../../lib/getTarget');
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'mod',

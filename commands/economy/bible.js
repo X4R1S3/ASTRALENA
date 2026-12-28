@@ -1,5 +1,6 @@
 'use strict';
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const DAILY_VERSES = [
     'john 3:16','psalm 23:1','proverbs 3:5-6','philippians 4:13',

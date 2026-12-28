@@ -4,6 +4,7 @@ const path = require('path');
 const sa = require('../../lib/stickerAudio');
 const ct = require('../../lib/chatTheme');
 const { box } = require('../../lib/viewOnce');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const ASSET_DIR = path.join(__dirname, '../../assets/feature-tests');
 const STICKER = path.join(ASSET_DIR, 'test-sticker.webp');

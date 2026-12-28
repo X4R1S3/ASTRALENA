@@ -1,4 +1,5 @@
 const { saveAndLoad, listPlugins } = require('../../lib/pluginManager');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Pulls every http(s) link out of a block of text, in order, de-duped.
 // Lets .install accept either a single link or a whole message listing

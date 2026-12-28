@@ -1,4 +1,5 @@
 const bankStore = require('../../lib/bankStore');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'setbank',

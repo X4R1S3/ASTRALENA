@@ -13,6 +13,7 @@
 'use strict';
 const axios = require('axios');
 const { generateVoice } = require('../../utils/ttsHelper');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const AUDIO_RE = /\.(mp3|ogg|m4a|wav|aac|opus)(\?|$)/i;
 const URL_RE = /^https?:\/\//i;

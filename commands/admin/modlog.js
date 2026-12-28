@@ -1,6 +1,7 @@
 const fs = require('fs-extra');
 const AntiSystems = require('../../lib/antiSystems');
 const tz = require('../../lib/timezone');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Entries are written by lib/antiSystems.js#_modLog on every anti-system action.
 // This file is only the on/off/retention toggle and the log viewer.

@@ -1,4 +1,5 @@
 const fs   = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const DB   = './database/dnd.json';
 const read = () => { try { return JSON.parse(fs.readFileSync(DB,'utf8')); } catch { return { enabled: false, customMsg: null }; } };
 const save = (d) => { fs.ensureDirSync('./database'); fs.writeFileSync(DB, JSON.stringify(d,null,2)); };

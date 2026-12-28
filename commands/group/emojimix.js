@@ -1,5 +1,6 @@
 'use strict';
 const axios = require('axios');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 module.exports = {
     commands:    ['emojimix', 'mixemoji', 'emojiblend'],
@@ -27,7 +28,7 @@ module.exports = {
             const { data } = await axios.get(url, { responseType: 'arraybuffer', timeout: 10000 });
             await sock.sendMessage(chatId, {
                 image:   Buffer.from(data),
-                caption: `ðŸŽ¨ *Emoji Mix: ${e1} + ${e2}*\n_Powered by ASTRALENA AI_`,
+                caption: `ðŸŽ¨ *Emoji Mix: ${e1} + ${e2}*`,
                 contextInfo
             }, { quoted: message });
         } catch {

@@ -2,6 +2,7 @@
 
 const G = require('../../lib/greetings');
 const tz = require('../../lib/timezone');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const SLOT_ALIASES = {
     morning: 'morning', am: 'morning', m: 'morning',

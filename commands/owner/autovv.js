@@ -1,5 +1,6 @@
 const autoVV = require('../../lib/autoVV');
 const { note } = require('../../lib/viewOnce');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Enforcement lives in lib/autoVV.js#handleAutoVV, called from
 // lib/messageHandler.js for every incoming message. This file is only the

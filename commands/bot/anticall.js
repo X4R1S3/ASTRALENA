@@ -1,4 +1,5 @@
 const { loadConfig, saveConfig, defaultConfig, toJid, normalizeJid, findLidForPhone } = require('../../lib/anticallManager');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
   name: 'anticall',

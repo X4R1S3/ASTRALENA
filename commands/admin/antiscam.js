@@ -1,5 +1,6 @@
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Detection itself (SCAM_CATEGORIES/detectScam) lives in lib/antiPatterns.js
 // and is enforced from lib/antiSystems.js#_checkAllInner, exactly like

@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 const MENU_IMAGE = path.join(PROJECT_ROOT, 'assets', 'menu.png');

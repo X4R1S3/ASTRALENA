@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const PETS = [
     { id: 'dog',    emoji: '🐶', name: 'Dog',    price: 2000,  desc: 'Loyal and loving companion' },

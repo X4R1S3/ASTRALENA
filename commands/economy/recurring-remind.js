@@ -2,6 +2,7 @@
  
 const fs = require('fs');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const dataFile = path.join(__dirname, '..', 'data', 'recurring.json');
  
 function loadReminders() {

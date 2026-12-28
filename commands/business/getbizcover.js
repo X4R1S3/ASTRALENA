@@ -1,5 +1,6 @@
 const axios = require('axios');
 const { resolveLookupTarget } = require('../../lib/lookupTarget');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const QUERY_TIMEOUT_MS = 15000;
 const DOWNLOAD_TIMEOUT_MS = 20000;
@@ -161,7 +162,7 @@ module.exports = {
             for (const url of cover.urls) {
                 try {
                     const image = await download(url);
-                    const content = { image, caption: `_bizcover of_ ${who}\n\n\n*DOWNLOADED VIA ASTRALENA AI*`, mentions };
+                    const content = { image, caption: `_bizcover of_ ${who}`, mentions };
                     const sent = toDM
                         ? await bot.sendMessage(bot.config.owner.number, content)
                         : await bot.sendMessage(m.chat, content, { quoted: m });

@@ -8,6 +8,7 @@
  */
 const engine = require('../../lib/ai/engine');
 const { MODELS } = require('../../lib/ai/models');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'aikeys',

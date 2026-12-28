@@ -3,6 +3,7 @@
  * Owner only. Logic lives in lib/powerControl.js.
  */
 const power = require('../../lib/powerControl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'restart',

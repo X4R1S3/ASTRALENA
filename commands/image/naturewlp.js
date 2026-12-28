@@ -1,8 +1,9 @@
 'use strict';
 
 const sharp = require('sharp');
-const { guard, CAPTION } = require('../../lib/imageKit');
+const { guard } = require('../../lib/imageKit');
 const { sendPhotos } = require('../../lib/socialdl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Wallhaven's public search API (no key needed for SFW wallpapers).
 const API = 'https://wallhaven.cc/api/v1/search';

@@ -3,6 +3,7 @@ const path = require("path");
 const axios = require("axios");
 const { exec } = require("child_process");
 const util = require("util");
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const execPromise = util.promisify(exec);
 

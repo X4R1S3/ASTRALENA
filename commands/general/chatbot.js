@@ -16,6 +16,7 @@
 const store = require('../../lib/ai/store');
 const engine = require('../../lib/ai/engine');
 const persona = require('../../lib/ai/persona');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const MODE_HELP =
 `• *dm* — answers private chats

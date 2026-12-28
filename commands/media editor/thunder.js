@@ -1,4 +1,5 @@
 const mumaker = require('mumaker');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'thunder',

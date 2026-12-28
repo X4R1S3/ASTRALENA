@@ -3,6 +3,7 @@
 const yts = require('yt-search');
 const { fetchMedia, sendMedia, friendlyError, safeName } = require('../../lib/socialdl');
 const { getYouTubeAudio, extractYouTubeId } = require('../../lib/ytaudio');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const MAX_SONG_SECONDS = 30 * 60;
 

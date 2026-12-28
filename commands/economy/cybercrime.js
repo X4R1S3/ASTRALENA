@@ -1,2 +1,3 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const { runAdventure } = require('../../lib/economyAdventure'); module.exports={name:'cybercrime',aliases:['hackjob'],category:'economy',
     reactions: { start: '🦎' },execute:async(bot,m,args)=>runAdventure(m,{key:'cybercrime',label:'Cybercrime Job',cost:400,reward:[1800,8500],risk:.38,xp:70,wanted:true,text:'The encrypted wallet was drained and laundered.'})};

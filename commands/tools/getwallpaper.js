@@ -1,5 +1,6 @@
 'use strict';
 const ct = require('../../lib/chatTheme');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Vortex's .getwallpaper: send back the wallpaper last set here with .setwallpaper.
 module.exports = {

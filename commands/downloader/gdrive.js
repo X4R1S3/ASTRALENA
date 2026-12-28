@@ -1,6 +1,7 @@
 'use strict';
 const axios = require('axios');
 const { quotedUrl } = require('../../lib/quotedUrl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 module.exports = {
     commands:    ['gdrive', 'googledrive', 'gdl'],
@@ -28,7 +29,7 @@ module.exports = {
             const fileName = (headers['content-disposition'] || '').match(/filename="?([^"]+)"?/)?.[1] || fileId;
             const size     = headers['content-length'] ? `${(parseInt(headers['content-length']) / 1024 / 1024).toFixed(2)} MB` : 'Unknown';
             await sock.sendMessage(message.chat, {
-                    text: `Google Drive File\n\nName: ${fileName}\nSize: ${size}\nDownload: ${confirm}\n\n_Powered by ASTRALENA AI_`,
+                    text: `Google Drive File\n\nName: ${fileName}\nSize: ${size}\nDownload: ${confirm}`,
                 contextInfo
             }, { quoted: message });
         } catch (e) {

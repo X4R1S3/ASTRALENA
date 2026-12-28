@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const DARES = [
   'Send a voice note singing your favorite song.',
   'Text your crush: "I had a dream about you."',

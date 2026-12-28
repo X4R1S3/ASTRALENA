@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const BLOCKS = {
   A: ['  A  ', ' A A ', 'AAAAA', 'A   A', 'A   A'],
   B: ['BBBB ', 'B   B', 'BBBB ', 'B   B', 'BBBB '],

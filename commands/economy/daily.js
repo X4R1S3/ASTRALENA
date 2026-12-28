@@ -1,4 +1,5 @@
 const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const COOLDOWN = 24 * 60 * 60 * 1000; // 24 hours
 

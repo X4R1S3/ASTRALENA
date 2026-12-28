@@ -1,6 +1,7 @@
 'use strict';
 
 const G = require('../../lib/greetings');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const SLOT_ALIASES = {
     morning: 'morning', am: 'morning', m: 'morning',

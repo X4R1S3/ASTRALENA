@@ -1,4 +1,5 @@
 const { canTag, sendGroupTag } = require('../../lib/groupTag');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // .all → tags everyone with the green group tag (like @all).
 module.exports = {

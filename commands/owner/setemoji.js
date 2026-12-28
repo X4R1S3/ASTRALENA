@@ -1,5 +1,6 @@
 const fs   = require('fs');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 // Anchored to the project root (not process.cwd()) so persistent data
 // lands in the same place regardless of the directory the process was
 // launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production

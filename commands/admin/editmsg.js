@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 // Inlined from the now-removed lib/theme.js — fmt() only ever stringified
 // a value safely (handling null/undefined); no other file's fmt() did

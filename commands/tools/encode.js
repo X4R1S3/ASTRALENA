@@ -1,4 +1,5 @@
 'use strict';
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 function toBinary(str) { return str.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' '); }
 function fromBinary(str) { return str.split(' ').map(b => String.fromCharCode(parseInt(b, 2))).join(''); }

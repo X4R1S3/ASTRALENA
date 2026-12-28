@@ -1,5 +1,6 @@
 const { downloadContentFromMessage, getContentType } = require('../../lib/baileys');
 const { getQuoted } = require('../../lib/getQuoted');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'setgpp',

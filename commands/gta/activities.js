@@ -1,6 +1,7 @@
 const { action, user, save } = require('../../lib/gtaFeatures');
 const { loadDB, saveDB, getUser, addXP, fmt } = require('../../lib/economyEngine');
 const { addWantedStars, getWantedLabel } = require('../../lib/gtaEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const activities = {
     race: [300, 1200],

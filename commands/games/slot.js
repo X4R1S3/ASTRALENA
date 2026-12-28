@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const games = new Map();
 
 const SYMBOLS = ['🍒', '🍋', '🔔', '💎', '7️⃣', '🅱️'];

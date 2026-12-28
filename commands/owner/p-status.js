@@ -1,5 +1,6 @@
 const os = require('os');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'p-status',

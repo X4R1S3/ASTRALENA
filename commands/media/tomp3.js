@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const ffmpegPath = require('ffmpeg-static');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 // Use the shared bridge so command loading matches the app's Baileys initialization.
 const { downloadContentFromMessage } = require('../../lib/baileys');
 

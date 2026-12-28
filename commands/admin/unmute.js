@@ -1,4 +1,5 @@
 const { parseTime, humanize, schedule, cancelAll } = require('../../lib/mute-core');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'unmute', aliases: ['unlock', 'unlockgroup', 'groupopen'],

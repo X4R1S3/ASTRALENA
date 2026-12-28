@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
  * gclinkstatus — Post to a group's WhatsApp Status feed, targeting the
  * group by its invite link instead of a JID (native groupStatusMessageV2).

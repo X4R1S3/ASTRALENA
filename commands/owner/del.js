@@ -9,6 +9,7 @@
  *                            (in a DM it stays silent instead).
  */
 const gt = require('../../lib/groupTools');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'del',

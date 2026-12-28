@@ -1,4 +1,5 @@
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // AntiBug — crash/lag-payload protection. Detection: lib/antiBug.js,
 // enforcement: lib/antiSystems.js#checkBug. The action is always BLOCK:

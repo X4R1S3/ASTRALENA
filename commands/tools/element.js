@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const quarter1 = [
     { number: 1, name: "Hydrogen", symbol: "H", mass: "1.008", block: "Nonmetal", state: "Gas", melt: "13.99 K", boil: "20.271 K", density: "0.00008988 g/cm³", config: "1s1", electro: "2.20", discoverer: "Henry Cavendish", summary: "Hydrogen is a chemical element with symbol H and atomic number 1. It is the lightest and most abundant element in the universe, existing under normal conditions as a colorless, odorless, highly flammable diatomic gas. It plays a central role in stars through nuclear fusion and forms compounds like water when combined with oxygen." },
     { number: 2, name: "Helium", symbol: "He", mass: "4.0026", block: "Noble Gas", state: "Gas", melt: "0.95 K", boil: "4.222 K", density: "0.0001785 g/cm³", config: "1s2", electro: "N/A", discoverer: "Pierre Janssen, Norman Lockyer", summary: "Helium is a chemical element with symbol He and atomic number 2. It is a colorless, odorless, inert noble gas that is the second lightest and second most abundant element in the observable universe. It has the lowest boiling point of all elements and remains liquid near absolute zero." },
@@ -178,7 +179,7 @@ module.exports = {
         caption += row('Magnetic type', data.magnetic);
         caption += row('Discovered', data.year);
         caption += row('Discoverer', data.discoverer);
-        caption += `├────────────────────\n│ *Summary*\n│ ${data.summary || 'N/A'}\n╰─❍ ASTRALENA AI`;
+        caption += `├────────────────────\n│ *Summary*\n│ ${data.summary || 'N/A'}`;
 
         await m.reply(caption);
         await bot.sendMessage(m.chat, { react: { text: '⚛️', key: m.key } }).catch(() => {});

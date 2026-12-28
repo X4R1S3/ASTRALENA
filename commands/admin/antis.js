@@ -1,4 +1,5 @@
 const { buildPanel, applyPreset } = require('../../lib/antiSystems');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Overview of every anti-system for this group. `.antis preset` applies the
 // owner's recommended configuration (see PRESET_* in lib/antiSystems.js).

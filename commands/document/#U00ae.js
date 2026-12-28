@@ -1,6 +1,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const MIME = {
     '.js': 'application/javascript', 

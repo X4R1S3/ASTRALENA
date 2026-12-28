@@ -1,5 +1,6 @@
 const duration = require('../../lib/duration');
 const activityStore = require('../../lib/activityStore');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Resolves a @lid pseudo-id down to the real phone-number jid where
 // possible, using Baileys' own lid<->PN mapping store. Most stored

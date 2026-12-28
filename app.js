@@ -4,6 +4,7 @@ const path = require("path");
 const fs = require("fs-extra");
 const { getContentType, downloadContentFromMessage, prepareWAMessageMedia, generateMessageIDV2 } = require("./lib/baileys");
 const { applyFont } = require("./lib/fontEngine");
+const { applyCaption } = require("./lib/captionEngine");
 const mediaStore = require("./lib/mediaStore");
 const { acquireProcessLock, releaseProcessLock } = require("./lib/processLock");
 // Bot-wide timezone (.setvar TIME_ZONE=...) — applied before anything schedules or formats time.
@@ -1319,6 +1320,11 @@ ${newText || "(could not read new text)"}
         content.text = applyFont(content.text, fontNum);
       if (!skipBotFont && typeof content.caption === "string" && fontNum > 0)
         content.caption = applyFont(content.caption, fontNum);
+
+      // Standard caption engine — signed AFTER the font pass so the
+      // caption always renders verbatim. Also strips any old branding
+      // caption a command may have baked into its text. Idempotent.
+      applyCaption(content);
 
       const sent = await this.sock.sendMessage(jid, content, sendOptions);
       if (autoReadAllows(this.config, jid) && sent?.key)

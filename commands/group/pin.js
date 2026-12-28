@@ -1,4 +1,5 @@
 const { getQuoted } = require('../../lib/getQuoted');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const activePins = new Map();
 

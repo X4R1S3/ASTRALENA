@@ -1,5 +1,6 @@
 const axios = require('axios');
 const { quotedUrl } = require('../../lib/quotedUrl');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 function quotedText(m) {
     const qm = m.msg?.contextInfo?.quotedMessage;

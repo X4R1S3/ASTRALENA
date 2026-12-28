@@ -2,6 +2,7 @@
  
 const axios = require('axios');
 const { jidNormalizedUser, downloadMediaMessage } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 const truecallerCache = new Map();
  

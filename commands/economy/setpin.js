@@ -1,5 +1,6 @@
 const { loadDB, saveDB, getUser } = require('../../lib/economyEngine');
 const { setPin } = require('../../lib/economyPin');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
   name: 'setpin',

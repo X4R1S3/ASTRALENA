@@ -18,6 +18,7 @@ const fs        = require('fs');
 const os        = require('os');
 const path      = require('path');
 const crypto    = require('crypto');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const TIMEOUT_MS = 30000;
 

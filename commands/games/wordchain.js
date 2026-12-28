@@ -2,6 +2,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const games = new Map();
 const DICTIONARY_FILE = path.join(__dirname, '../../assets/wordchain/words.txt');

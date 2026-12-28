@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = {
   name: 'hash', alias: ['md5', 'sha1', 'sha256'], category: 'tools',
     reactions: { start: '💙' }, desc: 'Generate hashes',

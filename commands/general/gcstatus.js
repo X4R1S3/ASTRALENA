@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
  * gcstatus — Post text, link, image, video, audio or document to a
  * group's WhatsApp Status feed (native groupStatusMessageV2).

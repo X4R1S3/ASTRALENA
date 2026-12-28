@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const LOCAL_ADVICE = [
   'Take breaks. Your brain needs rest to function well.',
   'Progress, not perfection, is the goal.',

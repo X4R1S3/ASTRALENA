@@ -1,2 +1,3 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = { name: 'callink', aliases: ['calllink'], category: 'owner',
     reactions: { start: '🛒' }, ownerOnly: true, execute: async (sock, m, { args, reply }) => { const phone = String(args[0] || '').replace(/\D/g, ''); if (!phone) return reply('Usage: .callink <phone number>'); const jid = `${phone}@s.whatsapp.net`; try { const link = await sock.genCallLink?.('audio', 300); return reply(link || `Call target: ${jid}`); } catch (error) { return reply(`Call link failed: ${error.message}`); } } };

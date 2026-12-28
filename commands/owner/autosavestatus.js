@@ -1,4 +1,5 @@
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const FILE = './database/autosavestatus.json';
 function load() { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return { enabled: false, mode: 'dm', target: null }; } }
 function save(value) { fs.ensureFileSync(FILE); fs.writeFileSync(FILE, JSON.stringify(value, null, 2)); }

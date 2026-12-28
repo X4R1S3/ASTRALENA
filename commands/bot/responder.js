@@ -1,4 +1,5 @@
 const tz = require('../../lib/timezone');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = {
     name: 'astra',
     alias: ['astra!', 'astralenaai!', 'astraai'],

@@ -1,5 +1,6 @@
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 // Anti-Fake — flags/removes joining members whose number doesn't start with
 // any real international dialing code (lib/countryCodes.js).

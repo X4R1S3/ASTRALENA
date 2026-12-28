@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const TRUTHS = [
   'What is your biggest fear?',
   'What is your most embarrassing moment?',

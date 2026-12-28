@@ -1,6 +1,7 @@
 const { exec, execSync } = require('child_process');
 const os  = require('os');
 const fs  = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'shell',

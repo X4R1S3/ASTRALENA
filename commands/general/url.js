@@ -6,6 +6,7 @@
 const axios    = require('axios');
 const FormData = require('form-data');
 const { downloadContentFromMessage, getContentType } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'url',

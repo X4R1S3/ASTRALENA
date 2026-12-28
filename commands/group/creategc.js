@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 module.exports = {
     name: 'creategc',
     aliases: ['creategroup', 'newgc', 'newgroup'],

@@ -1,6 +1,7 @@
 
 const axios = require('axios');
 const FormData = require('form-data');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 module.exports = {
     name: 'scan',

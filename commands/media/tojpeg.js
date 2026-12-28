@@ -1,5 +1,6 @@
 'use strict';
 const { downloadContentFromMessage } = require('../../lib/baileys');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
  
 module.exports = {
     commands:    ['tojpeg', 'toimg', 'stickertoimg', 'unwebp'],
@@ -26,7 +27,7 @@ module.exports = {
             await sock.sendMessage(message.chat, {
                 image:    buf,
                 mimetype: 'image/webp',
-                caption:  '*Sticker converted to image*\n_Powered by ASTRALENA AI_',
+                caption:  '*Sticker converted to image*',
                 contextInfo
             }, { quoted: message });
         } catch (e) {

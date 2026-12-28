@@ -1,5 +1,6 @@
 const { getGtaUser, saveGtaUser, WEAPONS, fmt: gtaFmt } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, fmt } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 
 const AMMO_PACKS = {
     pistol:  { perPack: 50,  price: 200  },

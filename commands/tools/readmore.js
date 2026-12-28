@@ -1,3 +1,4 @@
+const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 const READMORE = String.fromCharCode(8206).repeat(4001);
 
 module.exports = {

@@ -18,7 +18,7 @@ module.exports = {
             ? socket.sendInteractiveContactCard.bind(socket)
             : null;
 
-        const latency = await measureSocketLatency(socket?.ws);
+        const latency = await measureSocketLatency(socket);
         const speed = latency == null
             ? 'N/A'
             : `${latency < 1 ? '<1' : Math.round(latency)} ms`;

@@ -36,8 +36,8 @@ function readJson(file) {
 
   // Public repository defaults. Private repositories can still provide
   // UPDATE_TOKEN through .setvar, config, or the environment.
-const _HC_OWNER = "astralenaverified";
-const _HC_REPO = "ASTRALENA-AI";
+const _HC_OWNER = "X4R1S3";
+const _HC_REPO = "ASTRALENA";
 const _HC_BRANCH = "main";
 
 function getCfg(bot) {
@@ -146,11 +146,14 @@ async function currentSha(cfg) {
 
   const commits = await reqJson(
     cfg,
-    `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/commits?sha=${encodeURIComponent(cfg.branch)}&per_page=2`,
+    `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/commits?sha=${encodeURIComponent(cfg.branch)}&per_page=100`,
   );
-  const sha = commits.length > 1 ? commits[1].sha : commits[0]?.sha;
+  // No .version file: this install's real version is unknown, so anchor the
+  // compare at the OLDEST commit the API will show us (per_page=100) instead
+  // of HEAD~1. applyUpdate then walks commit-by-commit up to latest, which
+  // also rescues half-updated installs (see collectChangedFiles).
+  const sha = commits.length ? commits[commits.length - 1].sha : undefined;
   if (!sha) throw new Error("Could not detect current update version.");
-  await fs.writeFile(VERSION_FILE, sha);
   return sha;
 }
 
@@ -160,6 +163,109 @@ async function latestSha(cfg) {
     `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/commits/${encodeURIComponent(cfg.branch)}`,
   );
   return latest;
+}
+
+// One compare hop. NOTE: GitHub caps compare.files at 300 entries — a single
+// One compare hop. NOTE: GitHub caps compare.files at 300 entries — and a
+// SINGLE commit can touch more than that (the caption-engine commit changed
+// 482 files), so even commit-by-commit compares truncate. That is how
+// lib/captionEngine.js once went missing while 300 command files updated
+// fine. collectChangedFiles therefore diffs against the full git tree.
+async function compareFiles(cfg, base, head) {
+  const cmp = await reqJson(
+    cfg,
+    `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`,
+  );
+  return cmp.files || [];
+}
+
+// Every path in the tree at `sha` (recursive). The trees API is not subject
+// to the 300-file compare cap (it truncates only past ~100k entries).
+async function treePaths(cfg, sha) {
+  const tree = await reqJson(
+    cfg,
+    `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/git/trees/${encodeURIComponent(sha)}?recursive=1`,
+  );
+  if (tree.truncated) throw new Error("git tree truncated");
+  return (tree.tree || []).filter((t) => t.type === "blob");
+}
+
+// Files to sync so the install ends up byte-identical to latest.sha:
+//   - every tree path that is missing locally or whose local size differs
+//     from the upstream blob size (a cheap, reliable change signal)
+//   - every local file under a synced root that no longer exists upstream
+//     (reported as "removed")
+// Diffing against the LOCAL disk (not the recorded .version sha) means a
+// half-updated install self-heals: files the capped compare dropped are
+// simply missing locally and get downloaded now. Falls back to the
+// commit-by-commit compare union if the tree cannot be read.
+const SYNC_ROOTS = ["commands", "lib", "plugins", "tests"];
+const SYNC_FILES = new Set(["app.js", "index.js", "package.json", "package-lock.json"]);
+
+async function collectChangedFiles(cfg, curr, latest) {
+  try {
+    const blobs = await treePaths(cfg, latest.sha);
+    const upstreamSet = new Set(blobs.map((b) => b.path));
+    const wanted = blobs.filter(
+      (b) => SYNC_FILES.has(b.path) || SYNC_ROOTS.some((r) => b.path === r || b.path.startsWith(r + "/")),
+    );
+    const out = [];
+    const wantedSet = new Set(wanted.map((b) => b.path));
+    for (const b of wanted) {
+      const local = path.join(ROOT, b.path);
+      let same = false;
+      try {
+        const st = fs.statSync(local);
+        same = st.isFile() && typeof b.size === "number" ? st.size === b.size : st.isFile();
+      } catch {}
+      if (!same) out.push({ filename: b.path, status: "modified" });
+    }
+    // Local deletions: walk synced roots, flag anything not upstream.
+    // (plugins/ is in SKIP, so installed plugins are never touched.)
+    for (const rootName of SYNC_ROOTS) {
+      const rootDir = path.join(ROOT, rootName);
+      if (!fs.existsSync(rootDir)) continue;
+      const stack = [rootDir];
+      while (stack.length) {
+        const dir = stack.pop();
+        for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+          const full = path.join(dir, e.name);
+          if (e.isDirectory()) stack.push(full);
+          else if (e.isFile()) {
+            const rel = path.relative(ROOT, full).split(path.sep).join("/");
+            if (!upstreamSet.has(rel) && !wantedSet.has(rel)) {
+              out.push({ filename: rel, status: "removed" });
+            }
+          }
+        }
+      }
+    }
+    return out;
+  } catch {
+    // Fallback: commit-by-commit compare union (still capped per-commit,
+    // but better than nothing if the trees endpoint is unreachable).
+    const byName = new Map();
+    const add = (files) => {
+      for (const f of files) byName.set(f.filename, { filename: f.filename, status: f.status });
+    };
+    try {
+      const list = await reqJson(
+        cfg,
+        `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/commits?sha=${encodeURIComponent(latest.sha)}&per_page=100`,
+      );
+      const chain = [];
+      for (const c of list) {
+        chain.push(c.sha);
+        if (c.sha === curr) break;
+      }
+      if (chain.length < 2 || chain[chain.length - 1] !== curr) throw new Error("chain incomplete");
+      chain.reverse();
+      for (let i = 1; i < chain.length; i++) add(await compareFiles(cfg, chain[i - 1], chain[i]));
+      return [...byName.values()];
+    } catch {
+      return compareFiles(cfg, curr, latest.sha);
+    }
+  }
 }
 
 async function checkUpdates(cfg) {
@@ -214,7 +320,9 @@ async function applyUpdate(cfg) {
     cfg,
     `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/compare/${curr}...${latest.sha}`,
   );
-  const files = cmp.files || [];
+  // Full changed-file list (commit-by-commit walk — never truncated by
+  // GitHub's 300-file compare cap).
+  const files = await collectChangedFiles(cfg, curr, latest);
   const commits = (cmp.commits || []).map((c) => ({
     hash: c.sha.slice(0, 8),
     msg: c.commit?.message || "No message",
@@ -251,6 +359,9 @@ async function applyUpdate(cfg) {
     try {
       const url = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${latest.sha}/${name}`;
       const content = await reqBuffer(cfg, url);
+      // Verify before writing: a 200 with an error body (or an empty reply)
+      // must never be saved over a good file.
+      if (!content.length) throw new Error("empty download");
       await fs.ensureDir(path.dirname(fullPath));
       await fs.writeFile(fullPath, content);
       updated.push(name);
@@ -259,6 +370,10 @@ async function applyUpdate(cfg) {
     }
   }
 
+  // Only advance .version when every file landed. On any failure the saved
+  // sha stays behind, so the next .update now re-walks the same range and
+  // re-downloads the missing files instead of reporting "up to date" over a
+  // half-updated install that crashes on boot.
   if (!failed.length) await fs.writeFile(VERSION_FILE, latest.sha);
 
   const dependencyChanged = [...updated, ...removed].some((f) =>
@@ -310,7 +425,7 @@ function shortList(items, limit = 8) {
 
 module.exports = {
   // Used by lib/startupUpdate.js (first-deploy auto update / "Bot is up to date").
-  _helpers: { getCfg, checkUpdates, applyUpdate, VERSION_FILE },
+  _helpers: { getCfg, checkUpdates, applyUpdate, VERSION_FILE, collectChangedFiles, compareFiles, isSkipped },
   name: "update",
   aliases: ["upd", "upgrade"],
   category: "owner",

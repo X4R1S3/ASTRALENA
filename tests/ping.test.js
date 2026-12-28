@@ -3,65 +3,42 @@ const assert = require('node:assert/strict');
 const ping = require('../commands/general/ping');
 const { CAPTION } = require('../lib/captionEngine');
 
-function setup({ card = true, latencyAvailable = true } = {}) {
-    const sent = [];
-    const cardSends = [];
-    const socket = {
-        sendMessage: async (chat, content) => {
-            sent.push({ chat, content });
-            return { key: { id: 'result' } };
+function setup() {
+    const replies = [];
+    const sock = {
+        sendMessage: async () => {
+            throw new Error('ping must not edit or send through the socket');
         },
     };
-    if (latencyAvailable) {
-        socket.query = async (stanza) => {
-            assert.equal(stanza.attrs.xmlns, 'w:p');
-            assert.equal(stanza.content[0].tag, 'ping');
-            await new Promise(resolve => setTimeout(resolve, 8));
-            return { tag: 'iq', attrs: { type: 'result' } };
-        };
-    }
-    if (card) {
-        socket.sendInteractiveContactCard = async (chat, content, options) => {
-            cardSends.push({ chat, content, options });
-        };
-    }
-    const sock = { sock: socket, sendMessage: socket.sendMessage.bind(socket) };
-    const m = { chat: 'chat-1', key: { id: 'quoted' } };
-    const replies = [];
-    const reply = async (text) => {
-        replies.push(text);
-        return { key: { id: 'result' } };
+    const m = {
+        chat: 'chat-1',
+        messageTimestamp: Math.floor((Date.now() - 2500) / 1000),
     };
-    return { sent, cardSends, sock, m, replies, reply };
+    const reply = async text => {
+        replies.push(text);
+        return { key: { id: 'sent-once' } };
+    };
+    return { replies, sock, m, reply };
 }
 
-test('ping sends one final captioned contact card with measured socket WhatsApp IQ RTT', async () => {
+test('ping sends one captioned result directly, without a preliminary message or edit', async () => {
     const h = setup();
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
-    assert.deepEqual(h.replies, []);
-    assert.equal(h.sent.length, 0);
-    assert.equal(h.cardSends.length, 1);
-    assert.equal(h.cardSends[0].content.footer, CAPTION);
-    assert.equal(Object.hasOwn(h.cardSends[0].content, 'edit'), false);
-    assert.match(h.cardSends[0].content.body, /SPEED\s+\d+ ms/);
-    assert.doesNotMatch(h.cardSends[0].content.body, /SPEED\s+0 ms/);
+    assert.equal(h.replies.length, 1);
+    assert.match(h.replies[0], /\*ASTRALENA \/\/ PING\*/);
+    assert.match(h.replies[0], /◢ SPEED\s+\d+ ms/);
+    assert.match(h.replies[0], /◢ STATUS\s+● ONLINE/);
+    assert.ok(h.replies[0].endsWith(CAPTION));
+    assert.doesNotMatch(h.replies[0], /Pinging/i);
 });
 
-test('ping sends one plain-text WhatsApp IQ RTT result with caption when cards are unavailable', async () => {
-    const h = setup({ card: false });
+test('ping falls back to handler time if the incoming timestamp is absent', async () => {
+    const h = setup();
+    delete h.m.messageTimestamp;
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
     assert.equal(h.replies.length, 1);
-    assert.match(h.replies[0], /SPEED\s+\d+ ms/);
+    assert.match(h.replies[0], /◢ SPEED\s+\d+ ms/);
     assert.ok(h.replies[0].endsWith(CAPTION));
-    assert.equal(h.replies.some(text => /Pinging/i.test(text)), false);
-    assert.equal(h.cardSends.length, 0);
-});
-
-test('ping shows N/A rather than a fake zero when WebSocket WhatsApp IQ RTT is unavailable', async () => {
-    const h = setup({ latencyAvailable: false });
-    await ping.execute(h.sock, h.m, { reply: h.reply });
-
-    assert.match(h.cardSends[0].content.body, /SPEED\s+N\/A/);
 });

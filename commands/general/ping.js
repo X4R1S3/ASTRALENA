@@ -19,10 +19,9 @@ module.exports = {
         const ms = Math.max(0, Date.now() - receivedAt);
 
         const text = [
-            '*ASTRALENA // PING*',
+            '*ASTRALENA PING*',
             '```',
             `◢ SPEED    ${ms} ms`,
-            '◢ STATUS   ● ONLINE',
             '```',
         ].join('\n');
 

@@ -26,9 +26,9 @@ test('ping sends one captioned result directly, without a preliminary message or
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
     assert.equal(h.replies.length, 1);
-    assert.match(h.replies[0], /\*ASTRALENA \/\/ PING\*/);
+    assert.match(h.replies[0], /\*ASTRALENA PING\*/);
     assert.match(h.replies[0], /◢ SPEED\s+\d+ ms/);
-    assert.match(h.replies[0], /◢ STATUS\s+● ONLINE/);
+    assert.doesNotMatch(h.replies[0], /\/\/|STATUS|ONLINE/);
     assert.ok(h.replies[0].endsWith(CAPTION));
     assert.doesNotMatch(h.replies[0], /Pinging/i);
 });

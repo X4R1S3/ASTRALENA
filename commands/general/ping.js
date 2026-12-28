@@ -1,4 +1,4 @@
-const { withCaption } = require('../../lib/captionEngine');
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'ping',
@@ -7,7 +7,12 @@ module.exports = {
     category: 'Bot',
     reactions: { start: '📡' },
 
-    execute: async (_sock, m, { reply }) => {
+    execute: async (sock, m, { reply }) => {
+        const socket = sock?.sock || sock;
+        const sendCard = typeof socket?.sendInteractiveContactCard === 'function'
+            ? socket.sendInteractiveContactCard.bind(socket)
+            : null;
+
         const startedAt = Date.now();
         const rawTimestamp = m.messageTimestamp ?? m._raw?.messageTimestamp;
         const timestampSeconds = typeof rawTimestamp?.toNumber === 'function'
@@ -25,6 +30,22 @@ module.exports = {
             '```',
         ].join('\n');
 
-        return reply(withCaption(text));
+        const title = 'ASTRALENA PING';
+        if (sendCard) {
+            try {
+                await sendCard(m.chat, {
+                    title,
+                    body: text,
+                    footer: CAPTION,
+                    buttonName: 'inapp_signup',
+                    buttonParams: { command: 'ping', status: 'completed' },
+                }, { quoted: m._raw || m });
+                return;
+            } catch (err) {
+                console.error('[PING CARD]', err.message);
+            }
+        }
+
+        return reply(`*${title}*\n${text.slice(text.indexOf('```'))}\n${CAPTION}`);
     },
 };

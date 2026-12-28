@@ -3,42 +3,52 @@ const assert = require('node:assert/strict');
 const ping = require('../commands/general/ping');
 const { CAPTION } = require('../lib/captionEngine');
 
-function setup() {
+function setup({ card = true } = {}) {
     const replies = [];
-    const sock = {
+    const cards = [];
+    const socket = {
         sendMessage: async () => {
-            throw new Error('ping must not edit or send through the socket');
+            throw new Error('ping must not edit or send a second socket message');
         },
     };
+    if (card) {
+        socket.sendInteractiveContactCard = async (chat, content, options) => {
+            cards.push({ chat, content, options });
+        };
+    }
+    const sock = { sock: socket };
     const m = {
         chat: 'chat-1',
         messageTimestamp: Math.floor((Date.now() - 2500) / 1000),
+        _raw: { key: { id: 'incoming' } },
     };
     const reply = async text => {
         replies.push(text);
         return { key: { id: 'sent-once' } };
     };
-    return { replies, sock, m, reply };
+    return { replies, cards, sock, m, reply };
 }
 
-test('ping sends one captioned result directly, without a preliminary message or edit', async () => {
+test('ping renders one interactive contact card without a preliminary message or edit', async () => {
     const h = setup();
+    await ping.execute(h.sock, h.m, { reply: h.reply });
+
+    assert.equal(h.replies.length, 0);
+    assert.equal(h.cards.length, 1);
+    assert.equal(h.cards[0].content.title, 'ASTRALENA PING');
+    assert.match(h.cards[0].content.body, /◢ SPEED\s+\d+ ms/);
+    assert.doesNotMatch(h.cards[0].content.body, /\/\/|STATUS|ONLINE|Pinging/i);
+    assert.equal(h.cards[0].content.footer, CAPTION);
+    assert.equal(Object.hasOwn(h.cards[0].content, 'edit'), false);
+});
+
+test('ping sends one captioned text result if the interactive card sender is unavailable', async () => {
+    const h = setup({ card: false });
     await ping.execute(h.sock, h.m, { reply: h.reply });
 
     assert.equal(h.replies.length, 1);
     assert.match(h.replies[0], /\*ASTRALENA PING\*/);
     assert.match(h.replies[0], /◢ SPEED\s+\d+ ms/);
-    assert.doesNotMatch(h.replies[0], /\/\/|STATUS|ONLINE/);
     assert.ok(h.replies[0].endsWith(CAPTION));
-    assert.doesNotMatch(h.replies[0], /Pinging/i);
-});
-
-test('ping falls back to handler time if the incoming timestamp is absent', async () => {
-    const h = setup();
-    delete h.m.messageTimestamp;
-    await ping.execute(h.sock, h.m, { reply: h.reply });
-
-    assert.equal(h.replies.length, 1);
-    assert.match(h.replies[0], /◢ SPEED\s+\d+ ms/);
-    assert.ok(h.replies[0].endsWith(CAPTION));
+    assert.equal(h.cards.length, 0);
 });

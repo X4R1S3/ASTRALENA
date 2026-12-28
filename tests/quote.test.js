@@ -79,8 +79,35 @@ async function run() {
   assert.strictEqual(h.sent[0].jid, h.m.chat);
   assert.strictEqual(h.sent[0].options.quoted, h.m._raw);
   assert.strictEqual(stickerOptions.text, 'A thought worth keeping.');
-  assert.strictEqual(stickerOptions.name, '15550000000');
+  assert.strictEqual(stickerOptions.name, 'User');
   assert.strictEqual(stickerOptions.avatar, 'https://pps.whatsapp.net/avatar.jpg');
+  assert.strictEqual(stickerOptions.backgroundColor, '#FFFFFF');
+
+  h = fixture();
+  h.m.isGroup = true;
+  h.m.chat = '120363000000000000@g.us';
+  h.m.contextInfo = {
+    participant: '99001@lid',
+    participantAlt: '15550000000@s.whatsapp.net',
+  };
+  h.m.quoted.key.remoteJid = h.m.chat;
+  h.m.quoted.key.participant = '99001@lid';
+  h.sock.signalRepository = {
+    lidMapping: { async getPNForLID() { return '15550000000@s.whatsapp.net'; } },
+  };
+  const photoLookups = [];
+  h.sock.profilePictureUrl = async jid => {
+    photoLookups.push(jid);
+    if (jid.endsWith('@lid')) throw new Error('LID has no picture URL');
+    return 'https://pps.whatsapp.net/alice.jpg';
+  };
+  h.sock.groupMetadata = async () => ({
+    participants: [{ id: '15550000000@s.whatsapp.net', notify: 'Alice Example' }],
+  });
+  await command.execute(h.sock, h.m, [], 'quote');
+  assert.strictEqual(stickerOptions.name, 'Alice Example');
+  assert.strictEqual(stickerOptions.avatar, 'https://pps.whatsapp.net/alice.jpg');
+  assert(photoLookups.includes('15550000000@s.whatsapp.net'));
 
   h = fixture();
   await command.execute(h.sock, h.m, ['image'], 'quote');
@@ -93,7 +120,7 @@ async function run() {
   h = fixture({ nested: true });
   await command.execute(h.sock, h.m, ['r'], 'quote');
   assert.strictEqual(stickerOptions.replyMessage.text, 'The original message.');
-  assert.strictEqual(stickerOptions.replyMessage.name, '15551111111');
+  assert.strictEqual(stickerOptions.replyMessage.name, 'User');
 
   h = fixture();
   h.m.quoted.text = 'x'.repeat(4097);
@@ -115,11 +142,29 @@ async function run() {
   renderer.quoteImage = realQuoteImage;
   const sharp = require('sharp');
   const sticker = await renderer.quoteSticker({
-    text: 'A local quote sticker.', name: 'Astralena', backgroundColor: '#1F272A',
+    text: 'A local quote sticker.', name: 'Astralena', backgroundColor: '#FFFFFF',
   });
   const stickerInfo = await sharp(sticker).metadata();
   assert.strictEqual(stickerInfo.format, 'webp');
   assert.deepStrictEqual([stickerInfo.width, stickerInfo.height], [512, 512]);
+
+  const originalFetch = global.fetch;
+  let avatarFetches = 0;
+  const avatarPng = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#336699' } }).png().toBuffer();
+  global.fetch = async () => {
+    avatarFetches++;
+    if (avatarFetches === 1) return new Response(null, { status: 302, headers: { location: 'https://mmg.whatsapp.net/avatar.jpg' } });
+    return new Response(avatarPng, { status: 200, headers: { 'content-type': 'image/png' } });
+  };
+  try {
+    const withAvatar = await renderer.quoteSticker({
+      text: 'Avatar test.', name: 'Alice', avatar: 'https://pps.whatsapp.net/avatar.jpg', backgroundColor: '#FFFFFF',
+    });
+    assert.strictEqual((await sharp(withAvatar).metadata()).format, 'webp');
+    assert.strictEqual(avatarFetches, 2);
+  } finally {
+    global.fetch = originalFetch;
+  }
 
   const image = await renderer.quoteImage({
     text: 'A quote image.', name: 'Astralena',
@@ -130,7 +175,7 @@ async function run() {
   assert.strictEqual(imageInfo.format, 'jpeg');
   assert.strictEqual(imageInfo.width, 1200);
 
-  console.log('quote: 11 checks passed (including WebP and JPEG rendering)');
+  console.log('quote: 15 checks passed (names, avatar fallback, WebP and JPEG rendering)');
 }
 
 run().catch(error => {

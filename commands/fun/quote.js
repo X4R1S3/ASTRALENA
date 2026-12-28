@@ -3,6 +3,7 @@
 const { CAPTION } = require('../../lib/captionEngine');
 const store = require('../../lib/messageStore');
 const renderer = require('../../lib/quoteRenderer');
+const { getProfilePictureUrl } = require('../../lib/lookupTarget');
 
 const MOTIVATION_QUOTES = [
   'The only way to do great work is to love what you do. — Steve Jobs',
@@ -45,14 +46,72 @@ function messageContext(message) {
   return null;
 }
 
-function displayName(name, jid) {
-  const candidate = String(name || '').trim();
-  if (candidate) return candidate.slice(0, 128);
-  const id = String(jid || '').split('@')[0].split(':')[0];
-  return (id || 'User').slice(0, 128);
+function normalizeJid(value) {
+  return String(value || '').replace(/:[0-9]+@/, '@').toLowerCase();
 }
 
-async function originalReply(m, directStored) {
+function isDisplayName(value, jids = []) {
+  const name = String(value || '').trim();
+  if (!name || name.length > 128 || /^(?:\+?[\d\s().-]+)$/.test(name)) return false;
+  return !jids.some(jid => normalizeJid(jid) === normalizeJid(name));
+}
+
+function contactName(sock, jids) {
+  const contacts = sock?.store?.contacts;
+  if (!contacts) return null;
+  const values = contacts instanceof Map ? [...contacts.entries()] : Object.entries(contacts);
+  for (const jid of jids) {
+    const key = normalizeJid(jid);
+    const direct = contacts instanceof Map ? contacts.get(key) || contacts.get(jid) : contacts[key] || contacts[jid];
+    const name = typeof direct === 'string' ? direct : direct?.name || direct?.notify || direct?.verifiedName || direct?.pushName;
+    if (isDisplayName(name, jids)) return String(name).trim().slice(0, 128);
+  }
+  const wanted = new Set(jids.map(normalizeJid).filter(Boolean));
+  for (const [, contact] of values) {
+    const ids = [contact?.id, contact?.jid, contact?.phoneNumber, contact?.lid].map(normalizeJid);
+    if (!ids.some(id => wanted.has(id))) continue;
+    const name = contact?.name || contact?.notify || contact?.verifiedName || contact?.pushName;
+    if (isDisplayName(name, jids)) return String(name).trim().slice(0, 128);
+  }
+  return null;
+}
+
+async function resolveDisplayName(sock, m, sender, stored, extraName) {
+  const jids = [...new Set([
+    sender,
+    m.contextInfo?.participant,
+    m.contextInfo?.participantAlt,
+    m.quoted?.key?.participant,
+    stored?.key?.participant,
+  ].filter(Boolean))];
+  const candidates = [stored?.pushName, stored?.pushname, extraName, contactName(sock, jids)];
+  for (const candidate of candidates) {
+    if (isDisplayName(candidate, jids)) return String(candidate).trim().slice(0, 128);
+  }
+
+  if (m.isGroup && typeof sock?.groupMetadata === 'function') {
+    try {
+      const metadata = await sock.groupMetadata(m.chat);
+      const wanted = new Set(jids.map(normalizeJid).filter(Boolean));
+      const participant = (metadata?.participants || []).find(entry =>
+        [entry.id, entry.jid, entry.phoneNumber, entry.lid].some(value => wanted.has(normalizeJid(value)))
+      );
+      const name = participant?.notify || participant?.name || participant?.verifiedName || participant?.pushName || participant?.displayName;
+      if (isDisplayName(name, jids)) return String(name).trim().slice(0, 128);
+    } catch {}
+  }
+
+  const cache = global.pushNameCache;
+  if (cache?.get) {
+    for (const jid of jids) {
+      const name = cache.get(jid) || cache.get(normalizeJid(jid)) || cache.get(String(jid).split('@')[0].split(':')[0]);
+      if (isDisplayName(name, jids)) return String(name).trim().slice(0, 128);
+    }
+  }
+  return 'User';
+}
+
+async function originalReply(sock, m, directStored) {
   const quoted = m.quoted;
   const candidates = [
     directStored?.message,
@@ -73,7 +132,7 @@ async function originalReply(m, directStored) {
     : null;
   const sender = context.participant || context.participantAlt || nestedStored?.key?.participant;
   return {
-    name: displayName(nestedStored?.pushName, sender),
+    name: await resolveDisplayName(sock, m, sender, nestedStored, context.pushName),
     text: originalText,
   };
 }
@@ -121,14 +180,21 @@ module.exports = {
       const directStored = m.quoted.key ? store.getMessage(m.quoted.key) : null;
       const includeReply = flags.some(flag => flag === 'r' || flag === '--reply');
       const asImage = flags.some(flag => ['image', 'img', '--image'].includes(flag));
-      const replyMessage = includeReply ? await originalReply(m, directStored) : undefined;
+      const replyMessage = includeReply ? await originalReply(sock, m, directStored) : undefined;
       const sender = m.contextInfo?.participant || m.contextInfo?.participantAlt || m.quoted.key?.participant || (!m.isGroup ? m.chat : null);
-      const name = displayName(directStored?.pushName, sender);
+      const name = await resolveDisplayName(sock, m, sender, directStored, m.quoted.pushName);
       let avatar;
-      if (sender && typeof sock?.profilePictureUrl === 'function') {
-        avatar = await sock.profilePictureUrl(sender, 'image').catch(() => undefined);
+      const photoJids = [...new Set([
+        sender,
+        m.contextInfo?.participantAlt,
+        m.contextInfo?.participant,
+        m.quoted.key?.participant,
+      ].filter(Boolean))];
+      for (const jid of photoJids) {
+        avatar = await getProfilePictureUrl({ sock }, jid).catch(() => undefined);
+        if (avatar) break;
       }
-      const backgroundColor = renderer.COLORS[Math.floor(Math.random() * renderer.COLORS.length)];
+      const backgroundColor = '#FFFFFF';
       const options = { text, name, avatar, replyMessage, backgroundColor };
       const image = asImage ? await renderer.quoteImage(options) : await renderer.quoteSticker(options);
 
@@ -149,3 +215,4 @@ module.exports = {
 
 module.exports.messageText = messageText;
 module.exports.originalReply = originalReply;
+module.exports.resolveDisplayName = resolveDisplayName;

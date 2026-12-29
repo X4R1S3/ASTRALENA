@@ -1,6 +1,6 @@
 const fs   = require('fs-extra');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 // Anchored to the project root (not process.cwd()) so persistent data
 // lands in the same place regardless of the directory the process was
 // launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
@@ -33,7 +33,7 @@ module.exports = {
 
         if (sub === 'list') {
             if (!db[m.chat].length) return m.reply('No stickers are blocked in this group.');
-            return m.reply(`\`\`\`\n${db[m.chat].length} sticker transmission(s) are currently blocked in this group.\n\`\`\``);
+            return m.reply(`\`\`\`\n${db[m.chat].filter((e) => !e.startsWith('v:')).length} sticker transmission(s) are currently blocked in this group.\n\`\`\``);
         }
 
         if (sub === 'clear') {
@@ -77,6 +77,13 @@ module.exports = {
         }
 
         db[m.chat].push(hash);
+        // Also remember what it looks like, to catch re-saved copies.
+        try {
+            const { downloadContentFromMessage } = require('../../lib/baileys');
+            const chunks = [];
+            for await (const chunk of await downloadContentFromMessage(quotedSticker, 'sticker')) chunks.push(chunk);
+            db[m.chat].push(await require('../../lib/stickerPrint').stickerPrint(Buffer.concat(chunks)));
+        } catch (e) { console.error('[mutesticker]', e.message); }
         saveDB(db);
 
         // Timed block: ban it now, auto-unblock when the timer ends.

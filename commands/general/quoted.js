@@ -1,6 +1,6 @@
 const { getContentType, downloadContentFromMessage } = require('../../lib/baileys');
 const store = require('../../lib/messageStore');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'quoted',
@@ -28,8 +28,11 @@ module.exports = {
             const stored = store.getMessage({ remoteJid: m.chat, id: ctx.stanzaId });
             if (stored?.message) taggedReply = getContextInfo(stored.message);
         }
-        const original = taggedReply?.quotedMessage || quoted;
-        const originalCtx = taggedReply || ctx;
+        // Like Kord-AI: only the message that the replied message was answering.
+        if (!taggedReply?.quotedMessage) return reply('Reply to a message that itself replies to another message');
+        const full = store.getMessage({ remoteJid: m.chat, id: taggedReply.stanzaId });
+        const original = full?.message || taggedReply.quotedMessage;
+        const originalCtx = taggedReply;
         const quotedSender = originalCtx.participant || originalCtx.participantAlt || ctx.participant || m.quoted?.sender;
         const key = {
             remoteJid: originalCtx.remoteJid || m.chat,

@@ -11,6 +11,12 @@ const CACHED_IMG    = path.join(__dirname, '../../assets/menu.png');
 // Normalize names so "visual games", "visual-games", "Visual_Games" all match
 const norm = (s) => String(s || '').toLowerCase().replace(/[\s_\-]+/g, ' ').trim();
 
+// S-form row inside your existing box frame
+const sBoxRow = (index, label) =>
+    index % 2 === 0
+        ? `║│ ↳ ${label}`
+        : `║│     ↳ ${label}`;
+
 module.exports = {
     name: 'menu',
     aliases: ['help', 'cmds', 'list'],
@@ -19,9 +25,6 @@ module.exports = {
     description: 'Show all commands with ASTRALENA UI (.menu <category> for one category)',
 
     async execute(bot, m, args) {
-        // `.list plugins` shows installed plugins specifically instead of
-        // the full command menu — same data as .listplugins, just reachable
-        // through the phrasing requested alongside the "list" alias.
         if ((args[0] || '').toLowerCase() === 'plugins') {
             const { listPlugins } = require('../../lib/pluginManager');
             const plugins = listPlugins(bot);
@@ -34,8 +37,8 @@ module.exports = {
             return await m.reply(`📦 *Installed Plugins* (${plugins.length})\n\n${text}`);
         }
 
-        const c          = bot.config;
-        const prefix     = bot.prefix || c.prefix || '.';
+        const c             = bot.config;
+        const prefix        = bot.prefix || c.prefix || '.';
         const allCategories = bot.commandHandler.getAllCommands();
 
         // --- CATEGORY FILTER: .menu <category> ---
@@ -60,8 +63,6 @@ module.exports = {
             filterLabel = key;
         }
 
-        // Filtered menu -> count only that category's unique commands.
-        // Normal menu -> fall back to the global count.
         const uniqueCount = filterLabel
             ? new Set(
                 (categories[filterLabel] || [])
@@ -107,36 +108,51 @@ module.exports = {
         const senderName = m.pushName || m.sender?.split('@')[0] || 'Unknown';
         const readmore   = String.fromCharCode(0x200E).repeat(4001);
 
+        const infoLines = [
+            `*USER:* ${senderName}`,
+            `*HOST:* ${getHost()}`,
+            `*PREFIX:* ${prefix}`,
+            `*CMDS:* ${uniqueCount}`,
+            ...(filterLabel ? [`*CATEGORY:* ${filterLabel.toUpperCase()}`] : []),
+            `*UPTIME:* ${d}d-${h}h-${min}m-${s}s`,
+            `*MODE:* ${(c.mode || 'private').toUpperCase()}`,
+            `*STORAGE:* ${getRam()}`,
+            `*TIME:* ${time}`,
+            `*TIMEZONE:* ${tz.label()}`,
+        ];
+
         let text = '';
         text += `╔═══〔 𖣘 *${(c.settings?.title || c.botName || 'ASTRALENA AI').toUpperCase()}* 𖣘 〕═══❒\n`;
         text += `║╭───────────────◆\n`;
-        text += `║│ 𖣘 *USER:* ${senderName}\n`;
-        text += `║│ 𖣘 *HOST:* ${getHost()}\n`;
-        text += `║│ 𖣘 *PREFIX:* ${prefix}\n`;
-        text += `║│ 𖣘 *CMDS:* ${uniqueCount}\n`;
-        if (filterLabel) text += `║│ 𖣘 *CATEGORY:* ${filterLabel.toUpperCase()}\n`;
-        text += `║│ 𖣘 *UPTIME:* \`${d}d-${h}h-${min}m-${s}s\`\n`;
-        text += `║│ 𖣘 *MODE:* ${(c.mode || 'private').toUpperCase()}\n`;
-        text += `║│ 𖣘 *STORAGE:* ${getRam()}\n`;
-        text += `║│ 𖣘 *TIME:* ${time}\n`;
-        text += `║│ 𖣘 *TIMEZONE:* ${tz.label()}\n`;
+        infoLines.forEach((line, idx) => {
+            text += `${sBoxRow(idx, line)}\n`;
+        });
         text += `║╰───────────────◆\n`;
         text += `╚══════════════════❒\n\n`;
         text += `${readmore}\n`;
 
         for (const [category, commands] of Object.entries(categories)) {
-            text += `╔═══〔 𖣘 *${category.toUpperCase()}* 𖣘 〕═══❒\n`;
-            text += `║╭───────────────◆\n`;
             const seen = new Set();
+            const uniqueCmds = [];
             for (const cmd of commands) {
                 if (!cmd?.name) continue;
                 const n = cmd.name.toLowerCase();
                 if (seen.has(n)) continue;
                 seen.add(n);
-                text += `║│ 𖣘 ${prefix}${cmd.name}\n`;
+                uniqueCmds.push(`${prefix}${cmd.name}`);
             }
+
+            text += `╔═══〔 𖣘 *${category.toUpperCase()}* 𖣘 〕═══❒\n`;
+            text += `║╭───────────────◆\n`;
+            uniqueCmds.forEach((cmdLabel, idx) => {
+                text += `${sBoxRow(idx, cmdLabel)}\n`;
+            });
             text += `║╰───────────────◆\n`;
             text += `╚══════════════════❒\n\n`;
+        }
+
+        if (CAPTION) {
+            text += `\n${CAPTION}`;
         }
 
         text = text.trimEnd();

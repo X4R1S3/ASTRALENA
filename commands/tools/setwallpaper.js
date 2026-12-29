@@ -58,15 +58,15 @@ module.exports = {
                 if (await ct.groupEditBlocked(bot.sock, target)) return reply(ct.GROUP_BLOCK_MESSAGE);
             }
 
-            let prepared;
+            let prepared, saved = false;
             try {
                 prepared = await ct.setChatWallpaper(bot.sock, target, buffer, { dimLevel: ct.parseDimLevel(words) });
-                ct.recordWallpaper(target, prepared);
+                saved = ct.recordWallpaper(target, prepared);
             } catch (e) {
                 console.error('[SetWallpaper] failed:', e?.stack || e?.message || e);
                 return reply('Failed to set the wallpaper. Try again.');
             }
-            return reply(`Wallpaper set${groupName ? ` for ${groupName}` : ' for this chat'}.`);
+            return reply(`Wallpaper set${groupName ? ` for ${groupName}` : ' for this chat'}.${saved ? '' : ' (Note: could not save local copy for .getwallpaper.)'}`);
         } catch (e) {
             console.error('[SetWallpaper]', e);
             return reply(e?.message?.startsWith('Only the owner') ? e.message : 'Failed to set the wallpaper. Try again.');

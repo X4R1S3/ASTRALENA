@@ -559,6 +559,79 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(ct.sniffImage(Buffer.from('short')), null);
   });
 
+  await check('regression: dropped proto fields fall back to raw protobuf and survive fromObject()', async () => {
+    const h = harness();
+    baileys.proto = {
+      Message: {
+        ProtocolMessage: { Type: { CHAT_THEME_SETTING: 34 } },
+        ChatThemeSetting: {
+          fromObject: () => ({ settingTimestampMs: 1, solidColor: { backgroundLightArgb: 0, backgroundDarkArgb: 0, isDoodleEnabled: true } }),
+        },
+        fromObject: o => ({ ...o }), // strips Symbol properties
+        encode: m => ({ finish: () => Buffer.from('ORIG:' + Object.keys(m).join(',')) }),
+      },
+    };
+    await chattheme.execute(h.bot, msg, h.args(['yellow']));
+    assert.strictEqual(h.relayed.length, 1);
+    const relayedMsg = h.relayed[0][1];
+    assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
+    const afterFromObj = baileys.proto.Message.fromObject(relayedMsg);
+    const bytes = Buffer.from(baileys.proto.Message.encode(afterFromObj).finish());
+    const pm = fields(one(fields(bytes), 12).b);
+    const st = fields(one(pm, 30).b);
+    const sc = fields(one(st, 11).b);
+    assert.strictEqual(one(sc, 1).n, 0xFFFFFDE7);
+    assert.strictEqual(one(sc, 2).n, 0xFFF57F17);
+    assert.strictEqual(one(sc, 3).v, 1n);
+    assert.strictEqual(one(sc, 4).n, 0xFFFFF59D);
+    assert.strictEqual(one(sc, 5).n, 0xFFF9A825);
+  });
+
+  await check('regression: dropped customImage falls back to raw protobuf; incomplete metadata throws', async () => {
+    const h = harness();
+    baileys.proto = {
+      Message: {
+        ProtocolMessage: { Type: { CHAT_THEME_SETTING: 34 } },
+        ChatThemeSetting: { fromObject: () => ({ settingTimestampMs: 1 }) },
+        fromObject: o => ({ ...o }),
+        encode: m => ({ finish: () => Buffer.from('ORIG:' + Object.keys(m).join(',')) }),
+      },
+    };
+    await ct.sendChatTheme(h.bot.sock, msg.chat, {
+      customImage: { directPath: '/v/x', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s'), dimLevel: 0.25 },
+    });
+    assert.strictEqual(h.relayed.length, 1);
+    const bytes = Buffer.from(baileys.proto.Message.encode(baileys.proto.Message.fromObject(h.relayed[0][1])).finish());
+    const ci = fields(one(fields(one(fields(one(fields(bytes), 12).b), 30).b), 13).b);
+    assert.strictEqual(one(ci, 1).b.toString(), '/v/x');
+    assert.strictEqual(one(ci, 5).f, 0.25);
+    assert.throws(() => ct.encodeThemeSetting({ customImage: { directPath: '/v/x' } }), /Incomplete wallpaper/);
+  });
+
+  await check('regression: sendMessage fallbacks include type="media" and themeRoute matches sendChatTheme order', async () => {
+    let h = harness({ nativeLib: true });
+    await chattheme.execute(h.bot, msg, h.args(['yellow']));
+    assert.deepStrictEqual(h.sent[0][2].additionalAttributes, { type: 'media' });
+    h = harness({ nativeLib: false });
+    await theme.execute(h.bot, msg, h.args(['emerald']));
+    assert.deepStrictEqual(h.sent[0][2].additionalAttributes, { type: 'media' });
+    const probe = require('../commands/owner/themeprobe');
+    h = harness({ nativeLib: true, nativeProto: true });
+    await probe.execute(h.bot, msg, h.args([]));
+    assert(/Route used: proto/.test(h.replies[0]));
+  });
+
+  await check('regression: protoFields inspects non-enumerable prototype properties', () => {
+    class HiddenSolid {}
+    Object.defineProperty(HiddenSolid.prototype, 'backgroundLightArgb', { value: 0, enumerable: false });
+    Object.defineProperty(HiddenSolid.prototype, 'backgroundDarkArgb', { value: 0, enumerable: false });
+    Object.defineProperty(HiddenSolid.prototype, 'isDoodleEnabled', { value: false, enumerable: false });
+    assert.deepStrictEqual(
+      ct.protoFields({ Message: { ChatSolidColorWallpaper: HiddenSolid } }, 'ChatSolidColorWallpaper').sort(),
+      ['backgroundDarkArgb', 'backgroundLightArgb', 'isDoodleEnabled']
+    );
+  });
+
   console.log(`chatTheme: ${n} checks passed`);
   fsx0.rmSync(ROOT, { recursive: true, force: true });
   process.exit(0);

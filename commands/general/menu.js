@@ -1,4 +1,4 @@
-const tz = require('../../lib/timezone');
+const tz    = require('../../lib/timezone');
 const fs    = require('fs');
 const path  = require('path');
 const axios = require('axios');
@@ -11,11 +11,28 @@ const CACHED_IMG    = path.join(__dirname, '../../assets/menu.png');
 // Normalize names so "visual games", "visual-games", "Visual_Games" all match
 const norm = (s) => String(s || '').toLowerCase().replace(/[\s_\-]+/g, ' ').trim();
 
-// S-form row inside your existing box frame
-const sBoxRow = (index, label) =>
-    index % 2 === 0
-        ? `║│ ↳ ${label}`
-        : `║│     ↳ ${label}`;
+// Fit long values so they stay on one line inside the box
+const compactTz = (raw) => {
+    const str = String(raw || '').trim();
+    if (!str) return 'UTC';
+    const offsetMatch = str.match(/\((GMT[+-]\d+(?::\d+)?|UTC[+-]\d+(?::\d+)?)\)/i);
+    const zonePart = str.replace(/\s*\([^)]*\)\s*/g, '').trim();
+    const city = zonePart.includes('/') ? zonePart.split('/').pop().replace(/_/g, ' ') : zonePart.replace(/_/g, ' ');
+    if (offsetMatch && city.length > 10) return offsetMatch[1].toUpperCase();
+    return offsetMatch ? `${city} (${offsetMatch[1].toUpperCase()})` : city;
+};
+
+const compactUptime = (d, h, min, s) => {
+    const full = `${d}d-${h}h-${min}m-${s}s`;
+    return full.length > 14 ? `${d}d ${h}h ${min}m` : full;
+};
+
+// S-form row inside your box: skip deep indent if the line is long so it won't wrap
+const sBoxRow = (index, label) => {
+    const plainLen = String(label).replace(/\*/g, '').length;
+    const indent = (index % 2 === 1 && plainLen <= 26) ? '    ' : '';
+    return `║│ ${indent}↳ ${label}`;
+};
 
 module.exports = {
     name: 'menu',
@@ -71,7 +88,7 @@ module.exports = {
               ).size
             : bot.commandHandler.getCommandCount();
 
-        // --- NEW UPTIME PATTERN LOGIC ---
+        // --- UPTIME & TELEMETRY ---
         const up  = process.uptime();
         const d   = Math.floor(up / 86400);
         const h   = Math.floor((up % 86400) / 3600);
@@ -87,7 +104,10 @@ module.exports = {
             try {
                 const total = os.totalmem();
                 const used  = total - os.freemem();
-                return `${(used/1024/1024/1024).toFixed(1)}/${(total/1024/1024/1024).toFixed(1)} GB (${Math.round(used/total*100)}%)`;
+                const u = (used / 1024 / 1024 / 1024).toFixed(1);
+                const t = (total / 1024 / 1024 / 1024).toFixed(1);
+                const pct = Math.round((used / total) * 100);
+                return `${u}/${t}GB (${pct}%)`;
             } catch { return 'N/A'; }
         };
 
@@ -101,11 +121,10 @@ module.exports = {
             ].find(Boolean);
 
             if (isPanelHost) return 'Pterodactyl (panel)';
-
             return process.env.HOSTNAME || os.hostname?.() || 'unknown-host';
         };
 
-        const senderName = m.pushName || m.sender?.split('@')[0] || 'Unknown';
+        const senderName = (m.pushName || m.sender?.split('@')[0] || 'Unknown').slice(0, 18);
         const readmore   = String.fromCharCode(0x200E).repeat(4001);
 
         const infoLines = [
@@ -114,11 +133,11 @@ module.exports = {
             `*PREFIX:* ${prefix}`,
             `*CMDS:* ${uniqueCount}`,
             ...(filterLabel ? [`*CATEGORY:* ${filterLabel.toUpperCase()}`] : []),
-            `*UPTIME:* ${d}d-${h}h-${min}m-${s}s`,
+            `*UPTIME:* ${compactUptime(d, h, min, s)}`,
             `*MODE:* ${(c.mode || 'private').toUpperCase()}`,
             `*STORAGE:* ${getRam()}`,
             `*TIME:* ${time}`,
-            `*TIMEZONE:* ${tz.label()}`,
+            `*TZ:* ${compactTz(tz.label())}`,
         ];
 
         let text = '';

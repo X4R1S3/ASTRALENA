@@ -223,11 +223,15 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.sent.length, 0); assert.strictEqual(h.relayed.length, 1);
     const [jid, message, opts] = h.relayed[0];
     assert.strictEqual(jid, msg.chat); assert.strictEqual(opts.messageId, 'MSGID');
+    assert.strictEqual(opts.mediaTypeOverride, 'chat_theme');
     assert.strictEqual(message.protocolMessage.type, 34);
+    assert(Buffer.isBuffer(message.messageContextInfo?.messageSecret) && message.messageContextInfo.messageSecret.length === 32);
     // the library's encoder is now hooked: our message encodes to the raw bytes...
     const bytes = Buffer.from(baileys.proto.Message.encode(message).finish());
-    const st = fields(one(fields(one(fields(bytes), 12).b), 30).b);
+    const top = fields(bytes);
+    const st = fields(one(fields(one(top, 12).b), 30).b);
     assert.strictEqual(one(st, 3).b.toString(), 'Emerald@Minimal');
+    assert.strictEqual(one(fields(one(top, 35).b), 3).b.length, 32);
     // ...and every other message still goes through the library's own encoder
     assert.strictEqual(baileys.proto.Message.encode({ conversation: 'hi' }).finish().toString(), 'ORIG:conversation');
     assert(/Chat theme changed to Emerald@Minimal\./.test(h.replies[0]));
@@ -575,6 +579,8 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.relayed.length, 1);
     const relayedMsg = h.relayed[0][1];
     assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
+    assert.strictEqual(h.relayed[0][2].mediaTypeOverride, 'chat_theme');
+    assert(Buffer.isBuffer(relayedMsg.messageContextInfo?.messageSecret) && relayedMsg.messageContextInfo.messageSecret.length === 32);
     const afterFromObj = baileys.proto.Message.fromObject(relayedMsg);
     const bytes = Buffer.from(baileys.proto.Message.encode(afterFromObj).finish());
     const pm = fields(one(fields(bytes), 12).b);
@@ -663,7 +669,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
         ChatThemeSetting: { fromObject: o => o },
         encode: m => ({
           finish: () => m?.protocolMessage?.chatThemeSetting
-            ? ct.encodeThemeMessage(m.protocolMessage.chatThemeSetting)
+            ? ct.encodeThemeMessage(m.protocolMessage.chatThemeSetting, m.messageContextInfo)
             : Buffer.alloc(0),
         }),
         decode: buf => {
@@ -693,19 +699,21 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     await chattheme.execute(h.bot, devMsg, h.args(['yellow']));
     // target normalized (:4 stripped)
     assert.strictEqual(h.relayed[0][0], '123@s.whatsapp.net');
+    assert.strictEqual(h.relayed[0][2].mediaTypeOverride, 'chat_theme');
+    assert(Buffer.isBuffer(h.relayed[0][1].messageContextInfo?.messageSecret) && h.relayed[0][1].messageContextInfo.messageSecret.length === 32);
     const replyText = h.replies[0];
     assert(/\[theme-diag\] route=proto/.test(replyText));
     assert(/target=123@s\.whatsapp\.net \(raw=123:4@s\.whatsapp\.net\)/.test(replyText));
     assert(/relayReturn="RELAY_RET_ID"/.test(replyText));
-    assert(/additionalAttributes=\{"type":"media"\}/.test(replyText));
+    assert(/additionalAttributes=\{"type":"media"\} mediaTypeOverride=chat_theme/.test(replyText));
     assert(/stanzaAttrs=\{"id":"MSGID","to":"123@s\.whatsapp\.net","type":"media"\}/.test(replyText));
-    assert(/bytes=\d+ topFields=\[12:2\] settingFields=\[1:0,11:2\]/.test(replyText));
+    assert(/bytes=\d+ topFields=\[12:2,35:2\] settingFields=\[1:0,11:2\]/.test(replyText));
     assert(/"backgroundLightArgb":"#FFFFFDE7"/.test(replyText));
     assert(/"backgroundDarkArgb":"#FFF57F17"/.test(replyText));
     assert(/"doodleLightArgb":"#FFFFF59D"/.test(replyText));
     assert(/"doodleDarkArgb":"#FFF9A825"/.test(replyText));
     assert(/"isDoodleEnabled":true/.test(replyText));
-    assert(/pmType=34 msgCtx=no/.test(replyText));
+    assert(/pmType=34 msgCtx=yes/.test(replyText));
 
     const probe = require('../commands/owner/themeprobe');
     await probe.execute(h.bot, devMsg, h.args([]));

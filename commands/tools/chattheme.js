@@ -26,8 +26,9 @@ module.exports = {
             const flat = r.args.some(a => /^(nodoodle|no-doodle|plain|flat)$/i.test(String(a)));
             solidColor.isDoodleEnabled = !flat;
             if (await ct.groupEditBlocked(bot.sock, r.target)) return reply(ct.GROUP_BLOCK_MESSAGE);
-            await ct.sendChatTheme(bot.sock, r.target, ct.bubblePayload(solidColor).chatTheme);
-            return reply(`Solid chat theme applied: ${requested.toLowerCase()} (${flat ? 'flat, no doodle' : 'doodles enabled'})${r.remote ? ` for ${r.target}` : ''}.`);
+            const res = await ct.sendChatTheme(bot.sock, r.target, ct.bubblePayload(solidColor).chatTheme);
+            const summary = `Solid chat theme applied: ${requested.toLowerCase()} (${flat ? 'flat, no doodle' : 'doodles enabled'})${r.remote ? ` for ${r.target}` : ''}.`;
+            return reply(res?.diag ? `${summary}\n\n${ct.formatThemeDiag(res.diag)}` : summary);
         } catch (e) {
             console.error('[chattheme]', e);
             return reply(`✘ Solid chat theme update failed: ${e.message}`);

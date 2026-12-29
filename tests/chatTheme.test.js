@@ -632,6 +632,94 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     );
   });
 
+  await check('audit: conflicting wallpaper oneof / clearTheme fields are rejected', () => {
+    assert.throws(() => ct.toThemeSetting({ solidColor: { colorLight: '#FFFF0000' }, defaultWallpaper: { isDoodleEnabled: true } }, {}), /Conflicting chat theme fields/);
+    assert.throws(() => ct.toThemeSetting({ solidColor: { colorLight: '#FFFF0000' }, stockImage: { id: 'S1' } }, {}), /Conflicting chat theme fields/);
+    assert.throws(() => ct.toThemeSetting({ clearTheme: true, solidColor: { colorLight: '#FFFF0000' } }, {}), /Conflicting chat theme fields/);
+    assert.throws(() => ct.toThemeSetting({ clearTheme: true, colorSchemeId: 'Emerald@Minimal' }, {}), /Conflicting chat theme fields/);
+    assert.throws(() => ct.encodeThemeSetting({ settingTimestampMs: 1700000000000, solidColor: { colorLight: '#FFFF0000' }, animatedWallpaper: { animatedWallpaperId: 'A1' } }), /Conflicting chat theme fields/);
+    // seconds timestamp flagged as warning
+    const w = ct.detectThemeWarnings({ settingTimestampMs: 1700000000, colorSchemeId: 'Emerald@Minimal' });
+    assert(w.some(x => /seconds, not ms/.test(x)));
+    // stockImage encodes cleanly as field 12
+    const siBytes = ct.encodeThemeMessage({ settingTimestampMs: 1700000000000, stockImage: { stockImageId: 'STK1', dimLevel: 0.25 } });
+    const siDec = ct.decodeThemeMessageWire(siBytes);
+    assert.strictEqual(siDec.protocolMessageType, 34);
+    assert.deepStrictEqual(siDec.setting.stockImage, { stockImageId: 'STK1', dimLevel: 0.25 });
+  });
+
+  await check('diagnostics: decodeEncodedThemeBytes decodes final bytes and chattheme/themeprobe return it to WhatsApp', async () => {
+    class RealSolid {}
+    Object.assign(RealSolid.prototype, { backgroundLightArgb: null, backgroundDarkArgb: null, isDoodleEnabled: null, doodleLightArgb: null, doodleDarkArgb: null });
+    const h = harness({
+      nativeLib: true,
+      sock: { relayMessage: async (...a) => { h.relayed.push(a); return 'RELAY_RET_ID'; } },
+    });
+    baileys.jidNormalizedUser = j => String(j).replace(/:\d+(?=@)/, '');
+    baileys.proto = {
+      Message: {
+        ProtocolMessage: { Type: { CHAT_THEME_SETTING: 34 } },
+        ChatSolidColorWallpaper: RealSolid,
+        ChatThemeSetting: { fromObject: o => o },
+        encode: m => ({
+          finish: () => m?.protocolMessage?.chatThemeSetting
+            ? ct.encodeThemeMessage(m.protocolMessage.chatThemeSetting)
+            : Buffer.alloc(0),
+        }),
+        decode: buf => {
+          const w = ct.decodeThemeMessageWire(buf);
+          return {
+            messageContextInfo: w.hasMessageContextInfo ? {} : undefined,
+            protocolMessage: {
+              type: w.protocolMessageType,
+              chatThemeSetting: w.setting ? {
+                ...w.setting,
+                ...(w.setting.solidColor ? {
+                  solidColor: {
+                    backgroundLightArgb: ct.toArgbNumber(w.setting.solidColor.backgroundLightArgb),
+                    backgroundDarkArgb: ct.toArgbNumber(w.setting.solidColor.backgroundDarkArgb),
+                    isDoodleEnabled: w.setting.solidColor.isDoodleEnabled,
+                    doodleLightArgb: ct.toArgbNumber(w.setting.solidColor.doodleLightArgb),
+                    doodleDarkArgb: ct.toArgbNumber(w.setting.solidColor.doodleDarkArgb),
+                  },
+                } : {}),
+              } : null,
+            },
+          };
+        },
+      },
+    };
+    const devMsg = { ...msg, chat: '123:4@s.whatsapp.net' };
+    await chattheme.execute(h.bot, devMsg, h.args(['yellow']));
+    // target normalized (:4 stripped)
+    assert.strictEqual(h.relayed[0][0], '123@s.whatsapp.net');
+    const replyText = h.replies[0];
+    assert(/\[theme-diag\] route=proto/.test(replyText));
+    assert(/target=123@s\.whatsapp\.net \(raw=123:4@s\.whatsapp\.net\)/.test(replyText));
+    assert(/relayReturn="RELAY_RET_ID"/.test(replyText));
+    assert(/additionalAttributes=\{"type":"media"\}/.test(replyText));
+    assert(/stanzaAttrs=\{"id":"MSGID","to":"123@s\.whatsapp\.net","type":"media"\}/.test(replyText));
+    assert(/bytes=\d+ topFields=\[12:2\] settingFields=\[1:0,11:2\]/.test(replyText));
+    assert(/"backgroundLightArgb":"#FFFFFDE7"/.test(replyText));
+    assert(/"backgroundDarkArgb":"#FFF57F17"/.test(replyText));
+    assert(/"doodleLightArgb":"#FFFFF59D"/.test(replyText));
+    assert(/"doodleDarkArgb":"#FFF9A825"/.test(replyText));
+    assert(/"isDoodleEnabled":true/.test(replyText));
+    assert(/pmType=34 msgCtx=no/.test(replyText));
+
+    const probe = require('../commands/owner/themeprobe');
+    await probe.execute(h.bot, devMsg, h.args([]));
+    const probeReply = h.replies[1];
+    assert(/Route used: proto/.test(probeReply));
+    assert(/Dry-run yellow \(encoded bytes decoded back\):/.test(probeReply));
+    assert(/proto: \{/.test(probeReply));
+    assert(/native: \{/.test(probeReply));
+    assert(/Last actual send:/.test(probeReply));
+    assert(/\[theme-diag\] route=proto/.test(probeReply));
+    assert(!/[╭╰│❍]/.test(probeReply));
+    delete baileys.jidNormalizedUser;
+  });
+
   console.log(`chatTheme: ${n} checks passed`);
   fsx0.rmSync(ROOT, { recursive: true, force: true });
   process.exit(0);

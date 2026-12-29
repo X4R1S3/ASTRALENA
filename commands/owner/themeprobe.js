@@ -13,7 +13,7 @@ module.exports = {
         const reply = args.reply || (t => m.reply(t));
         try {
             const r = await ct.themeRoute(bot.sock);
-            return reply([
+            const lines = [
                 'Chat theme diagnostic',
                 `Library: ${r.library} ${r.version}`,
                 `Route used: ${r.route}`,
@@ -24,9 +24,16 @@ module.exports = {
                 `Doodle colour fields in proto: ${r.solidDoodleFields ? 'yes' : 'no'}`,
                 `ChatThemeSetting fields: ${r.themeFields.join(', ') || 'none (hand-encoded)'}`,
                 `Solid colour fields: ${r.solidFields.join(', ') || 'none (hand-encoded)'}`,
-                '',
-                'Now run .chattheme yellow, then send me the [DEBUG-THEME] line from the console.',
-            ].join('\n'));
+            ];
+            const cmp = await ct.probeEncodedComparison();
+            if (cmp.proto || cmp.native) {
+                lines.push('', 'Dry-run yellow (encoded bytes decoded back):');
+                if (cmp.proto) lines.push(`proto: ${JSON.stringify(cmp.proto)}`);
+                if (cmp.native) lines.push(`native: ${JSON.stringify(cmp.native)}`);
+            }
+            const last = ct.getLastThemeDiag();
+            lines.push('', 'Last actual send:', ct.formatThemeDiag(last));
+            return reply(lines.join('\n'));
         } catch (e) {
             return reply(`✘ Probe failed: ${e.message}`);
         }

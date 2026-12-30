@@ -60,13 +60,14 @@ module.exports = {
 
             let prepared, saved = false;
             try {
-                prepared = await ct.setChatWallpaper(bot.sock, target, buffer, { dimLevel: ct.parseDimLevel(words) });
+                prepared = await ct.setChatWallpaper(bot.sock, target, buffer, words.some(w => /^dim(level)?=/i.test(w)) ? { dimLevel: ct.parseDimLevel(words) } : {});
                 saved = ct.recordWallpaper(target, prepared);
             } catch (e) {
                 console.error('[SetWallpaper] failed:', e?.stack || e?.message || e);
-                return reply('Failed to set the wallpaper. Try again.');
+                return reply(`Failed to set the wallpaper: ${String(e?.message || e).slice(0, 120)}`);
             }
-            return reply(`Wallpaper set${groupName ? ` for ${groupName}` : ' for this chat'}.${saved ? '' : ' (Note: could not save local copy for .getwallpaper.)'}`);
+            return reply(`Wallpaper set${groupName ? ` for ${groupName}` : ' for this chat'}.${saved ? '' : ' (Note: could not save local copy for .getwallpaper.)'}`
+                + (d => d ? `\n\nuploadMediaType: ${d.uploadMediaType}\nuploadPath: ${d.uploadPath}\nhkdfContext: ${d.hkdfContext}\nfallback: ${d.fallback}` : '')(ct.getWallpaperDiag?.()));
         } catch (e) {
             console.error('[SetWallpaper]', e);
             return reply(e?.message?.startsWith('Only the owner') ? e.message : 'Failed to set the wallpaper. Try again.');

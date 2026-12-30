@@ -30,7 +30,7 @@ module.exports = {
             }
             if (!source) return reply(`Send an image URL or reply to an image with ${prefix}chatbackground. Optional: dim=0.3 to dim the wallpaper.`);
             if (await ct.groupEditBlocked(bot.sock, r.target)) return reply(ct.GROUP_BLOCK_MESSAGE);
-            const prepared = await ct.setChatWallpaper(bot.sock, r.target, source, { dimLevel: ct.parseDimLevel(r.args) });
+            const prepared = await ct.setChatWallpaper(bot.sock, r.target, source, r.args.some(w => /^dim(level)?=/i.test(w)) ? { dimLevel: ct.parseDimLevel(r.args) } : {});
             const saved = ct.recordWallpaper(r.target, prepared);
             return reply(`Chat wallpaper updated${r.remote ? ` for ${r.target}` : ''}.${saved ? '' : ' (Note: could not save local copy for .getwallpaper.)'}`);
         } catch (e) {

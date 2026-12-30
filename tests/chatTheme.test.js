@@ -151,12 +151,13 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     let h = harness({ nativeProto: true });
     await background.execute(h.bot, msg, h.args(['http://127.0.0.1/x.jpg']));
     assert(/not allowed/.test(h.replies[0]));
-    // replied image -> prepareWAMessageMedia -> customImage
+    // replied image -> chat-theme upload -> customImage
+    useWallpaperStubs();
     baileys.prepareWAMessageMedia = async (c, o) => {
       assert(Buffer.isBuffer(c.image) && typeof o.upload === 'function');
       return { imageMessage: { directPath: '/v/p', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s') } };
     };
-    h = harness({ nativeProto: true }); h.bot.sock.waUploadToServer = async () => ({});
+    h = harness({ nativeProto: true }); h.bot.sock.waUploadToServer = async () => ({ directPath: '/v/p' });
     const quoted = { mtype: 'imageMessage', download: async () => Buffer.from('IMG') };
     await background.execute(h.bot, { ...msg, quoted }, h.args(['dim=0.4']));
     const ci = h.relayed[0][1].protocolMessage.chatThemeSetting.customImage;
@@ -320,23 +321,34 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.deepStrictEqual(ct.protoFields(proto, 'ChatSolidColorWallpaper').sort(), ['backgroundDarkArgb', 'backgroundLightArgb', 'doodleDarkArgb', 'doodleLightArgb', 'isDoodleEnabled']);
   });
 
-  await check('wallpaper uploads as chat-wallpaper-image when the library can, else as an image', async () => {
-    const fsx = require('fs'); const os = require('os'); const pth = require('path');
+  // Stand-in for the library's media maps and key derivation.
+  function useWallpaperStubs() {
+    baileys.MEDIA_PATH_MAP = { image: '/mms/image' };
+    baileys.MEDIA_HKDF_KEY_MAPPING = { image: 'Image' };
+    baileys.getMediaKeys = async (key, type) => {
+      const c = require('crypto');
+      const out = Buffer.from(c.hkdfSync('sha256', key, Buffer.alloc(32), `WhatsApp ${baileys.MEDIA_HKDF_KEY_MAPPING[type]} Keys`, 112));
+      return { cipherKey: out.subarray(16, 48) };
+    };
+    baileys.encryptedStream = async () => {
+      const enc = require('path').join(require('os').tmpdir(), 'wp-test.enc');
+      require('fs').writeFileSync(enc, 'x');
+      return { mediaKey: Buffer.from('k'), encFilePath: enc, fileSha256: Buffer.from('s'), fileEncSha256: Buffer.from('e') };
+    };
+  }
+
+  await check('wallpaper uploads as chat-theme with no image fallback', async () => {
+    useWallpaperStubs();
     let h = harness({ nativeProto: true });
-    const enc = pth.join(os.tmpdir(), 'wp-test.enc'); fsx.writeFileSync(enc, 'x');
-    baileys.encryptedStream = async (b, type) => { assert.strictEqual(type, 'chat-wallpaper-image'); return { mediaKey: Buffer.from('mk'), encFilePath: enc, fileSha256: Buffer.from('s'), fileEncSha256: Buffer.from('e') }; };
-    h.bot.sock.waUploadToServer = async (file, o) => { assert.strictEqual(o.mediaType, 'chat-wallpaper-image'); return { directPath: '/v/wall' }; };
+    h.bot.sock.waUploadToServer = async (file, o) => { assert.strictEqual(o.mediaType, 'chat-theme'); return { directPath: '/v/wall' }; };
     await ct.setChatWallpaper(h.bot.sock, msg.chat, { buffer: Buffer.from('IMG') }, { dimLevel: 0.2 });
     const ci = h.relayed[0][1].protocolMessage.chatThemeSetting.customImage;
     assert.strictEqual(ci.directPath, '/v/wall'); assert.strictEqual(ci.dimLevel, 0.2);
-    assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
-    // unsupported media type -> falls back to the image upload
-    baileys.encryptedStream = async () => { throw new Error('unknown media type'); };
-    baileys.prepareWAMessageMedia = async () => ({ imageMessage: { directPath: '/v/img', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s') } });
+    assert.strictEqual(baileys.MEDIA_PATH_MAP['chat-theme'], '/mms/chat-wallpaper-image');
+    assert.strictEqual(baileys.MEDIA_PATH_MAP.image, '/mms/image');
     h = harness({ nativeProto: true }); h.bot.sock.waUploadToServer = async () => ({});
-    await ct.setChatWallpaper(h.bot.sock, msg.chat, { buffer: Buffer.from('IMG') });
-    assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/img');
-    delete baileys.encryptedStream;
+    await assert.rejects(ct.setChatWallpaper(h.bot.sock, msg.chat, { buffer: Buffer.from('IMG') }), /upload failed/);
+    assert.strictEqual(h.relayed.length, 0);
   });
 
   // ═══ Vortex features ═══════════════════════════════════════════════════════
@@ -490,10 +502,9 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     const downloaded = Buffer.from('REPLIED-IMAGE');
     const quoted = { message: { imageMessage: {} }, download: async () => downloaded };
     let h = harness({ nativeProto: true, sock: { waUploadToServer: async () => ({ directPath: '/v/w' }) } });
-    baileys.encryptedStream = async () => ({ mediaKey: Buffer.from('k'), encFilePath: pathx0.join(ROOT, 'x.enc'), fileSha256: Buffer.from('s'), fileEncSha256: Buffer.from('e') });
-    fsx0.writeFileSync(pathx0.join(ROOT, 'x.enc'), 'x');
+    useWallpaperStubs();
     await setwallpaper.execute(h.bot, { ...msg, quoted }, h.args([]));
-    assert.strictEqual(h.replies[0], 'Wallpaper set for this chat.');
+    assert(h.replies[0].startsWith('Wallpaper set for this chat.') && /fallback: no/.test(h.replies[0]));
     assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/w');
     assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
     assert.strictEqual(ct.readWallpaper(msg.chat).toString(), 'REPLIED-IMAGE', 'recorded for .getwallpaper');
@@ -517,7 +528,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     h = harness({ nativeProto: true, sock: { profilePictureUrl: async () => { throw new Error('boom'); } } });
     await setwallpaper.execute(h.bot, { ...msg, mentions: ['2347000000002@s.whatsapp.net'] }, h.args([]));
     assert.strictEqual(h.replies[0], "Could not fetch that user's profile picture. Try again.");
-    delete baileys.encryptedStream;
   });
 
   await check('setwallpaper in a group: unknown group, restricted group, success with group name', async () => {
@@ -530,9 +540,9 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     h = harness({ nativeProto: true, sock: { groupMetadata: async () => ({ subject: 'Fam', restrict: true, participants: [] }), waUploadToServer: async () => ({}) } });
     await setwallpaper.execute(h.bot, { ...msg, chat: group, isGroup: true, quoted: q }, h.args([]));
     assert.strictEqual(h.replies[0], ct.GROUP_BLOCK_MESSAGE);
-    h = harness({ nativeProto: true, sock: { groupMetadata: async () => ({ subject: 'Fam', restrict: false, participants: [] }), waUploadToServer: async () => ({}) } });
+    h = harness({ nativeProto: true, sock: { groupMetadata: async () => ({ subject: 'Fam', restrict: false, participants: [] }), waUploadToServer: async () => ({ directPath: '/v/i' }) } });
     await setwallpaper.execute(h.bot, { ...msg, chat: group, isGroup: true, quoted: q }, h.args(['dim=0.3']));
-    assert.strictEqual(h.replies[0], 'Wallpaper set for Fam.');
+    assert(h.replies[0].startsWith('Wallpaper set for Fam.'));
     assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.dimLevel, 0.3);
   });
 
@@ -548,7 +558,8 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
   });
 
   await check('chatbackground uses the same pipeline (replied image + record)', async () => {
-    const h = harness({ nativeProto: true, sock: { waUploadToServer: async () => ({}) } });
+    useWallpaperStubs();
+    const h = harness({ nativeProto: true, sock: { waUploadToServer: async () => ({ directPath: '/v/bg' }) } });
     baileys.prepareWAMessageMedia = async () => ({ imageMessage: { directPath: '/v/bg', mediaKey: Buffer.from('k'), fileEncSha256: Buffer.from('e'), fileSha256: Buffer.from('s') } });
     await background.execute(h.bot, { ...msg, chat: '6666@s.whatsapp.net', quoted: { message: { imageMessage: {} }, download: async () => Buffer.from('BG') } }, h.args(['dim=0.1']));
     assert(/Chat wallpaper updated/.test(h.replies[0]));

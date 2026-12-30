@@ -18,6 +18,16 @@ module.exports = {
         const sub = (args[0] || 'status').toLowerCase();
         const arg = (args[1] || '').toLowerCase();
 
+        if (sub === '-gc') {
+            if (!['dm', 'chat', 'off'].includes(arg)) return m.reply(`_⚉ Use ${p}autovv -gc dm / chat / off_`);
+            autoVV.setGroups(arg);
+            return m.reply({
+                dm: '`AutoVV: all group view-once media goes to your DM`',
+                chat: '`AutoVV: group view-once media is re-sent in the same group`',
+                off: '`AutoVV: disabled for all groups`',
+            }[arg]);
+        }
+
         if (sub === 'mode') {
             if (!['dm', 'chat'].includes(arg)) return m.reply(`_⚉ Use ${p}autovv mode dm or ${p}autovv mode chat_`);
             autoVV.setMode(arg);
@@ -51,7 +61,10 @@ module.exports = {
                 'Commands:',
                 `${p}autovv on / off  (this chat)`,
                 `${p}autovv on all / off all`,
-                `${p}autovv mode dm / chat`));
+                `${p}autovv mode dm / chat`,
+                `${p}autovv -gc dm / chat / off`,
+                '',
+                `All groups : *${(autoVV.getGroupMode() || 'per chat').toUpperCase()}*`));
         }
 
         return m.reply(`_⚉ Unknown. Use ${p}autovv on/off, ${p}autovv on all, ${p}autovv mode dm/chat_`);

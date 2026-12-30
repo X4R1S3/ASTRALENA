@@ -1,10 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs = require('fs-extra');
 const AntiSystems = require('../../lib/antiSystems');
 const tz = require('../../lib/timezone');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Entries are written by lib/antiSystems.js#_modLog on every anti-system action.
-// This file is only the on/off/retention toggle and the log viewer.
 module.exports = {
     name: 'modlog',
     aliases: ['modlogs'],

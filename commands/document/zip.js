@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 const archiver = require('archiver');
@@ -21,14 +38,12 @@ module.exports = {
         const prefix = bot.prefix || '.';
         const sender = m.sender;
 
-        // Initialize global queue per user
         if (!global.zipQueues) global.zipQueues = {};
         if (!global.zipQueues[sender]) global.zipQueues[sender] = [];
 
         const queue = global.zipQueues[sender];
         const cmd = args[0] ? args[0].toLowerCase() : null;
 
-        // 1. HELP / LIST
         if (!cmd || cmd === 'list') {
             let msg = `*📦 ZIP BUILDER*\n\n`;
             msg += `*Items in queue:* ${queue.length}\n\n`;
@@ -36,7 +51,6 @@ module.exports = {
             if (queue.length === 0) {
                 msg += '_Queue is empty._\n\n';
             } else {
-                // Cleanly display existing items, handling sparse arrays
                 for (let i = 0; i < queue.length; i++) {
                     const item = queue[i];
                     if (item) {
@@ -58,13 +72,11 @@ module.exports = {
             return await m.reply(msg);
         }
 
-        // 2. CLEAR QUEUE
         if (cmd === 'clear') {
             global.zipQueues[sender] = [];
             return await m.reply('*🧹 Zip queue cleared!*');
         }
 
-        // 3. REMOVE ITEM
         if (cmd === 'remove') {
             const num = parseInt(args[1], 10);
             if (!num || num < 1 || num > queue.length) {
@@ -73,15 +85,12 @@ module.exports = {
             
             queue.splice(num - 1, 1);
             
-            // Clean up any trailing empty slots caused by splice
             while (queue.length > 0 && !queue[queue.length - 1]) queue.pop();
             
             return await m.reply(`*🗑️ Item ${num} removed!*\nQueue now has ${queue.length} items.`);
         }
 
-        // 4. PUSH / CREATE ZIP
         if (cmd === 'push') {
-            // Filter out empty slots in case the user skipped numbers (e.g., zip 1, then zip 3)
             const validItems = queue.filter(item => item !== undefined && item !== null);
             
             if (validItems.length === 0) {
@@ -90,7 +99,6 @@ module.exports = {
 
             await m.reply('📦 Zipping files...');
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
@@ -127,15 +135,12 @@ module.exports = {
                 caption: `*📦 ZIP ARCHIVE GENERATED*\n\n*Total Files:* ${validItems.length}`
             }, { quoted: m });
 
-            // Cleanup the temp file
             fs.unlinkSync(zipPath);
             
-            // Auto-clear the user's queue after a successful push
             global.zipQueues[sender] = []; 
             return;
         }
 
-        // 5. ADD ITEM (.zip 1, .zip 2, etc.)
         const index = parseInt(cmd, 10);
         if (isNaN(index) || index < 1) {
             return await m.reply(`❌ Use *${prefix}zip <number>* (e.g., ${prefix}zip 1) while replying to a file to add it.`);
@@ -146,7 +151,6 @@ module.exports = {
             return await m.reply(`❌ Please reply to a media message or document when using *${prefix}zip ${index}*.`);
         }
 
-        // Check if message type has downloadable content
         const isDownloadable = quoted.mimetype || 
             quoted.mtype === 'documentMessage' ||
             quoted.mtype === 'imageMessage' ||
@@ -175,12 +179,10 @@ module.exports = {
         let ext = 'bin';
         const mime = quoted.mimetype || '';
         
-        // Try extracting real extension from original filename if it's a document
         if (quoted.fileName) {
             const parts = quoted.fileName.split('.');
             if (parts.length > 1) ext = parts[parts.length - 1];
         } else {
-            // Fallback to MIME type guessing
             if (mime.startsWith('image/')) ext = mime.split('/')[1] || 'jpg';
             else if (mime.startsWith('video/')) ext = 'mp4';
             else if (mime.startsWith('audio/')) ext = 'mp3';
@@ -188,7 +190,6 @@ module.exports = {
             else if (mime.includes('pdf')) ext = 'pdf';
         }
 
-        // Clean up the extension if it has extra MIME parameters (e.g., "jpeg; codecs=...")
         ext = ext.split(';')[0];
 
         const itemName = `file_${index}.${ext}`;
@@ -198,7 +199,6 @@ module.exports = {
             ext
         };
 
-        // Overwrite or place at specific index
         queue[index - 1] = item;
 
         await m.reply(`*✅ Added as item #${index}* (${itemName})\n\nQueue now has ${queue.length} item(s).\n_Use ${prefix}zip push to create the zip._`);

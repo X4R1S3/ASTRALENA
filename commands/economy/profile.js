@@ -1,8 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getTarget }   = require('../../lib/getTarget');
 const { loadDB, saveDB, getUser, fmt, CURRENCY, xpForLevel } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// ── Rank titles ────────────────────────────────────────────────────────────
 const RANKS = [
     [100,'👑 OVERLORD'],[80,'💀 WARLORD'],[60,'🔱 ELITE'],[50,'👑 LEGEND'],
     [40,'💎 DIAMOND'],[30,'🥇 GOLD'],[20,'🥈 SILVER'],[15,'🥉 BRONZE'],
@@ -14,7 +34,6 @@ function getRank(level) {
     return '🐣 NEWCOMER';
 }
 
-// ── Canvas card ────────────────────────────────────────────────────────────
 async function buildCard(user, displayName, rankTitle, gta) {
     const { createCanvas } = require('@napi-rs/canvas');
 
@@ -22,11 +41,9 @@ async function buildCard(user, displayName, rankTitle, gta) {
     const c = createCanvas(W, H);
     const ctx = c.getContext('2d');
 
-    // ── Background ──────────────────────────────────────────────────────────
     ctx.fillStyle = '#0a0f1a';
     ctx.fillRect(0, 0, W, H);
 
-    // ── Neon border ──────────────────────────────────────────────────────────
     ctx.strokeStyle = '#00ffcc';
     ctx.lineWidth = 2;
     ctx.strokeRect(8, 8, W - 16, H - 16);
@@ -34,7 +51,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
     ctx.lineWidth = 1;
     ctx.strokeRect(12, 12, W - 24, H - 24);
 
-    // ── Header ───────────────────────────────────────────────────────────────
     ctx.fillStyle = '#00ffcc';
     ctx.font = 'bold 13px monospace';
     ctx.fillText('// ASTRALENA IDENTITY CARD //', 24, 38);
@@ -49,23 +65,19 @@ async function buildCard(user, displayName, rankTitle, gta) {
     const xpTotal  = Math.max(xpNeeded - xpPrev, 1);
     const xpPct    = Math.round((xpProg / xpTotal) * 100);
 
-    // Right side header — W:L
     ctx.fillStyle = '#aaaaaa';
     ctx.font = '14px monospace';
     ctx.fillText(`W:${user.battle.wins} L:${user.battle.losses}`, W - 110, 38);
 
-    // Rank + level
     ctx.fillStyle = '#00ffcc';
     ctx.font = 'bold 14px monospace';
     const cleanRank = rankTitle.replace(/[^\w\s]/g, '').trim().toUpperCase();
     ctx.fillText(`${cleanRank}  •  LV.${user.level}  •  ${fmt(user.xp)} XP total`, 24, 100);
 
-    // ── Divider ──────────────────────────────────────────────────────────────
     ctx.strokeStyle = '#00ffcc44';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(24, 112); ctx.lineTo(W - 24, 112); ctx.stroke();
 
-    // ── Column helper ────────────────────────────────────────────────────────
     const LCOL = 24, RCOL = 420;
     const ICON_COLOR = '#00ffcc';
     const LABEL_COLOR = '#888888';
@@ -94,7 +106,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
         maxW = maxW || 140;
         const safePct  = Math.max(0, Math.min(pct, 100));
         const filled   = Math.round((safePct / 100) * maxW);
-        // Clip bar to right canvas boundary
         const maxRight = W - 24;
         const safeW    = Math.min(maxW, maxRight - x);
         const safeFill = Math.min(filled, maxRight - x);
@@ -109,7 +120,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
         ctx.restore();
     }
 
-    // ── LEFT COLUMN — ECONOMY ───────────────────────────────────────────────
     ctx.fillStyle = ICON_COLOR;
     ctx.font = 'bold 12px monospace';
     ctx.fillText('— ECONOMY', LCOL, 135);
@@ -123,22 +133,18 @@ async function buildCard(user, displayName, rankTitle, gta) {
     row(LCOL, 224, 'STR', `Streak: ${strk}d`);
     row(LCOL, 246, 'AST', `Assets: ${user.assets || 0}`);
 
-    // XP bar
     ctx.fillStyle = LABEL_COLOR;
     ctx.font = '11px monospace';
     ctx.fillText(`— XP ${fmt(user.xp)}/${fmt(xpNeeded)} (${xpPct}%)`, LCOL, 272);
     bar(LCOL, 286, xpPct, '#00ffcc', 360);
 
-    // ── LEFT LOWER — TORN STATUS ────────────────────────────────────────────
     ctx.fillStyle = ICON_COLOR;
     ctx.font = 'bold 12px monospace';
     ctx.fillText('— TORN STATUS', LCOL, 318);
 
-    // Health
     const isHealthy = (user.health || 'Healthy').toLowerCase() === 'healthy';
     row(LCOL, 340, 'HLT', user.health || 'Healthy', isHealthy ? '#00ff88' : '#ff4444');
 
-    // Nerve bar
     const nerveVal  = user.nerve    || 0;
     const nerveMax  = user.maxNerve || 100;
     const nervePct  = Math.round((nerveVal / nerveMax) * 100);
@@ -147,7 +153,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
     ctx.fillText(`NRV Nerve ${nerveVal}/${nerveMax}`, LCOL, 362);
     bar(LCOL, 374, nervePct, '#ff6644', 170);
 
-    // Energy bar
     const energyVal = user.energy    || 0;
     const energyMax = user.maxEnergy || 100;
     const energyPct = Math.round((energyVal / energyMax) * 100);
@@ -156,17 +161,13 @@ async function buildCard(user, displayName, rankTitle, gta) {
     ctx.fillText(`ENR Energy ${energyVal}/${energyMax}`, LCOL + 190, 362);
     bar(LCOL + 190, 374, energyPct, '#44ff88', 170);
 
-    // Shield + auto-shield
     const shieldName = user.shield ? (user.inventory?.shield > 0 ? 'Active' : 'None') : 'None';
     row(LCOL, 400, 'SHD', `Shield: ${shieldName}`);
     row(LCOL + 190, 400, 'AUS', `Auto-shield: ${user.autoShield ? 'ON' : 'OFF'}`);
 
-    // Location + Home
-    // Location — uses GTA location if available
     const _loc = (gta?.location) || user.location || 'Lagos';
     row(LCOL, 422, 'LOC', `Home (${_loc})`);
 
-    // ── RIGHT COLUMN — BATTLE STATS ─────────────────────────────────────────
     ctx.fillStyle = ICON_COLOR;
     ctx.font = 'bold 12px monospace';
     ctx.fillText('— BATTLE STATS', RCOL, 135);
@@ -177,7 +178,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
         ctx.fillStyle = LABEL_COLOR;
         ctx.font = '12px monospace';
         ctx.fillText(label + ': ' + val, x, y);
-        // Cap bar width so it never exceeds canvas right edge
         const maxBarW = Math.min(160, W - 24 - (x + 90));
         bar(x + 90, y, Math.round((val / max) * 100), '#4466ff', maxBarW);
     }
@@ -187,7 +187,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
     statBar(RCOL, 226, '⚡ SPD', b.spd || 10, 100);
     statBar(RCOL, 260, '🎯 DEX', b.dex || 10, 100);
 
-    // ── PET ──────────────────────────────────────────────────────────────────
     if (user.pet) {
         ctx.strokeStyle = '#00ffcc33';
         ctx.lineWidth = 1;
@@ -211,7 +210,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
         ctx.fillText(`⭐ Score: ${score}/100  |  🏅 Cares: ${cares}`, RCOL, 390);
     }
 
-    // ── CRYPTO ───────────────────────────────────────────────────────────────
     const cryptoVal = user.cryptoValue || 0;
     if (cryptoVal > 0) {
         ctx.fillStyle = LABEL_COLOR;
@@ -220,12 +218,10 @@ async function buildCard(user, displayName, rankTitle, gta) {
         ctx.fillText(`📈 Crypto Portfolio: ${fmt(cryptoVal)}`, RCOL, cryptoY);
     }
 
-    // ── Footer ───────────────────────────────────────────────────────────────
     ctx.strokeStyle = '#00ffcc44';
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(24, H - 30); ctx.lineTo(W - 24, H - 30); ctx.stroke();
 
-    // GTA stats row if available
     if (gta) {
         try {
             const { GANGS: _G, WEAPONS: _W, getWantedLabel: _WL } = require('../../lib/gtaEngine');
@@ -244,7 +240,6 @@ async function buildCard(user, displayName, rankTitle, gta) {
     return c.toBuffer('image/png');
 }
 
-// ── Text fallback (if canvas not installed) ──────────────────────────────
 function buildText(user, displayName, rankTitle) {
     const xpNeeded = xpForLevel(user.level + 1);
     const xpPrev   = xpForLevel(user.level);
@@ -295,7 +290,6 @@ module.exports = {
         const displayName = user.profileCard?.name || user.profileCard?.knownas || m.pushName || 'ASTRALENA User';
         const rankTitle = getRank(user.level);
 
-        // Load GTA data
         let gta = null;
         try {
             const { getGtaUser, GANGS, WEAPONS, ARMOR, getWantedLabel } = require('../../lib/gtaEngine');
@@ -304,7 +298,6 @@ module.exports = {
 
         saveDB(db);
 
-        // ── Smart caption based on progress ──────────────────────────────────
         const netWorth = (user.wallet||0) + (user.bank||0);
         const xpNeeded = xpForLevel(user.level + 1);
         const xpPct    = Math.round(((user.xp - xpForLevel(user.level)) / Math.max(xpNeeded - xpForLevel(user.level),1)) * 100);
@@ -333,7 +326,6 @@ ${GANGS[gta.gang]?.emoji} *${GANGS[gta.gang]?.name}* member`;
         if (xpPct >= 90)       caption += `
 ⚡ Almost at next level! (${xpPct}%)`;
 
-        // Try canvas first
         let canvasAvail = false;
         try { require('@napi-rs/canvas'); canvasAvail = true; } catch {}
 
@@ -348,7 +340,6 @@ ${GANGS[gta.gang]?.emoji} *${GANGS[gta.gang]?.name}* member`;
             }
         }
 
-        // Fallback to text
         await m.reply(buildText(user, displayName, rankTitle));
     }
 };

@@ -1,10 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const autoVV = require('../../lib/autoVV');
 const { note } = require('../../lib/viewOnce');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Enforcement lives in lib/autoVV.js#handleAutoVV, called from
-// lib/messageHandler.js for every incoming message. This file is only the
-// on/off/mode toggle. AutoVV copies view-once media to you; it never deletes it.
 module.exports = {
     name: 'autovv',
     aliases: ['autoviewonce'],
@@ -36,7 +54,6 @@ module.exports = {
                 : '`—͟͟͞͞👁️ AutoVV → sent back to the same chat`');
         }
 
-        // `.autovv on all` / `.autovv off all` (or `.autovv all on`)
         const allAction = sub === 'all' ? arg : (arg === 'all' ? sub : null);
         if (allAction === 'on' || allAction === 'off') {
             autoVV.setAll(allAction === 'on');

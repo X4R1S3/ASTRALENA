@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { downloadContentFromMessage, getContentType } = require('../../lib/baileys');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'repost',
@@ -42,7 +63,6 @@ module.exports = {
             return await m.reply('⊘ Invalid link or expired invite.');
         }
 
-        // ── Resolve the quoted message (handle the view-once wrapper too) ────
         let resolved = quotedMsg;
         for (const vt of ['viewOnceMessage', 'viewOnceMessageV2', 'viewOnceMessageV2Extension']) {
             if (quotedMsg[vt]) { resolved = quotedMsg[vt]?.message || quotedMsg[vt]; break; }
@@ -75,7 +95,6 @@ module.exports = {
             } else if (mtype === 'audioMessage') {
                 await bot.sock.sendMessage(target, { audio: media, ptt: mediaMsg.ptt || false, mimetype: mediaMsg.mimetype || 'audio/ogg; codecs=opus' });
             } else if (mtype === 'stickerMessage') {
-                // Auto-upgrade stickers to premium 💎 (@x4r1s3/baileys)
                 await bot.sock.sendMessage(target, { sticker: media, premium: 1 });
             } else if (mtype === 'documentMessage') {
                 await bot.sock.sendMessage(target, { document: media, mimetype: mediaMsg.mimetype || 'application/octet-stream', fileName: mediaMsg.fileName || 'repost-file' });
@@ -84,7 +103,6 @@ module.exports = {
             } else {
                 return await m.reply('⊘ Unsupported message type.');
             }
-            // (Deliberately silent on success, like the source version.)
         } catch (e) {
             console.error('REPOST ERROR:', e);
             return await m.reply(`⊘ Failed to repost: ${e.message}`);

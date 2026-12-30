@@ -1,16 +1,36 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const sa = require('../../lib/stickerAudio');
 const ct = require('../../lib/chatTheme');
 const { box } = require('../../lib/viewOnce');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const ASSET_DIR = path.join(__dirname, '../../assets/feature-tests');
 const STICKER = path.join(ASSET_DIR, 'test-sticker.webp');
 const STICKER_AUDIO = path.join(ASSET_DIR, 'test-sticker-audio.ogg');
 
-// Combined smoke test for sticker audio + chat themes (CODY's `wptest`).
 module.exports = {
     name: 'teststicker',
     aliases: ['wptest'],

@@ -1,10 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const axios = require('axios');
 const { quotedUrl } = require('../../lib/quotedUrl');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
  
-// nexoracle.com returns bot-protection HTML; removed.
-// Trying scdl.vercel.app (public no-key API) as primary.
  
 module.exports = {
     commands:    ['soundcloud', 'scdl', 'sc'],
@@ -26,7 +45,6 @@ module.exports = {
         await sock.sendMessage(message.chat, { text: 'Downloading SoundCloud audio...', contextInfo }, { quoted: message });
  
         const strategies = [
-            // Strategy 1: soundcloudmp3.io public endpoint
             async () => {
                 const res = await axios.get(
                     `https://soundcloudmp3.io/api/soundcloud?url=${encodeURIComponent(url)}`,
@@ -37,7 +55,6 @@ module.exports = {
                 if (!audioUrl) throw new Error('no url');
                 return { audioUrl, title: d?.title || 'SoundCloud Track', author: d?.artist || 'Unknown' };
             },
-            // Strategy 2: api.fabdl.com
             async () => {
                 const res = await axios.get(
                     `https://api.fabdl.com/soundcloud/get?url=${encodeURIComponent(url)}`,

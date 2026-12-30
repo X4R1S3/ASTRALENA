@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -20,7 +37,6 @@ module.exports = {
         const prefix = bot.prefix || '.';
         let text = args.join(' ').trim();
 
-        // Fallback to quoted message text
         if (!text && m.quoted) {
             text = (m.quoted.text || m.quoted.caption || m.quoted.body || '').trim();
         }
@@ -31,12 +47,10 @@ module.exports = {
 
         let jsonContent = '';
 
-        // Step 1: Try parsing as raw JSON first
         try {
             const parsed = JSON.parse(text);
             jsonContent = JSON.stringify(parsed, null, 2);
         } catch (e) {
-            // Step 2: If it's not raw JSON, try parsing as key:value pairs
             const obj = {};
             const pairs = text.match(/(\w+):("[^"]*"|\S+)/g);
             
@@ -48,13 +62,12 @@ module.exports = {
                 const [key, ...val] = pair.split(':');
                 let value = val.join(':');
                 
-                // Convert data types
                 if (/^-?\d+$/.test(value)) value = parseInt(value, 10);
                 else if (/^-?\d+\.\d+$/.test(value)) value = parseFloat(value);
                 else if (value.toLowerCase() === 'true') value = true;
                 else if (value.toLowerCase() === 'false') value = false;
                 else if (value.toLowerCase() === 'null') value = null;
-                else value = value.replace(/^"|"$/g, ''); // Strip surrounding quotes for strings
+                else value = value.replace(/^"|"$/g, '');
                 
                 obj[key] = value;
             });
@@ -62,11 +75,9 @@ module.exports = {
             jsonContent = JSON.stringify(obj, null, 2);
         }
 
-        // Step 3: Write to file and send
         try {
             await m.reply('📄 Generating JSON file...');
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
@@ -84,7 +95,6 @@ module.exports = {
                 caption: '*📄 JSON FILE GENERATED*'
             }, { quoted: m });
 
-            // Clean up the temp file after sending
             fs.unlinkSync(filePath);
 
         } catch (err) {

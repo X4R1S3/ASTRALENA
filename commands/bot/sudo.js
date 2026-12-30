@@ -1,11 +1,30 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getTarget, resolveTargets } = require('../../lib/getTarget');
 const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const DB_PATH = './database/sudo.json';
 
-// Read sudo DB and normalise to { users: [...] }, migrating the legacy
-// { 'jid': true } object format on the fly.
 function readSudo() {
     let raw = {};
     try { raw = JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch {}
@@ -46,7 +65,6 @@ ${bot.prefix}sudo list`);
             return await m.reply(text.trim(), { mentions: db.users });
         }
 
-        // Resolve every JID form (phone + lid) so permission checks always match
         const forms = await resolveTargets(bot, m);
         const primary = getTarget(m);
         if (!forms.length) return await m.reply('Tag a user or reply to their message.');

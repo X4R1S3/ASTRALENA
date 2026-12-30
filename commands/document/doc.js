@@ -1,4 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'doc',
@@ -22,7 +43,6 @@ module.exports = {
 
         let fileName = args.join(' ').trim() || 'converted_file';
         
-        // Clean filename & add extension based on mime
         let ext = 'file';
         if (mime.includes('image/webp')) ext = 'webp';
         else if (mime.includes('image/')) ext = 'jpg';
@@ -30,7 +50,6 @@ module.exports = {
         else if (mime.includes('audio/')) ext = 'mp3';
         else if (mime.includes('pdf')) ext = 'pdf';
 
-        // Ensure the filename has the correct extension
         if (!fileName.toLowerCase().endsWith(`.${ext}`)) {
             fileName += `.${ext}`;
         }
@@ -38,13 +57,11 @@ module.exports = {
         try {
             await m.reply('📄 Preparing document...');
 
-            // Download the replied media
             const buffer = await quoted.download();
             if (!buffer || buffer.length < 100) {
                 return await m.reply('❌ Failed to download media.');
             }
 
-            // Send it back as a document
             await bot.sendMessage(m.chat, {
                 document: buffer,
                 mimetype: mime,

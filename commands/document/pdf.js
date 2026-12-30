@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const { PDFDocument } = require('pdf-lib');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'pdf',
@@ -13,9 +34,8 @@ module.exports = {
         const prefix = bot.prefix || '.';
 
         try {
-            // Initialize global queue if it doesn't exist
             if (!global.pdfQueue) global.pdfQueue = {};
-            const chatId = m.sender; // Track per user
+            const chatId = m.sender;
 
             if (!global.pdfQueue[chatId]) {
                 global.pdfQueue[chatId] = { pages: [] };
@@ -24,7 +44,6 @@ module.exports = {
             const queue = global.pdfQueue[chatId];
             const subCommand = args[0] ? args[0].toLowerCase() : null;
 
-            // 1. No command = show help + queue status
             if (!subCommand) {
                 let text = `*📄 PDF BUILDER*\n\n`;
                 text += `*Pages in queue:* ${queue.pages.length}\n\n`;
@@ -48,7 +67,6 @@ module.exports = {
                 return await m.reply(text);
             }
 
-            // 2. Add an image to the queue
             if (subCommand === 'add') {
                 const quoted = m.quoted;
                 const isImage = quoted && (
@@ -74,7 +92,6 @@ module.exports = {
                 return await m.reply(`*✅ Page added!*\nTotal pages: ${queue.pages.length}\n_Type ${prefix}pdf push to generate._`);
             }
 
-            // 3. Delete a specific page
             if (subCommand === 'del') {
                 const pageNum = parseInt(args[1], 10);
                 if (!pageNum || pageNum < 1 || pageNum > queue.pages.length) {
@@ -85,13 +102,11 @@ module.exports = {
                 return await m.reply(`*🗑️ Page ${pageNum} removed!*\nRemaining pages: ${queue.pages.length}`);
             }
 
-            // 4. Clear the queue
             if (subCommand === 'clear') {
                 global.pdfQueue[chatId] = { pages: [] };
                 return await m.reply('*🧹 PDF queue cleared!*');
             }
 
-            // 5. Generate and send the PDF
             if (subCommand === 'push') {
                 if (queue.pages.length === 0) {
                     return await m.reply('❌ Your queue is empty! Add some images first using *' + prefix + 'pdf add*.');
@@ -102,7 +117,7 @@ module.exports = {
                 const pdfDoc = await PDFDocument.create();
 
                 for (const page of queue.pages) {
-                    const pdfPage = pdfDoc.addPage([600, 842]); // Standard A4 dimensions
+                    const pdfPage = pdfDoc.addPage([600, 842]);
                     let img;
 
                     if (page.mime.includes('jpeg') || page.mime.includes('jpg')) {
@@ -112,12 +127,10 @@ module.exports = {
                     }
 
                     const { width, height } = img;
-                    // Scale the image to fit the page while maintaining aspect ratio (95% of page size)
                     const scale = Math.min((600 * 0.95) / width, (842 * 0.95) / height);
                     const imgWidth = width * scale;
                     const imgHeight = height * scale;
                     
-                    // Center the image
                     const x = (600 - imgWidth) / 2;
                     const y = (842 - imgHeight) / 2;
 
@@ -134,12 +147,10 @@ module.exports = {
                     caption: `*📄 PDF GENERATED*\n\n*Total Pages:* ${queue.pages.length}`
                 }, { quoted: m });
 
-                // Clear the queue after successful generation
                 global.pdfQueue[chatId] = { pages: [] };
                 return;
             }
 
-            // Fallback for unknown commands
             return await m.reply(`❌ Unknown command!\nType *${prefix}pdf* to see the menu.`);
 
         } catch (error) {

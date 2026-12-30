@@ -1,26 +1,36 @@
-
 /**
- * .tts <text> — text-to-speech
- * .tts <voicename> <text> — pick a specific voice (234 available)
- * .tts voices [language] — list available voice names
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Primary provider: ab-text-voice.abrahamdw882.workers.dev — a dedicated
- * TTS worker with 234 named voices across ~60 languages. Falls back to the
- * previous provider chain (prexzyvilla, ttsHelper, Google Translate) if it
- * doesn't return usable audio, so a single provider outage doesn't take
- * .tts down entirely.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+
 'use strict';
 const axios = require('axios');
 const { generateVoice } = require('../../utils/ttsHelper');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const AUDIO_RE = /\.(mp3|ogg|m4a|wav|aac|opus)(\?|$)/i;
 const URL_RE = /^https?:\/\//i;
 const TTS_API_BASE = 'https://ab-text-voice.abrahamdw882.workers.dev/';
 const DEFAULT_VOICE = 'henry';
 
-let _voiceCache = null; // { names: Set, byLang: Map, fetchedAt }
+let _voiceCache = null;
 
 async function getVoiceList() {
     if (_voiceCache && Date.now() - _voiceCache.fetchedAt < 30 * 60 * 1000) return _voiceCache;
@@ -41,7 +51,6 @@ async function getVoiceList() {
     }
 }
 
-// ─── Primary: ab-text-voice worker ───────────────────────────────────────────
 async function tryAbTextVoice(text, voicename) {
     try {
         const url = `${TTS_API_BASE}?q=${encodeURIComponent(text)}&voicename=${encodeURIComponent(voicename)}`;
@@ -54,8 +63,6 @@ async function tryAbTextVoice(text, voicename) {
         if (res.status >= 400) return null;
 
         const contentType = String(res.headers['content-type'] || '');
-        // A JSON response here means the request itself was rejected (bad
-        // voice name, missing param, etc.) rather than audio coming back.
         if (contentType.includes('json')) return null;
 
         const buf = Buffer.from(res.data);
@@ -77,7 +84,6 @@ function walkAudioUrls(node, out) {
     if (typeof node === 'object') { for (const v of Object.values(node)) walkAudioUrls(v, out); }
 }
 
-// ─── Fallback: prexzyvilla, accepting EITHER response shape ─────────────────
 async function tryPrexzyvillaDirect(text) {
     try {
         const url = `https://prexzyapis.com/tts/tts-en?text=${encodeURIComponent(text)}`;
@@ -114,7 +120,6 @@ async function tryPrexzyvillaDirect(text) {
     }
 }
 
-// ─── Last resort: Google Translate TTS — no key needed ──────────────────────
 async function tryGoogleTranslateTts(text) {
     try {
         const url = 'https://translate.google.com/translate_tts?ie=UTF-8&q=' +
@@ -153,7 +158,6 @@ module.exports = {
             );
         }
 
-        // .tts voices [lang] — list what's available instead of speaking it
         if (args[0].toLowerCase() === 'voices') {
             const { byLang } = await getVoiceList();
             const langFilter = (args[1] || '').toLowerCase();
@@ -174,7 +178,6 @@ module.exports = {
             );
         }
 
-        // First word is a valid voice name → use it and treat the rest as the text
         const { names } = await getVoiceList();
         let voicename = DEFAULT_VOICE;
         let text;
@@ -215,7 +218,6 @@ module.exports = {
                 return m.reply('Generated audio but failed to send it. Try again.');
             }
 
-            // Unreact on success
             await bot.sendMessage(m.chat, { react: { text: '', key: m.key } }).catch(() => {});
 
         } catch (err) {

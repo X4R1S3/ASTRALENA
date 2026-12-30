@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -15,7 +32,6 @@ function loadDiary() {
     try { 
         if (fs.existsSync(DIARY_PATH)) return JSON.parse(fs.readFileSync(DIARY_PATH, 'utf8')); 
     } catch {
-        // Return empty object on fail
     }
     return {};
 }
@@ -25,7 +41,6 @@ function saveDiary(data) {
     fs.writeFileSync(DIARY_PATH, JSON.stringify(data, null, 2));
 }
 
-// Simple XOR encryption
 function encrypt(text, key) {
     return text.split('').map((c, i) => String.fromCharCode(c.charCodeAt(0) ^ key.charCodeAt(i % key.length))).join('');
 }
@@ -111,18 +126,16 @@ module.exports = {
                 try {
                     const decoded = Buffer.from(e.entry, 'base64').toString();
                     const preview = decrypt(decoded, password).substring(0, 30);
-                    const cleanPreview = preview.replace(/\n/g, ' '); // Clean linebreaks for the preview
+                    const cleanPreview = preview.replace(/\n/g, ' ');
                     
                     list += `*${i + 1}.* 📅 ${e.date}: ${cleanPreview}...\n`;
                 } catch {
-                    // Ignore entries that fail to decrypt
                 }
             });
 
             return await m.reply(list.trim());
         }
 
-        // Default menu fallback
         const helpText = 
             `*📔 DIARY COMMANDS*\n\n` +
             `*Write:* ${prefix}diary write <password> | <text>\n` +

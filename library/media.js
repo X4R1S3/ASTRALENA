@@ -1,3 +1,24 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs = require('fs');
 const path = require('path');
 const { execFile } = require('child_process');
@@ -5,10 +26,6 @@ const { promisify } = require('util');
 
 const execFileAsync = promisify(execFile);
 
-// Resolve a real ffmpeg binary instead of assuming one is on the system PATH.
-// Prefer the bundled @ffmpeg-installer/ffmpeg binary (same one library/exif.js
-// uses), fall back to ffmpeg-static, and only fall back to the bare 'ffmpeg'
-// command (relying on PATH) if neither package is available.
 function resolveFfmpegPath() {
   try {
     return require('@ffmpeg-installer/ffmpeg').path;
@@ -35,24 +52,12 @@ async function download(message) {
 }
 
 function tempDir() {
-  // Anchored to the project root (not process.cwd()) so the temp dir lands
-  // in the same place regardless of the directory the process was
-  // launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-  // never sets it.
   const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..');
   const directory = path.join(PROJECT_ROOT, 'temp');
   fs.mkdirSync(directory, { recursive: true });
   return directory;
 }
 
-// ffmpeg's built-in WebP demuxer only supports still-image WebP — it does
-// NOT understand the ANIM/ANMF chunks that make a WhatsApp sticker animated.
-// Feeding it an animated sticker fails with "skipping unsupported chunk:
-// ANIM/ANMF" followed by "image data not found", no matter how ffmpeg is
-// installed or configured. Detect that case and pre-decode with sharp
-// (already a project dependency, backed by libvips, which handles animated
-// WebP correctly) into a GIF, which ffmpeg reads natively and reliably.
-// Static/non-animated WebP and non-WebP input pass through unchanged.
 async function normalizeInput(buffer, mime) {
   if (!/webp/.test(mime || '')) return { buffer, ext: null };
   try {
@@ -64,8 +69,6 @@ async function normalizeInput(buffer, mime) {
       return { buffer: gifBuffer, ext: 'gif' };
     }
   } catch {
-    // sharp missing, or decode failed — fall through and let ffmpeg try
-    // the original buffer (works fine for static WebP).
   }
   return { buffer, ext: null };
 }

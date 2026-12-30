@@ -1,11 +1,24 @@
-// Isolated micro-benchmark for lib/antiSystems.js#checkAll — NO WhatsApp
-// login, NO network, NO message sending. Uses a fake socket + the real
-// Permission / AntiSystems classes and a temp database dir.
-//
-// Run:  node tests/bench/antiSystems.bench.js [iterations] [participants]
-// Prints p50/p95/p99 per-message latency (µs), CPU time and
-// live-handle count for the "group with no anti feature enabled" and
-// "group with a few features enabled" workloads.
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const Module = require('module');
 const path = require('path');
@@ -13,7 +26,6 @@ const fs = require('fs');
 const os = require('os');
 
 const root = path.join(__dirname, '..', '..');
-// Resolve third-party deps from stubs when node_modules isn't installed.
 const origResolve = Module._resolveFilename;
 Module._resolveFilename = function (req, ...rest) {
   if (req === 'fs-extra' || req === 'chalk' || req === 'axios') {
@@ -26,7 +38,6 @@ Module._resolveFilename = function (req, ...rest) {
 const N = parseInt(process.argv[2], 10) || 20000;
 const PARTICIPANTS = parseInt(process.argv[3], 10) || 1000;
 
-// Work in a temp dir so ./database/* is isolated from real data.
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'astralena-bench-'));
 fs.mkdirSync(path.join(tmp, 'database'));
 process.chdir(tmp);
@@ -71,7 +82,7 @@ async function run(label) {
   for (let i = 0; i < N; i++) {
     const s = process.hrtime.bigint();
     await bot.antiSystems.checkAll(mkMsg(i));
-    times[i] = Number(process.hrtime.bigint() - s) / 1000; // µs
+    times[i] = Number(process.hrtime.bigint() - s) / 1000;
   }
   const wall = Number(process.hrtime.bigint() - t0) / 1e6;
   const cpu = process.cpuUsage(before);
@@ -85,7 +96,6 @@ async function run(label) {
 }
 
 (async () => {
-  // Warm up (JIT + cache fill)
   for (let i = 0; i < 500; i++) await bot.antiSystems.checkAll(mkMsg(i));
   metaFetches = 0;
 

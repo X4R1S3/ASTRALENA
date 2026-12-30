@@ -1,3 +1,24 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { autoReadAllows } = require("./lib/autoRead");
 const chalk = require("chalk");
 const path = require("path");
@@ -7,11 +28,9 @@ const { applyFont } = require("./lib/fontEngine");
 const { applyCaption } = require("./lib/captionEngine");
 const mediaStore = require("./lib/mediaStore");
 const { acquireProcessLock, releaseProcessLock } = require("./lib/processLock");
-// Bot-wide timezone (.setvar TIME_ZONE=...) — applied before anything schedules or formats time.
 const tz = require("./lib/timezone");
 tz.init();
 
-// Time helpers — use the bot timezone (default Africa/Lagos)
 function nigerianTime() {
   return new Date().toLocaleTimeString("en-NG", {
     timeZone: tz.get(),
@@ -36,14 +55,6 @@ function nigerianDateTime() {
 
 const config = require("./config.json");
 
-// ── Config validation ───────────────────────────────────────────────────
-// Missing required fields (most commonly a blank/malformed owner number
-// after a copy-paste edit of config.json) previously surfaced as cryptic
-// downstream errors — e.g. permission checks silently always returning
-// false, or a crash deep in some command far from the actual cause. Fail
-// fast here with a clear, actionable message instead, and fall back to
-// sensible defaults for optional fields so a minimal config.json still
-// boots.
 (function _validateConfig() {
   const problems = [];
 
@@ -83,21 +94,6 @@ const {
   flushPendingCredsSave,
 } = require("./lib/connection");
 
-// ── Session hardening: survive bad plugins instead of dying to them ────────
-// With ~2000 commands loaded, a single uncaught throw or unhandled promise
-// rejection anywhere — a bad regex, a null property access, a third-party
-// API timeout nobody awaited correctly — otherwise kills the ENTIRE Node
-// process. Baileys' own reconnect logic (in lib/connection.js) only helps
-// with *socket*-level disconnects; it can't save you from the process
-// itself exiting. These two handlers are what let a 2000+ command bot with
-// occasional bugs in individual plugins stay up for months instead of
-// crashing out within days on the first unguarded edge case.
-// A rolling window of recent fatal errors. If too many land in a short
-// span, the process is in a corrupted/looping state (not a one-off bad
-// plugin) and swallowing forever just produces the "online in Pterodactyl,
-// dead to WhatsApp" zombie this whole file was patched to avoid. In that
-// case exiting(1) and letting Pterodactyl's restart policy bring up a
-// clean process is safer than staying alive.
 function _logFatal(label, err) {
   const stamp = nigerianDateTime();
   const mem = process.memoryUsage();
@@ -110,23 +106,6 @@ function _logFatal(label, err) {
   );
 }
 
-// ── Session hardening: survive bad plugins instead of dying to them ────────
-// With ~2000 commands loaded, a single uncaught throw or unhandled promise
-// rejection anywhere — a bad regex, a null property access, a third-party
-// API timeout nobody awaited correctly — otherwise kills the ENTIRE Node
-// process. Baileys' own reconnect logic (in lib/connection.js) only helps
-// with *socket*-level disconnects; it can't save you from the process
-// itself exiting.
-//
-// This used to escalate to process.exit(1) once more than 15 errors landed
-// within 60 seconds, on the theory that a tight error loop meant corrupted
-// state. In practice, with ~2000 commands loaded, a single bad plugin firing
-// on a busy group chat can trivially throw 15+ times in under a minute —
-// which triggered the exit, the host restarted the process, the same plugin
-// loaded again, and it crashed again: an infinite restart loop, exactly the
-// "restarts constantly" symptom this is meant to prevent. Log and continue,
-// always. A genuinely wedged process (e.g. out of memory) will be caught by
-// the host's own health checks rather than by counting exceptions here.
 process.on("uncaughtException", (err, origin) => {
   _logFatal(`uncaughtException] ${origin || ""}`, err);
   if (err && err.code === "ENOSPC") {
@@ -143,7 +122,6 @@ process.on("unhandledRejection", (reason, promise) => {
   }
 });
 
-// ── Ensure dirs & DBs ─────────────────────────────────────────────────────────
 ["./database", "./session", "./commands", "./plugins", "./lib"].forEach((d) => {
   if (!fs.existsSync(d)) fs.mkdirSync(d, { recursive: true });
 });
@@ -217,10 +195,6 @@ process.on("unhandledRejection", (reason, promise) => {
   }
 });
 
-// ── Legacy AI data (pre-rewrite) ────────────────────────────────────────────
-// The old chatbot/training databases and the old single AI key are deleted at
-// boot so none of the previous AI training or settings survive. The new
-// chatbot stores its settings in database/aichatbot.json (lib/ai/store.js).
 for (const legacy of ["chatbotgroup", "chatbotdm", "chatbotglobal"]) {
   try {
     fs.unlinkSync(`./database/${legacy}.json`);
@@ -241,10 +215,6 @@ try {
   }
 } catch {}
 
-// ── Buffer-safe (de)serialization for the JSON message cache ───────────────
-// Media submessages carry Buffer fields (mediaKey, fileEncSha256, etc.) that
-// JSON.stringify mangles by default — tag them so they round-trip correctly
-// through the file-based cache and remain usable with downloadContentFromMessage.
 function _serializeForCache(obj) {
   if (Buffer.isBuffer(obj))
     return { __buf: true, data: obj.toString("base64") };
@@ -280,7 +250,6 @@ const _RECOVERABLE_MEDIA_TYPES = [
   "documentMessage",
   "stickerMessage",
 ];
-// Baileys category name used by downloadContentFromMessage for each type.
 const _MEDIA_CATEGORY = {
   imageMessage: "image",
   videoMessage: "video",
@@ -289,16 +258,6 @@ const _MEDIA_CATEGORY = {
   stickerMessage: "sticker",
 };
 
-// ── Bounded media-download concurrency ──────────────────────────────────────
-// _cacheMessage() used to fire an unbounded, unqueued
-// downloadContentFromMessage() promise for every single recoverable media
-// message as it arrived. In an active media-heavy group that's an unbounded
-// number of concurrent downloads/decrypt streams competing for CPU, memory,
-// and (mainly) the single Node event loop — a burst of images/videos could
-// pile up dozens of simultaneous downloads, adding to the same event-loop
-// pressure that lets the websocket go stale. This caps how many run at once
-// and queues the rest (dropping oldest-queued if the queue itself grows
-// unreasonably, so a flood can't turn into unbounded memory growth either).
 const MEDIA_DOWNLOAD_MAX_CONCURRENCY = 4;
 const MEDIA_DOWNLOAD_MAX_QUEUE = 200;
 let _mediaDownloadActive = 0;
@@ -319,20 +278,12 @@ function _pumpMediaDownloadQueue() {
 
 function _queueMediaDownload(job) {
   if (_mediaDownloadQueue.length >= MEDIA_DOWNLOAD_MAX_QUEUE) {
-    // Drop the oldest queued job rather than let this grow unbounded under
-    // sustained media floods — losing one old recovery-download is far
-    // cheaper than accumulating unbounded pending work/memory.
     _mediaDownloadQueue.shift();
   }
   _mediaDownloadQueue.push(job);
   _pumpMediaDownloadQueue();
 }
 
-// Unwrap disappearing-message / view-once wrappers so the real media type
-// (imageMessage, videoMessage, etc.) is detected instead of the wrapper's
-// own type ("ephemeralMessage" / "viewOnceMessage...").  Without this,
-// media sent in a chat with disappearing messages on (the default in a lot
-// of DMs) was never recognised as recoverable at all.
 function _unwrapMessage(message) {
   if (!message || typeof message !== "object") return message;
   const wrapperKeys = [
@@ -353,13 +304,11 @@ class ASTRALENAAI {
     this.sock = null;
     this.commands = new Map();
     this.config = config;
-    // ── Merge persisted setvar variables into config on every boot ────────
     try {
       const vars = JSON.parse(
         require("fs-extra").readFileSync("./database/variables.json", "utf8"),
       );
       for (const [k, v] of Object.entries(vars)) {
-        // Numeric keys stored as strings — restore correct type
         const num = Number(v);
         this.config[k] = v !== "" && !isNaN(num) ? num : v;
       }
@@ -388,20 +337,6 @@ class ASTRALENAAI {
         fs.writeFileSync(autoreplyPath, JSON.stringify(autoreplyDb, null, 2));
       }
     } catch {}
-    // prefix as getter so setvar PREFIX takes effect immediately without restart.
-    // .setvar PREFIX=null stores the literal 3-character STRING "null" (setvar
-    // is a text-based command, not real JSON) — that string is truthy, so the
-    // old `this.config.prefix || "."` fallback let it straight through
-    // unmodified. Every place that then did `${bot.prefix}menu` rendered the
-    // literal text "nullmenu", and every `text.startsWith(bot.prefix)` gate
-    // was checking for messages starting with the 4 characters "null" instead
-    // of recognizing no-prefix mode — which is exactly why commands typed
-    // bare (no prefix, as intended) got swallowed by other message-handling
-    // paths before ever reaching the dispatcher. Normalizing every "no
-    // prefix configured" spelling (null, "null", "none", "", undefined) to
-    // an empty string here fixes both: `${''}menu` displays as plain "menu",
-    // and `text.startsWith('')` is always true, correctly treating every
-    // message as prefix-satisfied so the real command lookup decides validity.
     Object.defineProperty(this, "prefix", {
       get: () => {
         const raw = this.config.prefix;
@@ -429,13 +364,6 @@ class ASTRALENAAI {
     this._reconnectAttempts = 0;
   }
 
-  // A setInterval(() => {}, 30000) here used to be called a "heartbeat" but
-  // did nothing — it doesn't ping anything external and doesn't stop hosts
-  // like Render from sleeping the service. What actually helps is a real
-  // HTTP server hosts can point a health check at, and (for Render
-  // specifically) something to ping externally to prevent sleep. This
-  // starts a minimal server on process.env.PORT (or 3000) that just
-  // responds 200 OK — hosts can use that for uptime/health checks.
   _startHealthServer() {
     if (this._healthServer) return;
     try {
@@ -443,10 +371,6 @@ class ASTRALENAAI {
       const port = process.env.PORT || 3000;
       this._healthServer = http.createServer((req, res) => {
         const now = Date.now();
-        // Liveness vs readiness (both leak nothing: no ids, no stack traces).
-        //   /live  -> 200 as long as this Node process is up and the loop responds.
-        //   /ready -> 200 ONLY while WhatsApp is actually connected, else 503.
-        //   anything else -> the detailed status document below (unchanged).
         const urlPath = String(req.url || '/').split('?')[0];
         if (urlPath === '/live' || urlPath === '/ready') {
           let ready = false;
@@ -461,11 +385,6 @@ class ASTRALENAAI {
         const socketUserPresent = !!(this.sock && this.sock.user);
         const lastInboundEventAt = this._lastLiveEventAt || null;
         const lastOutboundSuccessAt = this._lastOutboundSuccessAt || null;
-        // "Healthy" means WhatsApp is actually connected AND, if the bot
-        // has ever seen live traffic, that traffic isn't ancient. A quiet
-        // chat is fine (no traffic yet is not the same as stale traffic),
-        // so this only counts against health once there's a baseline to
-        // compare against.
         const commandPipelineHealthy =
           socketUserPresent &&
           (!lastInboundEventAt || now - lastInboundEventAt < 30 * 60 * 1000);
@@ -478,9 +397,6 @@ class ASTRALENAAI {
               : "IDLE";
         const mem = process.memoryUsage();
         const body = {
-          // Never a bare "ok"/"ready" — a live Node process with a dead
-          // WhatsApp socket must not report the same status as a fully
-          // healthy one.
           status: socketUserPresent && commandPipelineHealthy ? 'ok' : 'degraded',
           uptimeSec: Math.floor(process.uptime()),
           socketUserPresent,
@@ -512,23 +428,6 @@ class ASTRALENAAI {
   }
 
   async start() {
-    // ── Single-instance guard ────────────────────────────────────────────
-    // Two processes pointed at the same ./session directory corrupt the
-    // multi-file auth state (both think they own creds.json). Refuse to
-    // start rather than silently racing another live instance — see
-    // lib/processLock.js for exactly what "another live instance" means.
-    //
-    // BUG (was): a single check-and-give-up. On a panel Restart, the old
-    // process is sent a stop signal and the new one is started right
-    // after — but "right after" isn't guaranteed to mean "already fully
-    // exited". If the new process ran its lock check a moment before the
-    // old one finished releasing it, this hard-exited immediately (exit
-    // code 1) instead of ever actually starting — which is exactly what
-    // the panel logs showed ("Another process (pid 26) already holds the
-    // lock... crashed state! Exit code: 1"). Retrying for a bounded window
-    // before giving up handles that completely normal restart race, while
-    // still correctly refusing to start if a SECOND, genuinely separate
-    // instance is actually running the whole time.
     const sessionDirForLock = path.join(__dirname, 'session');
     const lockResult = await this._acquireProcessLockWithRetry(sessionDirForLock);
     if (!lockResult.ok) {
@@ -538,10 +437,6 @@ class ASTRALENAAI {
     }
     this._processLockSessionDir = sessionDirForLock;
 
-    // Persisted "Restarts" count for .p-status — see lib/restartCounter.js
-    // for why bot._connGeneration (in-memory, resets every boot) could
-    // never show this correctly. First-ever boot shows 0, matching normal
-    // "Restarts" convention (times restarted, not times started).
     this.restartCount = Math.max(require('./lib/restartCounter').bumpRestartCount() - 1, 0);
 
     this._startHealthServer();
@@ -549,8 +444,6 @@ class ASTRALENAAI {
     this._startDiagnosticsLog();
     this._startLoopWatch();
     try { require("./lib/healthMonitor").start(this); } catch (e) { console.error("[health] monitor not started:", e.message); }
-    // First deploy: pull the latest update before anything loads. Restart:
-    // just report "Bot is up to date". Prints its own lines, never throws.
     await require('./lib/startupUpdate').run(this.config);
     const { loaded, failed } = await this.reloader.loadCommands();
     if (failed > 0) console.log(chalk.red(`${failed} commands failed to load`));
@@ -563,13 +456,6 @@ class ASTRALENAAI {
     await startConnection(this);
   }
 
-  // Retries acquiring the session lock for up to ~30s (1.2s apart) before
-  // giving up, so a normal restart race (old process still finishing its
-  // shutdown) doesn't get treated the same as a genuinely stuck second
-  // instance. A lock still held after the full retry window is reported
-  // exactly as before. Logs once at most (only if it actually had to wait,
-  // and only once total) — a line per attempt was just noise on a normal
-  // restart, not something worth showing every second.
   async _acquireProcessLockWithRetry(sessionDir, { retries = 25, intervalMs = 1200 } = {}) {
     let announced = false;
     for (let attempt = 0; ; attempt++) {
@@ -583,15 +469,6 @@ class ASTRALENAAI {
     }
   }
 
-  // Low-frequency (every 15 minutes) health snapshot: uptime, memory, free
-  // disk space, session file count, and reconnect metrics. Bounded/rotated
-  // implicitly — this only ever logs one short line per interval rather
-  // than accumulating its own file, so it can't fill the container's disk
-  // the way an unbounded debug log could.
-  // Watches for the whole process freezing. Every second a timer checks how late it
-  // fired; if it was 3s+ late, nothing (commands included) ran for that long. One
-  // short line says how long, and whether the bot itself was busy (blocking work)
-  // or barely used any CPU (the host starved/throttled it) — that tells you where to look.
   _startLoopWatch() {
     if (this._loopWatch) return;
     const TICK = 1000, WARN_MS = 3000, QUIET_MS = 30000;
@@ -621,9 +498,6 @@ class ASTRALENAAI {
       const mem = process.memoryUsage();
       let freeDiskMB = 'n/a';
       try {
-        // fs.statfsSync is only available on Node 19.6+/18.15+; older
-        // runtimes fall through to the catch below and just log 'n/a'
-        // rather than crashing the diagnostics timer.
         const st = fs.statfsSync(__dirname);
         freeDiskMB = ((st.bfree * st.bsize) / 1048576).toFixed(0);
       } catch {}
@@ -645,9 +519,6 @@ class ASTRALENAAI {
     this._diagnosticsInterval.unref?.();
   }
 
-  // ── Message cache ─────────────────────────────────────────────────────────
-  // anti-delete is one global on/off (database/antidelete.json). Cached for 5s so
-  // this is not a disk read per message.
   _antiDeleteOn() {
     const now = Date.now();
     if (this._adAt && now - this._adAt < 5000) return this._adOn;
@@ -668,8 +539,6 @@ class ASTRALENAAI {
         messageStore.saveMedia(msg.key, { type: typeForStore, message: _serializeForCache(innerForStore) });
       }
       const cache = readMsgCache();
-      // Unwrap disappearing/view-once messages first so media hiding
-      // inside one of those wrappers is still detected and cached.
       const realMessage = _unwrapMessage(msg.message);
       const type = getContentType(realMessage);
       const inner = realMessage[type];
@@ -679,12 +548,8 @@ class ASTRALENAAI {
       const sender = msg.key.participant
         ? msg.key.participant.replace(/:[0-9]+@/, "@")
         : msg.key.remoteJid.replace(/:[0-9]+@/, "@");
-      // Store media URL for antidelete forwarding
       const mediaUrl = inner?.url || inner?.directPath || null;
 
-      // Full media submessage (mediaKey + co.) so a deleted/edited photo,
-      // video, voice note, sticker, or doc can actually be re-downloaded
-      // and resent later — not just shown as a "[Image]" placeholder.
       let media = null;
       if (
         _RECOVERABLE_MEDIA_TYPES.includes(type) &&
@@ -693,15 +558,7 @@ class ASTRALENAAI {
       ) {
         media = { type, msg: _serializeForCache(inner) };
 
-        // Also grab the real bytes right now, while the media is still
-        // guaranteed to be reachable, and save them to disk via
-        // mediaStore. This is what actually lets anti-delete recover
-        // media later — by delete time WhatsApp's CDN link is often
-        // already gone, so re-downloading at that point isn't reliable.
         const cat = _MEDIA_CATEGORY[type];
-        // The saved bytes are only ever used by anti-delete. With it off (the default)
-        // this downloaded + wrote EVERY photo/video/sticker/voice note from EVERY chat
-        // to disk, which grows with every group the bot joins — so skip it.
         if (cat && this._antiDeleteOn()) {
           _queueMediaDownload(async () => {
             const stream = await downloadContentFromMessage(inner, cat);
@@ -735,9 +592,6 @@ class ASTRALENAAI {
     } catch {}
   }
 
-  // Send a recovered media buffer to `dest`, mirroring the message type.
-  // Shared by both the on-disk mediaStore path and the legacy live
-  // re-download fallback so the sending logic only lives in one place.
   async _sendRecoveredMedia(dest, cat, buf, meta, formatted, mentions) {
     if (cat === "image") {
       await this.sendMessage(dest, { image: buf, caption: formatted, mentions }).catch(() => {});
@@ -766,7 +620,6 @@ class ASTRALENAAI {
     return true;
   }
 
-  // ── Anti-Delete (CRYSNOVA-mapped logic) ─────────────────────────────────────
   async _handleAntiDelete(revokedKey, fallbackChat) {
     try {
       const chat = revokedKey?.remoteJid || fallbackChat;
@@ -782,8 +635,6 @@ class ASTRALENAAI {
         db = JSON.parse(fs.readFileSync("./database/antidelete.json", "utf8"));
       } catch {}
 
-      // Single global switch — applies to every chat the bot is in,
-      // private and group alike. No more per-chat/global-private split.
       if (!db.enabled) return;
 
       const mode = db.mode || "dm";
@@ -805,7 +656,6 @@ class ASTRALENAAI {
       const pushName = cached?.pushName || senderNum;
       const time = nigerianTime();
 
-      // Build message content display (mirrors CRYSNOVA getMessageContent)
       let msgContent = "(message not cached)";
       if (cached) {
         if (cached.text) msgContent = cached.text;
@@ -853,10 +703,6 @@ ${msgContent}
 
       const dest = mode === "chat" ? chat : ownerDM;
 
-      // ── Try to recover & resend the actual media ──────────────────────
-      // 1st choice: the on-disk mediaStore — bytes captured the moment the
-      // media was first received, so it doesn't matter whether WhatsApp's
-      // CDN link still works by the time the message gets deleted.
       const stored = mediaStore.get(revokedKey);
       if (stored?.buffer?.length) {
         try {
@@ -864,8 +710,8 @@ ${msgContent}
           if (cat) {
             const sent = await this._sendRecoveredMedia(dest, cat, stored.buffer, stored, formatted, mentions);
             if (sent) {
-              mediaStore.remove(revokedKey); // no need to keep it once delivered
-              return; // media path already covered the notice too
+              mediaStore.remove(revokedKey);
+              return;
             }
           }
         } catch (e) {
@@ -873,9 +719,6 @@ ${msgContent}
         }
       }
 
-      // 2nd choice: legacy live re-download via the cached mediaKey. Kept
-      // as a fallback for messages the on-disk store didn't get to in
-      // time (e.g. a restart right after the media arrived).
       if (cached?.media?.msg) {
         try {
           const cat = _MEDIA_CATEGORY[cached.media.type];
@@ -888,7 +731,7 @@ ${msgContent}
 
             if (buf.length > 0) {
               const sent = await this._sendRecoveredMedia(dest, cat, buf, mediaMsg, formatted, mentions);
-              if (sent) return; // media path already covered the notice too
+              if (sent) return;
             }
           }
         } catch (e) {
@@ -896,7 +739,6 @@ ${msgContent}
         }
       }
 
-      // ── Fallback: text-only notice (no media cached, or recovery failed) ──
       await this.sendMessage(dest, { text: formatted, mentions }).catch(
         () => {},
       );
@@ -905,7 +747,6 @@ ${msgContent}
     }
   }
 
-  // ── Anti-Edit (CRYSNOVA-mapped logic) ────────────────────────────────────
   async _handleAntiEdit(editedKey, editedMsg, fallbackChat) {
     try {
       const chat = editedKey?.remoteJid || fallbackChat;
@@ -943,10 +784,8 @@ ${msgContent}
       const pushName = cached?.pushName || senderNum;
       const time = nigerianTime();
 
-      // Get original text from cache
       const originalText = cached?.text || "(original not cached)";
 
-      // Get new edited text
       let newText = "";
       try {
         const inner =
@@ -955,7 +794,6 @@ ${msgContent}
           editedMsg?.protocolMessage?.editedMessage;
         newText = inner?.conversation || inner?.extendedTextMessage?.text || "";
         if (!newText) {
-          // Try deeper
           const str = JSON.stringify(editedMsg || {});
           const match = str.match(/"(?:conversation|text)":"(.*?)"/);
           if (match) newText = match[1].replace(/\\n/g, "\n");
@@ -1003,7 +841,6 @@ ${newText || "(could not read new text)"}
         () => {},
       );
 
-      // Update cache with new text
       if (cached && newText) {
         cache[msgId].text = newText;
         writeMsgCache(cache);
@@ -1013,12 +850,6 @@ ${newText || "(could not read new text)"}
     }
   }
 
-  // ── Startup message ───────────────────────────────────────────────────────
-  // Sent as plain text (no attached/forwarded image, no newsletter tag) so
-  // WhatsApp renders its own native link preview for GROUP_LINK — that
-  // preview pulls the group's live icon and shows a "Join group" button
-  // automatically, the same way any WhatsApp group-invite link looks when
-  // pasted into a chat. Nothing here needs to be uploaded or hosted.
   async sendStartupMessage() {
     const c = this.config;
     const fs2 = require("fs-extra");
@@ -1043,15 +874,6 @@ ${newText || "(could not read new text)"}
     const ownerJid = ownerNum.replace(/[^0-9]/g, "") + "@s.whatsapp.net";
     const version = require("./package.json").version || "3.0.0";
 
-    // Same source .menu uses (total registered command names, aliases
-    // included, across every category) — not the raw file-load count,
-    // so this number always matches what .menu shows instead of a stale
-    // or differently-scoped figure. This naturally includes any plugin
-    // installed via .install: loadCommands() re-scans the plugins/
-    // folder from disk on every boot (fs.readdirSync, no cached list),
-    // so an installed plugin file sitting on disk before a restart is
-    // picked up like any other plugin file — this count and the console
-    // "X commands loaded" line both reflect that automatically.
     let totalCmds = this.successCmds;
     try {
       totalCmds = this.commandHandler.getCommandCount();
@@ -1091,12 +913,6 @@ ${newText || "(could not read new text)"}
     }
   }
 
-  // Sends `text` with a native WhatsApp group-invite preview card attached
-  // to `groupLink` inside it — the actual group icon, name and member count
-  // as fetched live from the invite code, exactly like pasting the link
-  // yourself (same technique the .invite/.glink command uses). Falls back
-  // to a plain text send if the invite can't be resolved (e.g. offline,
-  // invite revoked) so a startup message still goes out either way.
   async _sendAsGroupInviteCard(jid, text, groupLink) {
     const inviteCode = groupLink.split("chat.whatsapp.com/")[1]?.split(/[?\s]/)[0];
     if (!inviteCode) {
@@ -1138,7 +954,7 @@ ${newText || "(could not read new text)"}
           description: memberCount != null
             ? `${memberCount} members · WhatsApp Group Invite`
             : "WhatsApp Group Invite",
-          previewType: 5, // IMAGE
+          previewType: 5,
           jpegThumbnail: smallThumb || undefined,
           ...(hq
             ? {
@@ -1162,51 +978,33 @@ ${newText || "(could not read new text)"}
     }
   }
 
-  // ── Group join/leave ──────────────────────────────────────────────────────
   async handleGroupUpdate({ id, participants, action, author, authorPn }) {
   try {
     const toggles = JSON.parse(fs.readFileSync('./database/botToggle.json', 'utf8'));
     if (toggles[id]?.enabled === false) return;
   } catch {}
 
-  // AntiPromote — revert promotions made by anyone but the owner, mods or
-  // the bot. Nothing else in this handler acts on these two actions, so
-  // returning here changes nothing for the other features.
   if (action === 'promote' || action === 'demote') {
     try { await this.antiSystems?.checkAdminChange(id, participants, action, author, authorPn); }
     catch (e) { console.error('[AdminChange]', e.message); }
     return;
   }
-  // Read from groupEvents.json (ASTRALENA pattern: one file, all group event config)
     let eventsDb = {};
     try { eventsDb = JSON.parse(fs.readFileSync('./database/groupEvents.json', 'utf8')); } catch {}
     const cfg = eventsDb[id] || {};
 
     if (action === 'add') {
-      // Auto-leave plugin (plugins/autoleave.js): when it is ON and the bot
-      // itself was just added, it says goodbye and leaves — nothing else
-      // below should run for a group the bot is no longer in.
       try {
         const autoLeave = require('./plugins/autoleave');
         if (await autoLeave.onGroupJoin(this, id, participants)) return;
       } catch (e) { if (e?.code !== 'MODULE_NOT_FOUND') console.error('[AutoLeave]', e.message); }
 
-      // Anti-Fake / .bancountry / .akick enforcement runs on every join
-      // regardless of whether the welcome message is enabled — those are
-      // moderation features, not part of the greeting.
       try { await this.antiSystems?.checkGroupJoin(id, participants); } catch (e) { console.error('[GroupJoin]', e.message); }
 
-      // Welcome is disabled unless explicitly enabled for this group.
       const enabled = cfg.welcomeEnabled === true;
       if (!enabled) return;
 
       let meta = null;
-      // Bounded the same way permission.js's groupMetadata()-backed checks
-      // now are (see lib/permission.js): an unbounded query can hang
-      // forever on a stale socket instead of ever hitting this catch, which
-      // would stall this specific join event (and the welcome message with
-      // it) rather than the whole bot — but there's no reason to leave it
-      // exposed now that the same fix is going in elsewhere.
       try {
         meta = await Promise.race([
           this.sock.groupMetadata(id),
@@ -1257,7 +1055,6 @@ ${newText || "(could not read new text)"}
       }
 
     } else if (action === 'remove') {
-      // Goodbye is disabled unless explicitly enabled for this group.
       const enabled = cfg.goodbyeEnabled === true;
       if (!enabled) return;
 
@@ -1309,21 +1106,15 @@ ${newText || "(could not read new text)"}
     }
   }
 
-  // ── Send message ──────���───────────────────────────────────────────────────
-  // Single pipeline: font + character/emoji applied here for ALL commands.
   async sendMessage(jid, content, options = {}) {
     try {
       const { skipBotFont = false, ...sendOptions } = options;
       const fontNum = this.config.BOT_FONT || 0;
-      // Apply font to text and caption
       if (!skipBotFont && typeof content.text === "string" && fontNum > 0)
         content.text = applyFont(content.text, fontNum);
       if (!skipBotFont && typeof content.caption === "string" && fontNum > 0)
         content.caption = applyFont(content.caption, fontNum);
 
-      // Standard caption engine — signed AFTER the font pass so the
-      // caption always renders verbatim. Also strips any old branding
-      // caption a command may have baked into its text. Idempotent.
       applyCaption(content);
 
       const sent = await this.sock.sendMessage(jid, content, sendOptions);
@@ -1339,8 +1130,6 @@ ${newText || "(could not read new text)"}
     return this.commands;
   }
 
-  // Re-reads database/variables.json (.setvar values) into the live config.
-  // Called when the connection opens so the values in effect are the saved ones.
   reloadVariables() {
     const vars = JSON.parse(require("fs-extra").readFileSync("./database/variables.json", "utf8"));
     for (const [k, v] of Object.entries(vars)) {
@@ -1353,46 +1142,18 @@ ${newText || "(could not read new text)"}
 
 const bot = new ASTRALENAAI();
 bot.start().catch((err) => {
-  // Previously called process.exit(1) here. On hosts without a solid
-  // restart policy, that just kills the bot outright on any startup
-  // hiccup (Baileys failing to load once, a transient FS error) instead of
-  // giving it a chance to recover. Log and stay alive — startConnection()'s
-  // own reconnect logic already handles retrying the actual WhatsApp
-  // connection.
   console.error(chalk.red("Startup error (process will stay alive):"), err);
 });
 
-// ── Graceful shutdown ────────────────────────────────────────────────────
-// Without this, SIGINT/SIGTERM (sent by `docker stop`, Pterodactyl's stop
-// button, systemd, Ctrl+C, etc.) killed the process while timers/intervals
-// (cleanup, scheduler, watchdog) and the health server were still running,
-// so the process either lingered or exited uncleanly mid-write.
-//
-// NOTE on SIGKILL: it cannot be caught, handled, or ignored by Node (this
-// is a Node/OS-level limitation, not something this file can work around).
-// A `kill -9`/SIGKILL, or a host-level OOM kill, ends the process
-// immediately with none of the flush/cleanup logic below ever running. The
-// process lock (lib/processLock.js) still recovers safely from this case —
-// the next boot sees a lock file with a now-dead PID and treats it as
-// stale — but any credential write that was still debounced/pending at the
-// moment of a SIGKILL can be lost. If Pterodactyl/host logs show an exit
-// with no matching "[shutdown] received SIG..." line immediately before
-// it, that is the signature of a SIGKILL or OOM kill, not a WhatsApp-side
-// disconnect — check the host's own memory/OOM logs for confirmation.
 let _shuttingDown = false;
 function _gracefulShutdown(signal) {
   if (_shuttingDown) return;
   _shuttingDown = true;
-  bot._shuttingDown = true;   // stops lib/connection.js from scheduling reconnects while we exit
+  bot._shuttingDown = true;
   console.log(chalk.yellow(`[shutdown] received ${signal}, shutting down gracefully...`));
-  // Stop every connection-lifecycle timer so nothing fires mid-exit.
   for (const k of ["_reconnectTimer", "_connectionWatchdog", "_sessionRefreshTimer", "_stableResetTimer", "_startupMessageTimer", "_heartbeatInterval", "_presenceTimer"]) {
     try { if (bot[k]) { clearTimeout(bot[k]); clearInterval(bot[k]); bot[k] = null; } } catch {}
   }
-  // Flush any debounced-but-not-yet-written creds.json update before the
-  // socket closes and the process exits — otherwise a credential change
-  // that landed right before shutdown could be lost, forcing a re-pair on
-  // next boot.
   try { flushPendingCredsSave(); } catch {}
   try { require("./utils/cleanup").stopCleanup(); } catch {}
   try { if (bot._diagnosticsInterval) clearInterval(bot._diagnosticsInterval); } catch {}
@@ -1400,19 +1161,11 @@ function _gracefulShutdown(signal) {
   try { require("./lib/healthMonitor").stop(bot); } catch {}
   try { if (bot._healthServer) bot._healthServer.close(); } catch {}
   try { if (bot.sock) bot.sock.end(); } catch {}
-  // Release the single-instance lock last, only after everything else has
-  // been told to stop — a process that still owns the lock while mid-
-  // shutdown should keep refusing a second instance until it's actually
-  // gone.
   try { if (bot._processLockSessionDir) releaseProcessLock(bot._processLockSessionDir); } catch {}
   setTimeout(() => process.exit(0), 500).unref?.();
 }
 process.on("SIGINT", () => _gracefulShutdown("SIGINT"));
 process.on("SIGTERM", () => _gracefulShutdown("SIGTERM"));
-// Last-resort safety net: 'exit' handlers can only do synchronous work, but
-// releasing the lock file is synchronous fs, so this catches any exit path
-// that isn't SIGINT/SIGTERM/our own graceful path (e.g. a future
-// process.exit() call added elsewhere) without leaving a stale lock behind.
 process.on("exit", () => {
   try { if (bot._processLockSessionDir) releaseProcessLock(bot._processLockSessionDir); } catch {}
 });

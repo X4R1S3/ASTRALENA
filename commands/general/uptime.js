@@ -1,9 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const tz = require('../../lib/timezone');
 const { CAPTION } = require('../../lib/captionEngine');
 
 const pad = (n) => String(n).padStart(2, '0');
 
-// 10-segment bar showing progress through the current 24 hours of uptime.
 const bar = (seconds) => {
     const filled = Math.floor((seconds % 86400) / 8640);
     return '▰'.repeat(filled) + '▱'.repeat(10 - filled);
@@ -23,16 +43,11 @@ module.exports = {
     reactions: { start: '📡', success: '🛰️' },
 
     execute: async (sock, m, { reply }) => {
-        // Astralena's loader passes a context proxy as `sock` (see
-        // lib/messageHandler.js _commandContext). sendInteractiveContactCard
-        // is forwarded there explicitly, but resolve defensively so this
-        // command still renders even if the proxy list ever changes.
         const socket = sock?.sock || sock;
         const sendCard = typeof socket?.sendInteractiveContactCard === 'function'
             ? socket.sendInteractiveContactCard.bind(socket)
             : null;
 
-        // Read the clocks once, so every value on the card matches.
         const total = Math.floor(process.uptime());
         const now = new Date();
         const booted = new Date(now.getTime() - total * 1000);
@@ -78,7 +93,6 @@ module.exports = {
                 buttonParams: { command: 'uptime', status: 'completed' },
             }, { quoted: m._raw || m });
         } catch (err) {
-            // Card not available or refused: send the same panel as text.
             console.error('[UPTIME CARD]', err.message);
             await reply(`*${title}*\n${body}\n${footer}`);
         }

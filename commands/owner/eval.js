@@ -1,15 +1,28 @@
 /**
- * $ <code> — run a JS snippet on the live bot process (owner and mods).
- * For shell commands, use .shell / .sh instead (commands/bot/shell.js).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Note: this project's `m` object does NOT have an `m.quoted` convenience
- * field like some other bot frameworks — use `m.msg?.contextInfo?.quotedMessage`
- * if you need the quoted message inside a snippet.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const util = require('util');
 const fs   = require('fs-extra');
 const { exec } = require('child_process');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: '$',
@@ -19,22 +32,19 @@ module.exports = {
     description: 'Run a JS snippet on the live bot process',
     usage: '$ <code>',
     ownerOnly: true,
-    // Triggers ONLY as a bare `$ <code>` — `.$ <code>` (with the prefix) does nothing.
     noPrefix: true,
 
     async execute(bot, m, args) {
         const text = args.join(' ').trim();
         if (!text) return;
 
-        // Output only — no header, no timing, no code fence. Sent straight
-        // through the socket so the bot's font/emoji styling can't alter it.
         const out = async (t) => {
             const text = String(t).slice(0, 4000);
             try { return await bot.sock.sendMessage(m.chat, { text }, { quoted: m._raw }); }
-            catch { return await m.reply(text); }   // same path every other command uses
+            catch { return await m.reply(text); }
         };
 
-        const sock = bot.sock; // convenience alias for snippets written against `sock`
+        const sock = bot.sock;
 
         let consoleOutput = '';
         const originalLog   = console.log;
@@ -50,7 +60,6 @@ module.exports = {
         console.error = capture('❌ ');
         console.warn  = capture('⚠️ ');
 
-        // ── Helpers available inside eval'd code ────────────────────────────
         const quoted = { quoted: { key: m.key, message: m.message } };
 
         const _resolveSource = (source) => {

@@ -1,11 +1,31 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 
 const sharp = require('sharp');
 const { guard } = require('../../lib/imageKit');
 const { sendPhotos } = require('../../lib/socialdl');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Wallhaven's public search API (no key needed for SFW wallpapers).
 const API = 'https://wallhaven.cc/api/v1/search';
 const COUNT = 6;
 const MAX_DOWNLOAD_BYTES = 12 * 1024 * 1024;
@@ -14,7 +34,7 @@ async function searchWallpapers(query) {
     const params = new URLSearchParams({
         q: query,
         categories: '111',
-        purity: '100',            // SFW only
+        purity: '100',
         sorting: query === 'nature' ? 'random' : 'relevance',
         atleast: '1280x720',
         ratios: 'landscape',
@@ -44,7 +64,6 @@ async function fetchBytes(url) {
     return Buffer.from(await res.arrayBuffer());
 }
 
-/** Full-size image when reasonable, otherwise the preview; always returned as a WhatsApp-friendly JPEG. */
 async function loadWallpaper(item) {
     let raw;
     try { raw = await fetchBytes(item.path); }

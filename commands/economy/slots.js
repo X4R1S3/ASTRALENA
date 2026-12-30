@@ -1,9 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { loadDB, saveDB, getUser, addXP, hasItem, removeItem, fmt, CURRENCY } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const REELS = ['🍒','🍋','🍊','🍇','💎','🎰','⭐','7️⃣'];
 
-// Multipliers: [3-of-a-kind multiplier, 2-of-a-kind multiplier or 0]
 const MULTIPLIERS = {
     '7️⃣': { three: 10, two: 0 },
     '💎': { three: 7,  two: 2 },
@@ -54,7 +74,7 @@ module.exports = {
 
         if (multiplier > 0) {
             const winnings = Math.floor(bet * multiplier);
-            user.wallet += winnings - bet; // net gain
+            user.wallet += winnings - bet;
             user.stats.earned = (user.stats.earned || 0) + winnings;
             addXP(user, 20);
             saveDB(db);

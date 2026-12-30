@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -20,7 +37,6 @@ module.exports = {
         const prefix = bot.prefix || '.';
         let input = args.join(' ').trim();
 
-        // Fallback to quoted message text
         if (!input && m.quoted) {
             input = (m.quoted.text || m.quoted.caption || m.quoted.body || '').trim();
         }
@@ -32,14 +48,11 @@ module.exports = {
         let xmlContent = '';
         let fileName = 'data';
 
-        // Step 1: Check if the user provided raw XML directly
         if (input.startsWith('<') && input.endsWith('>')) {
             xmlContent = input;
             fileName = 'raw_data';
         } else {
-            // Step 2: Parse using the custom pipe format
             const parts = input.split('|').map(p => p.trim());
-            // Sanitize the root name to ensure it's a valid XML tag
             const rootName = parts[0].replace(/[^a-zA-Z0-9_]/g, '') || 'root';
             fileName = rootName;
             
@@ -55,7 +68,6 @@ module.exports = {
                 const splitIndex = pair.indexOf(':');
                 if (splitIndex !== -1) {
                     const key = pair.substring(0, splitIndex).trim().replace(/[^a-zA-Z0-9_]/g, '');
-                    // Escape basic XML characters in the value
                     const value = pair.substring(splitIndex + 1).trim()
                         .replace(/&/g, '&amp;')
                         .replace(/</g, '&lt;')
@@ -73,7 +85,6 @@ module.exports = {
         try {
             await m.reply('📄 Generating XML file...');
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
@@ -89,7 +100,6 @@ module.exports = {
                 caption: '*📄 XML FILE GENERATED*'
             }, { quoted: m });
 
-            // Clean up the temp file after sending
             fs.unlinkSync(filePath);
 
         } catch (err) {

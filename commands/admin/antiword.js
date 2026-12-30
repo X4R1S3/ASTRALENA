@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const DB_PATH = path.join(__dirname, '../../database/antiword.json');
 
@@ -35,7 +56,6 @@ module.exports = {
         const sub  = (args[0] || '').toLowerCase();
         const rest = args.slice(1).join(' ').trim();
 
-        // .antiword  — show status
         if (!sub) {
             const status = db[groupId].enabled ? 'ON' : 'OFF';
             const action = antiMute.label(db[groupId], 'warn');
@@ -65,21 +85,18 @@ module.exports = {
             );
         }
 
-        // .antiword on
         if (sub === 'on') {
             db[groupId].enabled = true;
             saveDB(db);
             return reply('`—͟͟͞͞𖣘 Anti-Word ENABLED`');
         }
 
-        // .antiword off
         if (sub === 'off') {
             db[groupId].enabled = false;
             saveDB(db);
             return reply('`—͟͟͞͞𖣘 Anti-Word DISABLED`');
         }
 
-        // .antiword delete / kick — direct shorthand, same style as antilink
         if (sub === 'delete') {
             db[groupId].action = 'delete';
             saveDB(db);
@@ -91,7 +108,6 @@ module.exports = {
             return reply('`—͟͟͞͞𖣘 Action set to: KICK`');
         }
 
-        // .antiword warn [1-3]
         if (sub === 'warn') {
             const n = parseInt(args[1]);
             if (!n || n < 1 || n > 3) return reply(`\`✘ Usage: ${prefix || '.'}antiword warn [1-3]\nMax warnings allowed is 3.\``);
@@ -101,7 +117,6 @@ module.exports = {
             return reply(`\`—͟͟͞͞𖣘 Action set to WARN. Max ${n} warnings before kick.\``);
         }
 
-        // .antiword action delete|warn|kick
         if (sub === 'action') {
             const newAction = rest.toLowerCase();
             if (!['delete', 'warn', 'kick'].includes(newAction)) {
@@ -112,7 +127,6 @@ module.exports = {
             return reply(`\`—͟͟͞͞𖣘 Action set to: ${newAction.toUpperCase()}\``);
         }
 
-        // .antiword add <word>
         if (sub === 'add') {
             if (!rest) return reply('`✘ Provide a word to add`');
             const word = rest.toLowerCase();
@@ -122,7 +136,6 @@ module.exports = {
             return reply(`\`—͟͟͞͞𖣘 Word added: "${word}"\``);
         }
 
-        // .antiword remove <word>
         if (sub === 'remove') {
             if (!rest) return reply('`✘ Provide a word to remove`');
             const word = rest.toLowerCase();
@@ -132,14 +145,12 @@ module.exports = {
             return reply(`\`—͟͟͞͞𖣘 Word removed: "${word}"\``);
         }
 
-        // .antiword list
         if (sub === 'list') {
             const words = db[groupId].words || [];
             if (!words.length) return reply('`✘ No banned words yet`');
             return reply('`Banned words:\n' + words.map((w, i) => `${i + 1}. ${w}`).join('\n') + '`');
         }
 
-        // .antiword clear
         if (sub === 'clear') {
             db[groupId].words = [];
             saveDB(db);

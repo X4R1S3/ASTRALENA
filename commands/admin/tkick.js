@@ -1,18 +1,28 @@
 /**
- * .tkick — temporary kick: removes a user, then automatically adds them back
- * after the time you give.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- *   .tkick @user 10m      → kicked now, added back in 10 minutes (s / m / h / d / w)
- *   .tkick 2349012345678 1h   → by number (or reply to their message)
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * The re-add survives a bot restart (persistent timer, lib/mute-core.js →
- * lib/tkickCore.js). If the user's privacy settings block a direct add, the bot
- * DMs them the group invite link instead.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const { getTarget } = require('../../lib/getTarget');
 const gt = require('../../lib/groupTools');
 const mc = require('../../lib/mute-core');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'tkick',
@@ -35,7 +45,6 @@ ${P}tkick 2349012345678 30m  _(by number, or reply to them)_
 
 _Time units: s m h d w_`;
 
-        // ── who ──────────────────────────────────────────────────────────────
         const words = (args || []).filter(a => !String(a).startsWith('@'));
         let target = getTarget(m);
         if (!target) {
@@ -44,7 +53,6 @@ _Time units: s m h d w_`;
         }
         if (!target) return m.reply(usage);
 
-        // ── how long ─────────────────────────────────────────────────────────
         const text = words.join(' ').toLowerCase().replace(/^(for|in|after)\s+/, '').replace(/(\d)\s+([a-z])/g, '$1$2').trim();
         const ms = text ? mc.parseTime(text.split(/\s+/)[0]) : 0;
         if (!ms) return m.reply(`⚠️ Tell me how long they should stay out.\n\n${usage}`);
@@ -53,7 +61,6 @@ _Time units: s m h d w_`;
             return m.reply('❌ I need to be a group admin to kick members.');
         }
 
-        // ── find them in the group ───────────────────────────────────────────
         let meta;
         try { meta = await bot.sock.groupMetadata(m.chat); }
         catch (err) { return m.reply(`❌ Couldn't read the group: ${err.message}`); }
@@ -68,7 +75,6 @@ _Time units: s m h d w_`;
         if (hit.sender)     return m.reply("⛔ You can't tkick yourself.");
         if (hit.superadmin) return m.reply("⛔ The group creator can't be removed.");
 
-        // ── kick, then schedule the re-add ───────────────────────────────────
         const { done } = await gt.updateMany(bot, m.chat, [hit.id], 'remove');
         if (!done) return m.reply('❌ Failed to kick — WhatsApp refused it.');
 

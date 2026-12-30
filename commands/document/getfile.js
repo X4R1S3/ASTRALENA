@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const MIME = {
     '.js': 'application/javascript', 
@@ -30,15 +51,9 @@ module.exports = {
         }
 
         try {
-            // Anchored to the project root (not process.cwd()) — this is also
-            // the security boundary below (directory-traversal check), so it
-            // must be the real bot install directory regardless of whatever
-            // working directory the process happened to be launched from.
             const root = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
-            // Resolve path safely against the root directory
             const target = path.resolve(root, filePath);
 
-            // Security Check: Prevent directory traversal attacks (e.g., ../../../etc/passwd)
             if (!target.startsWith(root)) {
                 return await m.reply('❌ Access denied: Cannot access files outside the bot directory.');
             }
@@ -49,7 +64,6 @@ module.exports = {
 
             const stat = fs.statSync(target);
 
-            // 1. If it's a directory, list its contents
             if (stat.isDirectory()) {
                 const items = fs.readdirSync(target);
                 let text = `*📁 Directory:* ${filePath || '/'}\n\n`;
@@ -65,8 +79,6 @@ module.exports = {
                 return await m.reply(text.trim());
             }
 
-            // 2. If it's a file, send it
-            // Size limit: 10MB
             if (stat.size > 10 * 1024 * 1024) {
                 return await m.reply('❌ File is too large to send (Max limit: 10MB).');
             }

@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs   = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 const {
     parseReactionCount,
     MAX_STICKER_REACTION_ATTEMPTS,
@@ -9,25 +30,20 @@ const {
 } = require('./sreact');
 
 const MENTION_FILE = path.join(__dirname, '../../database/mention_config.json');
-// The sticker the owner chose with `.mention -sticker` (raw .webp, sent as-is).
 const STICKER_FILE = path.join(__dirname, '../../database/mention_sticker.webp');
-// The audio the owner chose with `.mention -audio` (raw bytes, sent as-is).
 const AUDIO_FILE = path.join(__dirname, '../../database/mention_audio.bin');
-// The sticker the owner chose with `.mention saudio <audio url>` (sent with its sound).
 const SAUDIO_STICKER_FILE = path.join(__dirname, '../../database/mention_saudio.webp');
 
-// IMPORTANT: Never reassign this object — always mutate it with Object.assign
-// so that the exported reference in handler stays valid across reloads
 const mentionConfig = {
     active: false,
     action: '',
     emoji:  '❤️‍🔥',
     text:   '',
-    sreactCount: 1,             // how many sticker-reaction attempts per mention (1-10)
-    audioMime: 'audio/mpeg',   // mimetype of the saved audio
-    audioPtt:  false,          // true = send as a voice note
-    saudioSticker: '',         // path of the saved sticker-audio sticker
-    saudioAudio:   ''          // data: URL (or http URL) of the sound it plays
+    sreactCount: 1,
+    audioMime: 'audio/mpeg',
+    audioPtt:  false,
+    saudioSticker: '',
+    saudioAudio:   ''
 };
 
 const loadMentionConfig = () => {
@@ -51,15 +67,12 @@ const saveMentionConfig = () => {
 
 loadMentionConfig();
 
-// Keep successful setting acknowledgements simple and visually centered,
-// without the large Unicode box used by the older replies.
 const acknowledgement = (title, ...rows) => {
     const lines = [`✓ ${title}`, ...rows];
     const width = Math.max(...lines.map(line => [...line].length));
     return lines.map(line => `${' '.repeat(Math.max(0, Math.floor((width - [...line].length) / 2)))}${line}`).join('\n');
 };
 
-// Helper: normalize JID for comparison
 const norm = (j) => (j || '').replace(/:\d+@/, '@').toLowerCase().trim();
 
 module.exports = {
@@ -74,7 +87,6 @@ module.exports = {
         const option = args[0]?.toLowerCase();
         const value  = args.slice(1).join(' ');
 
-        // OFF
         if (option === 'off') {
             mentionConfig.active = false;
             mentionConfig.action = '';
@@ -82,7 +94,6 @@ module.exports = {
             return reply(acknowledgement('MENTION DISABLED', 'Action: disabled'));
         }
 
-        // STATUS
         if (option === 'status' || option === '-status') {
             return reply(
                 `╭─❍ *MENTION STATUS*\n│\n` +
@@ -98,8 +109,6 @@ module.exports = {
             );
         }
 
-        // REACT: `.mention -react` enables the current/default emoji;
-        // `.mention -react on` enables it; `.mention -react <emoji>` sets it.
         if (option === 'react' || option === '-react') {
             const reactValue = args.slice(1).join(' ').trim();
             if (reactValue.toLowerCase() === 'off') {
@@ -122,10 +131,6 @@ module.exports = {
             return reply(acknowledgement('MENTION REACTIONS ON', `Emoji: ${mentionConfig.emoji}`));
         }
 
-        // STICKER REACTION: `.mention -sreact [count]` reacts to every message that
-        // mentions you with the saved sticker reaction (the one `.sreact` uses).
-        // Reply to a sticker while running it to replace the saved sticker reaction.
-        // `.mention -sreact off` disables it.
         if (option === 'sreact' || option === '-sreact') {
             const sub = (args[1] || '').toLowerCase();
             if (sub === 'off') {
@@ -154,9 +159,6 @@ module.exports = {
             return reply(acknowledgement('MENTION STICKER REACTIONS ON', `Repeat: ${repeatCount}x`));
         }
 
-        // STICKER: reply to the sticker you want with `.mention -sticker`.
-        // `.mention -sticker off` disables it; `.mention -sticker on` re-enables
-        // the sticker already saved.
         if (option === 'sticker' || option === '-sticker') {
             const sub = (args[1] || '').toLowerCase();
             if (sub === 'off') {
@@ -178,7 +180,7 @@ module.exports = {
                 return reply(`╭─❍ *MENTION-STICKER*\n│\n│ ✘ Reply to a sticker with ${prefix}mention -sticker\n│ ⚉ That sticker will be sent whenever you are mentioned\n╰──────────────────`);
             }
             try {
-                const { downloadMediaMessage } = require('../../lib/baileys');   // lazy: keeps mention-react/-text loading independent of Baileys
+                const { downloadMediaMessage } = require('../../lib/baileys');
                 const buffer = await downloadMediaMessage({
                     key: {
                         remoteJid: m.chat || m.key?.remoteJid,
@@ -203,9 +205,6 @@ module.exports = {
             return reply(acknowledgement('MENTION STICKER ON', 'Sticker saved'));
         }
 
-        // AUDIO: reply to an audio / voice note with `.mention -audio`.
-        // `.mention -audio off` disables it; `.mention -audio on` re-enables
-        // the audio already saved.
         if (option === 'audio' || option === '-audio') {
             const sub = (args[1] || '').toLowerCase();
             if (sub === 'off') {
@@ -227,7 +226,7 @@ module.exports = {
                 return reply(`╭─❍ *MENTION-AUDIO*\n│\n│ ✘ Reply to an audio with ${prefix}mention -audio\n│ ⚉ That audio will be sent whenever you are mentioned\n╰──────────────────`);
             }
             try {
-                const { downloadMediaMessage } = require('../../lib/baileys');   // lazy: keeps the other mention modes independent of Baileys
+                const { downloadMediaMessage } = require('../../lib/baileys');
                 const buffer = await downloadMediaMessage({
                     key: {
                         remoteJid: m.chat || m.key?.remoteJid,
@@ -254,9 +253,6 @@ module.exports = {
             return reply(acknowledgement('MENTION AUDIO ON', 'Audio saved'));
         }
 
-        // SAUDIO: reply to a sticker with `.mention saudio <audio url>`; whenever
-        // you are mentioned that sticker is sent playing the sound.
-        // `.mention saudio off` disables it; `.mention saudio on` re-enables the saved one.
         if (option === 'saudio' || option === '-saudio') {
             const sub = (args[1] || '').toLowerCase();
             if (sub === 'off') {
@@ -299,7 +295,6 @@ module.exports = {
             }
         }
 
-        // TEXT
         if (option === 'text' || option === '-text') {
             if (!value) {
                 return reply('╭─❍ *MENTION*\n│\n│ ✘ Provide text\n│ ⚉ Example: .mention -text Busy, back later\n╰──────────────────');
@@ -312,7 +307,6 @@ module.exports = {
             return reply(acknowledgement('MENTION TEXT ON', `Text: ${value.slice(0, 30)}${value.length > 30 ? '...' : ''}`));
         }
 
-        // HELP
         return reply(
             `*MENTION CONFIGURATION*\n\n` +
             `Configure auto-response when the owner is mentioned.\n\n` +
@@ -344,7 +338,6 @@ module.exports.STICKER_FILE = STICKER_FILE;
 module.exports.AUDIO_FILE = AUDIO_FILE;
 module.exports.SAUDIO_STICKER_FILE = SAUDIO_STICKER_FILE;
 
-// Sends the saved sticker-audio response (used by the mention handler).
 module.exports.sendMentionSaudio = async function sendMentionSaudio(sock, jid, options = {}) {
     const stickerPath = mentionConfig.saudioSticker || SAUDIO_STICKER_FILE;
     if (!fs.existsSync(stickerPath)) throw new Error('Configured mention saudio sticker is missing');

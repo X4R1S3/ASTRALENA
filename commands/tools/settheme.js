@@ -1,10 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const ct = require('../../lib/chatTheme');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Vortex's .settheme: numbered / named WhatsApp themes, solid colours (names or hex,
-// light + dark pair, flat/no-doodle), clear, and a user's DM via @mention or reply.
-// Everything CODY's colour presets know (emerald, indigo, light, dark ...) works too.
 module.exports = {
     name: 'settheme',
     aliases: ['setchattheme', 'themeset'],
@@ -18,13 +36,11 @@ module.exports = {
         const prefix = args.prefix ?? bot.prefix ?? '.';
         const reply = args.reply || ((t, o) => m.reply(t, o));
         try {
-            // 1. an explicit target: JID / LID / number / group link
             let words = [...args];
             let target = m.chat, forUser = null;
             const explicit = await ct.resolveChatTarget(bot.sock, m, words);
             if (explicit.remote) { target = explicit.target; words = explicit.args; }
             else {
-                // 2. a user: @mention, or a reply to them in a group -> their DM
                 const user = ct.pointedUser(m, [bot.sock?.user?.id, bot.sock?.user?.lid]);
                 const rest = words.filter(w => !/^@\d{5,}$/.test(String(w)));
                 if (user && (rest.length || words.length)) {
@@ -57,8 +73,6 @@ module.exports = {
 
             const colorWords = ['color', 'colour', 'solid'].includes(first) ? words.slice(1) : words;
             const spec = ct.parseSolidSpec(colorWords, { vortexFirst: true });
-            // Vortex order: a colour name/hex wins over a theme name, but plain theme names
-            // (emerald, royal blue ...) fall through to the WhatsApp presets below.
             const isVortexColor = ct.colorToArgb(colorWords[0]) !== null;
             if (spec?.error) return reply('That dark color is not valid. Use a color name or hex, like .settheme blue navy');
             if (spec && isVortexColor) {
@@ -75,7 +89,7 @@ module.exports = {
                 await ct.setChatTheme(bot.sock, target, theme);
                 return say(`Theme set to ${theme}${forText}`);
             }
-            if (spec) {                                   // CODY presets: indigo, light, dark, ...
+            if (spec) {
                 await ct.setChatThemeColor(bot.sock, target, spec.solidColor);
                 return say(`Theme color set${forText}${spec.solidColor.isDoodleEnabled === false ? ' (flat, no doodle)' : ''}.`);
             }

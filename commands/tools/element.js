@@ -1,4 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
+const { CAPTION } = require('../../lib/captionEngine');
 const quarter1 = [
     { number: 1, name: "Hydrogen", symbol: "H", mass: "1.008", block: "Nonmetal", state: "Gas", melt: "13.99 K", boil: "20.271 K", density: "0.00008988 g/cm³", config: "1s1", electro: "2.20", discoverer: "Henry Cavendish", summary: "Hydrogen is a chemical element with symbol H and atomic number 1. It is the lightest and most abundant element in the universe, existing under normal conditions as a colorless, odorless, highly flammable diatomic gas. It plays a central role in stars through nuclear fusion and forms compounds like water when combined with oxygen." },
     { number: 2, name: "Helium", symbol: "He", mass: "4.0026", block: "Noble Gas", state: "Gas", melt: "0.95 K", boil: "4.222 K", density: "0.0001785 g/cm³", config: "1s2", electro: "N/A", discoverer: "Pierre Janssen, Norman Lockyer", summary: "Helium is a chemical element with symbol He and atomic number 2. It is a colorless, odorless, inert noble gas that is the second lightest and second most abundant element in the observable universe. It has the lowest boiling point of all elements and remains liquid near absolute zero." },
@@ -129,10 +150,8 @@ const quarter4 = [
     { number: 118, name: "Oganesson", symbol: "Og", mass: "294", block: "Noble Gas", state: "Gas (predicted)", melt: "Unknown", boil: "Unknown", density: "5 g/cm³", config: "[Rn] 5f14 6d10 7s2 7p6", electro: "Unknown", discoverer: "JINR / LLNL", summary: "Oganesson is a chemical element with symbol Og and atomic number 118. It is a synthetic, highly radioactive superheavy element and the heaviest element to have been synthesized, named after physicist Yuri Oganessian. Though classified under the noble gases, it is theorized to behave quite differently due to relativistic effects." }
 ];
 
-// Combine all the arrays together into one massive list!
 const allElements = [...quarter1, ...quarter2, ...quarter3, ...quarter4];
 
-// The actual bot command export
 module.exports = {
     name: "element",
     alias: ["elements", "periodic"],
@@ -146,7 +165,6 @@ module.exports = {
 
         const query = args.join(" ").toLowerCase();
 
-        // Find the element in our combined array
         const data = allElements.find(
             (e) => e.name.toLowerCase() === query ||
                    e.symbol.toLowerCase() === query ||

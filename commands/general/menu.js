@@ -1,17 +1,36 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const tz    = require('../../lib/timezone');
 const fs    = require('fs');
 const path  = require('path');
 const axios = require('axios');
 const os    = require('os');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const DEFAULT_THUMB = 'https://cdn.kord.live/serve/2ssBORnrHDAK.jpg';
 const CACHED_IMG    = path.join(__dirname, '../../assets/menu.png');
 
-// Normalize names so "visual games", "visual-games", "Visual_Games" all match
 const norm = (s) => String(s || '').toLowerCase().replace(/[\s_\-]+/g, ' ').trim();
 
-// Fit long values so they stay on one line inside the box
 const compactTz = (raw) => {
     const str = String(raw || '').trim();
     if (!str) return 'UTC';
@@ -27,7 +46,6 @@ const compactUptime = (d, h, min, s) => {
     return full.length > 14 ? `${d}d ${h}h ${min}m` : full;
 };
 
-// S-form row inside your box: skip deep indent if the line is long so it won't wrap
 const sBoxRow = (index, label) => {
     const plainLen = String(label).replace(/\*/g, '').length;
     const indent = (index % 2 === 1 && plainLen <= 26) ? '    ' : '';
@@ -58,7 +76,6 @@ module.exports = {
         const prefix        = bot.prefix || c.prefix || '.';
         const allCategories = bot.commandHandler.getAllCommands();
 
-        // --- CATEGORY FILTER: .menu <category> ---
         const wanted = norm((args || []).join(' '));
         let categories = allCategories;
         let filterLabel = null;
@@ -88,7 +105,6 @@ module.exports = {
               ).size
             : bot.commandHandler.getCommandCount();
 
-        // --- UPTIME & TELEMETRY ---
         const up  = process.uptime();
         const d   = Math.floor(up / 86400);
         const h   = Math.floor((up % 86400) / 3600);

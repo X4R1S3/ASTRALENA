@@ -1,8 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getGtaUser, saveGtaUser, getTerritories, saveTerritories, getGangDb, saveGangDb, GANGS, WEAPONS, getWantedLabel } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, addXP, onCooldown, setCooldown, formatCooldown, fmt } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-const WAR_CD = 2 * 60 * 60 * 1000; // 2 hours
+const WAR_CD = 2 * 60 * 60 * 1000;
 const TERRITORY_INCOME_CD = 24 * 60 * 60 * 1000;
 const MAX_INCOME_HOURS = 24;
 
@@ -73,7 +94,6 @@ Attack: ${bot.prefix}territory attack <name>`);
             if (!terr) return await m.reply(`❌ Territory not found. Use ${bot.prefix}territory map`);
             if (terr.gang === gta.gang) return await m.reply('✅ You already own this turf!');
 
-            // Cooldown
             const now = Date.now();
             const lastWar = gta.cooldowns?.war || 0;
             if (now - lastWar < WAR_CD) {
@@ -82,7 +102,6 @@ Attack: ${bot.prefix}territory attack <name>`);
                 return await m.reply(`⏳ Cooldown! Attack again in *${h}h ${mn}m*`);
             }
 
-            // Battle calculation
             const weapon    = WEAPONS[gta.weapon] || WEAPONS.fists;
             const ammoLeft  = gta.ammo?.[gta.weapon] || 0;
             if (gta.weapon !== 'fists' && ammoLeft <= 0) return await m.reply(`❌ No ammo! Buy some with ${bot.prefix}ammo buy ${gta.weapon}`);
@@ -91,7 +110,6 @@ Attack: ${bot.prefix}territory attack <name>`);
             const defPow    = 50 + (terr.gang ? 30 : 0) + Math.floor(Math.random() * 40);
             const win       = attackPow > defPow;
 
-            // Use ammo
             if (gta.weapon !== 'fists') gta.ammo[gta.weapon] = Math.max(0, ammoLeft - 5);
 
             gta.cooldowns = gta.cooldowns || {};

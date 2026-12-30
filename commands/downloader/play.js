@@ -1,9 +1,30 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 
 const yts = require('yt-search');
 const { fetchMedia, sendMedia, friendlyError, safeName } = require('../../lib/socialdl');
 const { getYouTubeAudio, extractYouTubeId } = require('../../lib/ytaudio');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const MAX_SONG_SECONDS = 30 * 60;
 
@@ -26,7 +47,6 @@ module.exports = {
 
         let media;
         try {
-            // Search YouTube (or look up the video if a link was given)
             const id = videoIdOf(query);
             const ytsa = id ? await yts({ videoId: id }) : (await yts(query)).videos[0];
 
@@ -42,9 +62,6 @@ module.exports = {
             const videoId = id || ytsa.videoId || extractYouTubeId(ytsa.url);
             const url = ytsa.url || `https://www.youtube.com/watch?v=${videoId}`;
 
-            // Prefer the same shared downloader used by the other ASTRALENA
-            // YouTube commands. Keep the converter as a fallback for hosts where
-            // YouTube blocks the bundled yt-dlp engine.
             let audio = null;
             try {
                 media = await fetchMedia(url, { platform: 'youtube', audioOnly: true });
@@ -68,7 +85,6 @@ module.exports = {
                 },
             } : undefined;
 
-            // 1. Thumbnail WITH the caption
             if (thumb) {
                 await (sock.sock || sock).sendMessage(m.chat, {
                     image: { url: thumb },
@@ -78,7 +94,6 @@ module.exports = {
                 await reply(cap);
             }
 
-            // 2. The audio file right below it
             if (audio) {
                 await (sock.sock || sock).sendMessage(m.chat, {
                     audio: audio.buffer,

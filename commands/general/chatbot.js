@@ -1,22 +1,28 @@
 /**
- * ASTRALENA AI — chatbot control.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- *   .chatbot on | off              owner in DM = master switch · admin/owner in a group = this group only
- *   .chatbot on all | off all      master switch (owner, works anywhere)
- *   .chatbot mode dm|group|tag     who/when it answers (can combine: .chatbot mode dm tag · .chatbot mode all)
- *   .chatbot train <prompt>        set custom training (owner) — becomes active
- *   .chatbot default               fall back to the default training — your custom one stays saved
- *   .chatbot custom                switch the saved custom training back on
- *   .chatbot voice on|off|auto     off = text (default) · auto = voice-only when they send a voice note · on = always voice-only
- *   .chatbot clear                 wipe this chat's memory
- *   .chatbot status                everything at a glance
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * (.mode dm|group|tag also works — see commands/owner/mode.js)
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const store = require('../../lib/ai/store');
 const engine = require('../../lib/ai/engine');
 const persona = require('../../lib/ai/persona');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const MODE_HELP =
 `• *dm* — answers private chats
@@ -49,7 +55,6 @@ module.exports = {
 
         const ownerOnly = () => m.reply('❌ Bot owner only — this changes the chatbot for every chat.');
 
-        // ── status ──────────────────────────────────────────────────────
         if (sub === 'status' || sub === 'help' || sub === 'menu') {
             const keys = engine.keyStatus(bot);
             const here = isGroup
@@ -80,7 +85,6 @@ ${MODE_HELP}
 _Send it an image, sticker, video or voice note and it will help._`);
         }
 
-        // ── on / off ────────────────────────────────────────────────────
         if (sub === 'on' || sub === 'off') {
             const on = sub === 'on';
             const global = (rest[0] || '').toLowerCase() === 'all' || !isGroup;
@@ -99,7 +103,6 @@ _Send it an image, sticker, video or voice note and it will help._`);
                 : '❌ *Chatbot OFF* in this group.');
         }
 
-        // ── mode ────────────────────────────────────────────────────────
         if (sub === 'mode') {
             if (!isOwner) return await ownerOnly();
             const modes = store.parseModes(rest);
@@ -110,7 +113,6 @@ _Send it an image, sticker, video or voice note and it will help._`);
             return await m.reply(`✅ Chatbot mode set to *${describeModes(modes)}*.${s.enabled ? '' : `\n_(It's still OFF — turn it on with ${p}chatbot on)_`}`);
         }
 
-        // ── train / default / custom ────────────────────────────────────
         if (sub === 'train' || sub === 'training') {
             if (!isOwner) return await ownerOnly();
             const prompt = rest.join(' ').trim();
@@ -122,7 +124,7 @@ _Send it an image, sticker, video or voice note and it will help._`);
             }
             if (prompt.length > 6000) return await m.reply('❌ That training is too long (max 6000 characters).');
             store.update((d) => { d.customTrain = prompt; d.useDefault = false; });
-            engine.clearMemory(); // fresh start with the new personality
+            engine.clearMemory();
             return await m.reply(`✅ *Custom training is now ACTIVE.*\n\n_${prompt.slice(0, 400)}${prompt.length > 400 ? '…' : ''}_\n\nUse ${p}chatbot default to go back to the default (your training stays saved).`);
         }
         if (sub === 'default') {
@@ -139,7 +141,6 @@ _Send it an image, sticker, video or voice note and it will help._`);
             return await m.reply('✅ Custom training is *active* again.');
         }
 
-        // ── voice ───────────────────────────────────────────────────────
         if (sub === 'voice') {
             if (!isOwner) return await ownerOnly();
             const v = (rest[0] || '').toLowerCase();
@@ -150,7 +151,6 @@ _Send it an image, sticker, video or voice note and it will help._`);
             return await m.reply(`🎙️ Voice replies: *${v.toUpperCase()}*`);
         }
 
-        // ── clear ───────────────────────────────────────────────────────
         if (sub === 'clear' || sub === 'reset') {
             engine.clearMemory(isGroup ? 'grp:' + m.chat : 'dm:' + m.sender);
             return await m.reply('🧹 Memory cleared for this chat.');

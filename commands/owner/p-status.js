@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const os = require('os');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'p-status',
@@ -23,22 +44,12 @@ module.exports = {
             const cpuPct = (os.loadavg()[0] * 10).toFixed(0);
             const memMb = (process.memoryUsage().rss / 1024 / 1024).toFixed(1);
 
-            // Compact single-unit uptime (e.g. "16h", "2d") — same shape as
-            // the reference screenshot, not a full "Xd Xh Xm" breakdown.
             const upSec = process.uptime();
             let uptimeStr;
             if (upSec < 3600) uptimeStr = `${Math.floor(upSec / 60)}m`;
             else if (upSec < 86400) uptimeStr = `${Math.floor(upSec / 3600)}h`;
             else uptimeStr = `${Math.floor(upSec / 86400)}d`;
 
-            // BUG (was): used bot._connGeneration — in-memory only, always
-            // resets to 0 on every real process restart, so it could never
-            // actually show how many times the bot has been restarted; it
-            // only ever showed WhatsApp reconnects within the CURRENT run.
-            // Now reads the real, disk-persisted count — see
-            // lib/restartCounter.js and where it's set once in app.js's
-            // start(). Falls back to 0 if app.js hasn't set it yet for any
-            // reason, rather than silently showing the wrong number again.
             const restarts = typeof bot.restartCount === 'number' ? bot.restartCount : 0;
 
             const text =

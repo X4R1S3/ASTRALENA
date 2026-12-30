@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const bancountryStore = require('../../lib/bancountryStore');
 const { normalizeCode } = require('../../lib/countryCodes');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Same pattern as .akick: no separate on/off switch — a banned code is
-// simply active the moment it's on the list. Enforcement lives in
-// lib/antiSystems.js#checkGroupJoin(), called from app.js's
-// handleGroupUpdate() on every 'add' event.
 module.exports = {
     name: 'bancountry',
     aliases: ['bancc', 'countryban'],
@@ -41,7 +58,6 @@ module.exports = {
             return m.reply(`🌍 Banned countries (${codes.length}):\n${codes.map((c, i) => `${i + 1}. +${c}`).join('\n')}`);
         }
 
-        // Anything else is treated as "ban this code" — .bancountry +92
         const clean = normalizeCode(sub);
         if (!clean) {
             return m.reply(`Usage:\n${bot.prefix}bancountry +92\n${bot.prefix}bancountry remove +92\n${bot.prefix}bancountry clear\n${bot.prefix}bancountry list`);

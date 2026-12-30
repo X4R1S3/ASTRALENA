@@ -1,17 +1,33 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 const { exec } = require('child_process');
 const sharp = require('sharp');
-// Use the shared bridge so command loading matches the app's Baileys initialization.
 const { downloadContentFromMessage } = require('../../lib/baileys');
 
 module.exports = {
@@ -19,7 +35,7 @@ module.exports = {
     aliases: ['sticker2gif', 'stktogif'],
     category: 'Media',
     description: 'Convert sticker to GIF with watermark',
-    reactions: { start: '⚽' }, // <-- Right here at the top!
+    reactions: { start: '⚽' },
 
     async execute(bot, m, args) {
         try {
@@ -138,7 +154,6 @@ module.exports = {
                         caption: '✅ ASTRALENA GIF Generated'
                     }, { quoted: m });
 
-                    // Success reaction 
                     await bot.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
 
                     fs.rmSync(frameDir, { recursive: true, force: true });
@@ -162,7 +177,6 @@ module.exports = {
                         caption: '✅ Sticker converted to Image'
                     }, { quoted: m });
 
-                    // Success reaction 
                     await bot.sendMessage(m.chat, { react: { text: '✅', key: m.key } }).catch(() => {});
 
                 } catch (err) {

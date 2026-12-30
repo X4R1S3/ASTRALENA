@@ -1,43 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
- * gcstatus — Post text, link, image, video, audio or document to a
- * group's WhatsApp Status feed (native groupStatusMessageV2).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * ✅ No admin required — works as a regular group member
- * ✅ Uses the official groupStatusMessageV2 API (Baileys), with a manual
- *    relay fallback if the high-level `groupStatus:true` shortcut fails
- * ✅ Background colors for text status ("|bg:blue")
- * ✅ Broadcast to every group the bot is in, or target one specific group
- * ✅ Tracks every status it posts so they can all be pulled down at once
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * Usage:
- *   .gcstatus Hello world!                      → text status (in the current group)
- *   .gcstatus Hello world!|blue                  → text status with a named color
- *   .gcstatus Hello world!|bg:#00FF88           → text with a raw background color
- *   .gcstatus Hello world!|all                    → broadcast text to every group
- *   .gcstatus Hello world!|bg:blue|all           → broadcast with background color
- *   .gcstatus Hello world!|12036...@g.us          → post to one specific group (works from DM)
- *   .gcstatus Hello world!|blue|12036...@g.us     → ...with a color too, any order works
- *   .gcstatus https://example.com                 → link status (with preview)
- *   .gcstatus clear                               → delete every status this bot posted here
- *   .gcstatus clear|12036...@g.us                 → ...for a specific group (works from DM)
- *   Reply to a message + .gcstatus                → posts that message to group status
- *   Reply to a photo    + .gcstatus [caption]      → image group status
- *   Reply to a video    + .gcstatus [caption]      → video group status
- *   Reply to an audio   + .gcstatus                → voice-note group status
- *   Reply to a document + .gcstatus [caption]      → document group status
- *
- *   Every content type above also accepts "|bg:color", "|all" and
- *   "|<groupJid>" pipe modifiers, in any order.
- *
- * Only have an invite link, not the JID? Use .gclinkstatus instead — it's a
- * separate command that resolves the group from a chat.whatsapp.com link.
- *
- * Colors:
- *   blue, green, yellow, orange, red, purple, gray, black, white, cyan,
- *   teal, lime, pink, indigo, navy, gold, brown, silver
- *   — or any raw hex code like #FF00AA.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+const { CAPTION } = require('../../lib/captionEngine');
 
 const {
     getQuoted,
@@ -50,10 +32,6 @@ const {
     TEXT_BG_COLOR,
 } = require('../../lib/gcstatsus-core');
 
-/** Works out where the status should go, without any invite-link support:
- *  - "|all" or "|<groupJid>" is used if present.
- *  - Otherwise, in a group, defaults to the current group.
- *  - Otherwise (DM, no target) — asks for one (or points at .gclinkstatus). */
 async function resolveTarget(bot, m, { rawText, target }) {
     const sock = bot.sock;
 
@@ -94,7 +72,7 @@ module.exports = {
         const quotedText    = quoted?.conversation || quoted?.extendedTextMessage?.text || '';
         const quotedCaption = quoted?.imageMessage?.caption || quoted?.videoMessage?.caption
                             || quoted?.documentMessage?.caption || '';
-        void quotedCaption; // not used for target resolution in this command
+        void quotedCaption;
 
         const { text: parsedText, backgroundColor, target } = parsePipeArgs(rawFull);
 
@@ -102,7 +80,6 @@ module.exports = {
         const hasMedia = !!(imgMsg || quoted?.videoMessage || quoted?.audioMessage || quoted?.documentMessage);
         const isClear  = parsedText.toLowerCase() === 'clear';
 
-        // Nothing to do yet — show usage instead of demanding a target first.
         if (!isClear && !hasMedia && !quotedText && !parsedText) {
             return m.reply(
 `📊 GCStatus — Post to Group Status
@@ -135,7 +112,6 @@ No admin role needed.`
 
         const bgColor = backgroundColor || TEXT_BG_COLOR;
 
-        // ── CLEAR — delete every status this bot has posted to a group ─────
         if (isClear) {
             if (targetInfo.mode === 'broadcast') {
                 return m.reply(`"clear" can't be broadcast — name one group, e.g. ${bot.prefix}gcstatus clear|12036...@g.us`);
@@ -145,7 +121,6 @@ No admin role needed.`
             return m.reply(`🧹 Cleared ${deleted} status(es)` + (failed ? `, ${failed} failed` : '') + '.');
         }
 
-        // ── IMAGE (or sticker treated as image) ───────────────────────────
         if (imgMsg) {
             await m.reply(targetInfo.mode === 'broadcast' ? '⏳ Broadcasting image to all your groups…' : '⏳ Posting image to group status…');
             try {
@@ -160,7 +135,6 @@ No admin role needed.`
             }
         }
 
-        // ── VIDEO ──────────────────────────────────────────────────────────
         if (quoted?.videoMessage) {
             await m.reply(targetInfo.mode === 'broadcast' ? '⏳ Broadcasting video to all your groups…' : '⏳ Posting video to group status…');
             try {
@@ -174,7 +148,6 @@ No admin role needed.`
             }
         }
 
-        // ── AUDIO ────────────────────────────────────────────────────────
         if (quoted?.audioMessage) {
             await m.reply(targetInfo.mode === 'broadcast' ? '⏳ Broadcasting audio to all your groups…' : '⏳ Posting audio to group status…');
             try {
@@ -189,7 +162,6 @@ No admin role needed.`
             }
         }
 
-        // ── DOCUMENT ───────────────────────────────────────────────────────
         if (quoted?.documentMessage) {
             await m.reply(targetInfo.mode === 'broadcast' ? '⏳ Broadcasting document to all your groups…' : '⏳ Posting document to group status…');
             try {
@@ -209,7 +181,6 @@ No admin role needed.`
             }
         }
 
-        // ── TEXT / LINK — either typed, or from a quoted text message ──────
         const messageText = parsedText || quotedText;
         if (!messageText) {
             return m.reply('❌ Please provide a message to post (or reply to something).');

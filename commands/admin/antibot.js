@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const DB_PATH = path.join(__dirname, '../../database/antibot.json');
 
@@ -35,7 +56,6 @@ module.exports = {
         const sub  = (args[0] || '').toLowerCase();
         const rest = args.slice(1).join(' ').trim();
 
-        // .antibot  — show status
         if (!sub) {
             const status = db[groupId].enabled ? 'ON' : 'OFF';
             const action = antiMute.label(db[groupId], 'kick');
@@ -59,21 +79,18 @@ module.exports = {
             );
         }
 
-        // .antibot on
         if (sub === 'on') {
             db[groupId].enabled = true;
             saveDB(db);
             return reply('`—͟͟͞͞𖣘 Anti-Bot ENABLED`');
         }
 
-        // .antibot off
         if (sub === 'off') {
             db[groupId].enabled = false;
             saveDB(db);
             return reply('`—͟͟͞͞𖣘 Anti-Bot DISABLED`');
         }
 
-        // .antibot delete / kick — direct shorthand, same style as antilink
         if (sub === 'delete') {
             db[groupId].action = 'delete';
             saveDB(db);
@@ -85,7 +102,6 @@ module.exports = {
             return reply('`—͟͟͞͞𖣘 Action set to: KICK`');
         }
 
-        // .antibot warn [1-3]
         if (sub === 'warn') {
             const n = parseInt(args[1]);
             if (!n || n < 1 || n > 3) return reply(`\`✘ Usage: ${prefix || '.'}antibot warn [1-3]\nMax warnings allowed is 3.\``);
@@ -95,7 +111,6 @@ module.exports = {
             return reply(`\`—͟͟͞͞𖣘 Action set to WARN. Max ${n} warnings before kick.\``);
         }
 
-        // .antibot action delete|warn|kick
         if (sub === 'action') {
             const newAction = rest.toLowerCase();
             if (!['delete', 'warn', 'kick'].includes(newAction)) {

@@ -1,5 +1,24 @@
-// Quiet-panel filter in index.js + the start-up update step.
-// Run with: node tests/consoleFilter.test.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -8,7 +27,6 @@ const path = require('path');
 const Module = require('module');
 const root = path.join(__dirname, '..');
 
-// ── 1. console filter ───────────────────────────────────────────────────────
 const src = fs.readFileSync(path.join(root, 'index.js'), 'utf8');
 const iife = src.slice(src.indexOf('(function _installConsoleFilter()'), src.indexOf('// First lines of the start-up story'));
 const out = [];
@@ -24,7 +42,6 @@ const story = [
   C(93, '🛸 Docking with WhatsApp...'), C(32, '✨ Docking complete — link established'), C(36, '📦 Loading the cargo bay (Commands/Assets)'),
   '🌠 Cosmic variables reloaded', '🔧 Strapped in 379 commands', C(35, '🌍 Touchdown! Deployed on pterodactyl (panel)'), '🪐 Systems nominal — flying the latest orbit',
   C(32, 'Using phone number from your settings'),
-  // login / pairing prompts must stay visible
   '\nNo saved credentials found choose how to login', '1 session id', '\nEnter your phone number starting with 234xxx', 'Your pairing code is ABCD-1234',
   C(31, '❌ config.json has problems that must be fixed before starting:'), 'Boot attempt 1/3 failed:',
 ];
@@ -44,7 +61,6 @@ fake.warn('library warning'); fake.error('Command error:', new Error('x')); fake
 assert.strictEqual(out.length, shown, 'debug / temp cleaner / mute timers / old banner must be silent: ' + out.slice(shown).join(' | '));
 console.log('ok - quiet panel filter');
 
-// ── 2. start-up update step ─────────────────────────────────────────────────
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'astralena-upd-'));
 const VERSION_FILE = path.join(dir, '.version');
 const calls = [];
@@ -62,11 +78,11 @@ const { run } = require(path.join(root, 'lib/startupUpdate.js'));
 const lines = []; const realLog = console.log; console.log = (...a) => lines.push(a.join(' ').replace(/\u001b\[[0-9;]*m/g, ''));
 (async () => {
   try {
-    mode = 'ok'; await run({});                               // first deploy: no .version file
+    mode = 'ok'; await run({});
     assert.deepStrictEqual(calls, ['apply']);
     assert.deepStrictEqual(lines, ['🛸 Orbit upgrade complete', '1. [41d37cdd] :)', '.']);
     fs.writeFileSync(VERSION_FILE, 'abc'); calls.length = 0; lines.length = 0;
-    await run({});                                            // restart
+    await run({});
     assert.deepStrictEqual(calls, ['check']); assert.deepStrictEqual(lines, ['🪐 Systems nominal — flying the latest orbit', '.']);
     mode = 'behind'; calls.length = 0; lines.length = 0; await run({});
     assert.match(lines[0], /New cargo spotted: 3 new commit\(s\)/);

@@ -1,4 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
+const { CAPTION } = require('../../lib/captionEngine');
 module.exports = {
     name: 'afk',
     category: 'general',
@@ -8,7 +29,6 @@ module.exports = {
     async execute(bot, m, args) {
         const sub = (args[0] || '').toLowerCase();
 
-        // ── .afk off — disable AFK manually ──────────────────────────────────
         if (sub === 'off') {
             const removed = bot.afkSystem.removeAFK(m.sender);
             if (!removed) return await m.reply(`You are not currently AFK.`);
@@ -22,7 +42,6 @@ Mentioned ${count} time(s) while away.`
             );
         }
 
-        // ── .afk config — show modes ──────────────────────────────────────────
         if (sub === 'config') {
             const currentMode = await bot.afkSystem.getMode(m.sender);
             return await m.reply(
@@ -41,7 +60,6 @@ Change with:
             );
         }
 
-        // ── .afk mode <tag|mention|all> ───────────────────────────────────────
         if (sub === 'mode') {
             const newMode = (args[1] || '').toLowerCase();
             if (!['tag', 'mention', 'all'].includes(newMode)) {
@@ -51,14 +69,10 @@ Change with:
             return await m.reply(`✅ AFK mode set to: *${newMode.toUpperCase()}*`);
         }
 
-        // ── .afk <reason> — enable AFK ────────────────────────────────────────
         const reason = args.join(' ').trim() || 'AFK';
         const mode   = await bot.afkSystem.getMode(m.sender);
         bot.afkSystem.setAFK(m.sender, reason, m.pushName);
 
-        // CRITICAL: Use m.reply() NOT bot.sendMessage() to avoid triggering checkAFK
-        // bot.sendMessage() sends a normal message that checkAFK sees and immediately
-        // toggles AFK off (the bug). Use m.reply() which is marked fromMe=true internally.
         await m.reply(
 `🌙 *AFK mode enabled*
 Reason: ${reason}

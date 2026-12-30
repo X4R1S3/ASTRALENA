@@ -1,7 +1,28 @@
-const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, hasItem, removeItem, fmt, CURRENCY } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-const COOLDOWN = 2 * 60 * 1000; // 2 minutes
+const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, hasItem, removeItem, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine');
+
+const COOLDOWN = 2 * 60 * 1000;
 
 const CATCHES = [
     { name: 'nothing', emoji: '🌊', value: 0, chance: 0.25 },
@@ -46,7 +67,6 @@ module.exports = {
         if (hasBonusRod) {
             earned = Math.floor(earned * 1.5);
             bonusNote = '\n🎣 *Fishing Rod* bonus applied! (+50%)';
-            // Track rod uses
             user.inventory._fishingrodUses = (user.inventory._fishingrodUses || 10) - 1;
             if (user.inventory._fishingrodUses <= 0) {
                 removeItem(user, 'fishingrod');

@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getTarget, resolveTargets } = require('../../lib/getTarget');
 const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'mod',
@@ -31,7 +52,6 @@ ${bot.prefix}mod list`);
             return await m.reply(text.trim(), { mentions: mods });
         }
 
-        // Resolve every JID form (phone + lid) so permission checks always match
         const forms = await resolveTargets(bot, m);
         const primary = getTarget(m);
         if (!forms.length) return await m.reply('Tag a user or reply to their message.');
@@ -51,7 +71,6 @@ ${bot.prefix}mod list`);
         }
 
         if (action === 'remove') {
-            // Remove every matching form by comparing the last 10 digits
             const tails = forms.map(j => j.split('@')[0].replace(/[^0-9]/g, '').slice(-10));
             bot.config.mods = bot.config.mods.filter(id => {
                 const t = id.split('@')[0].replace(/[^0-9]/g, '').slice(-10);

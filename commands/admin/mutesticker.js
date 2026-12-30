@@ -1,16 +1,31 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs   = require('fs-extra');
 const path = require('path');
 const { CAPTION } = require('../../lib/captionEngine');
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 const { parseTime, humanize, schedule, cancel } = require('../../lib/mute-core');
 
-// Same path/shape that lib/antiSystems.js's "Block-Sticker" enforcement
-// already reads: { [groupId]: [base64Hash, base64Hash, ...] }
 const DB_PATH = path.join(PROJECT_ROOT, 'database/blockedstickers.json');
 const readDB  = () => { try { return JSON.parse(fs.readFileSync(DB_PATH, 'utf8')); } catch { return {}; } };
 const saveDB  = (d) => { fs.ensureDirSync(path.dirname(DB_PATH)); fs.writeFileSync(DB_PATH, JSON.stringify(d, null, 2)); };
@@ -37,9 +52,6 @@ module.exports = {
         }
 
         if (sub === 'clear') {
-            // Also drop any pending timed block/unblock jobs for this group —
-            // otherwise a scheduled job could still fire later and re-add a
-            // hash right after you just cleared the whole list.
             cancel({ type: 'blockSticker', chat: m.chat });
             cancel({ type: 'unblockSticker', chat: m.chat });
             db[m.chat] = [];
@@ -64,8 +76,6 @@ module.exports = {
 
         if (timeStr && !ms) return m.reply('⚠️ Bad duration. Use: 10m 1h 6h 1d 7d etc.');
 
-        // Delayed block: don't ban it now — schedule the ban for later.
-        // Uses the same timers engine (mute-core.js) as muteuser/tkick.
         if (isAfterMode && ms) {
             cancel({ type: 'blockSticker', chat: m.chat, target: hash });
             schedule({ type: 'blockSticker', chat: m.chat, target: hash, expiresAt: Date.now() + ms, mutedBy: m.sender });
@@ -77,7 +87,6 @@ module.exports = {
         }
 
         db[m.chat].push(hash);
-        // Also remember what it looks like, to catch re-saved copies.
         try {
             const { downloadContentFromMessage } = require('../../lib/baileys');
             const chunks = [];
@@ -86,7 +95,6 @@ module.exports = {
         } catch (e) { console.error('[mutesticker]', e.message); }
         saveDB(db);
 
-        // Timed block: ban it now, auto-unblock when the timer ends.
         if (ms) {
             cancel({ type: 'unblockSticker', chat: m.chat, target: hash });
             schedule({ type: 'unblockSticker', chat: m.chat, target: hash, expiresAt: Date.now() + ms, mutedBy: m.sender });

@@ -1,9 +1,27 @@
-const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-// Enforced from lib/antiSystems.js#checkAdminChange (called from
-// app.js#handleGroupUpdate). This file is only the on/off toggle.
-// The owner, mods and the bot itself are always allowed to promote.
+const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine');
+
 module.exports = {
     name: 'antipromote',
     aliases: ['apromote'],

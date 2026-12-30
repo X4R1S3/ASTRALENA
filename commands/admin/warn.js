@@ -1,11 +1,32 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const tz = require('../../lib/timezone');
 const fs = require('fs-extra');
 const { getTarget } = require('../../lib/getTarget');
 const { getQuoted } = require('../../lib/getQuoted');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const WARN_PATH  = './database/warnings.json';
-const MAX_WARNS  = 3; // hard cap — matches every anti-system's warn[1-3] limit
+const MAX_WARNS  = 3;
 
 function loadDB() {
     try { return JSON.parse(fs.readFileSync(WARN_PATH, 'utf8')); } catch { return {}; }
@@ -39,10 +60,6 @@ module.exports = {
             return await m.reply('❌ You cannot warn yourself.');
         }
 
-        // BUG (found): nothing stopped an admin (accidentally or otherwise)
-        // from warning/kicking the bot itself or the owner — a mistaken
-        // .warn on either of them would count down toward an actual kick.
-        // Neither should ever be a valid warn target.
         if (bot.permission.isBotSelf(target)) {
             return await m.reply('❌ I can\'t warn myself.');
         }
@@ -50,10 +67,8 @@ module.exports = {
             return await m.reply('❌ The owner can\'t be warned.');
         }
 
-        // Reason: everything in args that is not the mention
         const reason = args.filter(a => !a.startsWith('@')).join(' ').trim() || 'Reason not specified';
 
-        // Who issued the warn
         const issuerNum  = m.sender.replace(/:[0-9]+@/, '@').split('@')[0];
         const issuerName = m.pushName || issuerNum;
         const time       = nigerianTime();
@@ -61,7 +76,6 @@ module.exports = {
         const db  = loadDB();
         const key = `${m.chat}_${target}`;
 
-        // Init — new structure stores array of warn objects
         if (!db[key] || typeof db[key] === 'number') {
             db[key] = { count: typeof db[key] === 'number' ? db[key] : 0, history: [] };
         }
@@ -70,19 +84,12 @@ module.exports = {
         db[key].history.push({ reason, issuer: m.sender, issuerName, time });
         const count = db[key].count;
 
-        // Delete the message being warned for. If this .warn was sent as a
-        // reply to the offending message, that quoted message is what gets
-        // deleted (e.g. admin replies "fuck you" with .warn spam) — the
-        // flagged message disappears the same way an anti-system deletion
-        // would. If .warn was just a tag with no reply, there's no specific
-        // message to delete, so this is skipped.
         const quoted = getQuoted(bot, m);
         if (quoted?.key) {
             try { await bot.sock.sendMessage(m.chat, { delete: quoted.key }); } catch {}
         }
 
         if (count >= MAX_WARNS) {
-            // Kick on max warns
             db[key] = { count: 0, history: [] };
             saveDB(db);
             await bot.sock.groupParticipantsUpdate(m.chat, [target], 'remove').catch(() => {});

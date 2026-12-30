@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { enrichRequests } = require('../../lib/joinRequests');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'viewrequest',
@@ -15,11 +36,6 @@ module.exports = {
             const requests = await bot.sock.groupRequestParticipantsList(m.chat);
             if (!requests?.length) return m.reply('No pending join requests.');
 
-            // WhatsApp's "LID" privacy layer means request.jid is often a
-            // @lid pseudo-id that has nothing to do with the requester's
-            // real number — tagging that raw value shows a meaningless,
-            // untappable string. Resolve every request to its real phone
-            // number first so the list below is tagged properly.
             const enriched = await enrichRequests(bot, requests);
 
             const lines = enriched.map((r, i) => `${i + 1}. @${r.digits || r.rawJid.split('@')[0]}`);

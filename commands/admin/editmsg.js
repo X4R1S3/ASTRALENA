@@ -1,13 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
  
-// Inlined from the now-removed lib/theme.js — fmt() only ever stringified
-// a value safely (handling null/undefined); no other file's fmt() did
-// anything different, so each caller gets its own copy instead of a shared
-// module.
 const fmt = (value) => String(value ?? '');
  
-// Track the last bot-sent message per chat so .edit can find it
 if (!global.lastBotMsg) global.lastBotMsg = new Map();
  
 module.exports = {
@@ -34,13 +50,11 @@ module.exports = {
             ));
         }
  
-        // Get the quoted message key (must be a message the bot sent)
         const ctxInfo    = message.message?.extendedTextMessage?.contextInfo;
         const stanzaId   = ctxInfo?.stanzaId;
         const participant = ctxInfo?.participant;
  
         if (!stanzaId) {
-            // Try the last bot message for this chat
             const lastKey = global.lastBotMsg?.get(jid);
             if (!lastKey) {
                 return reply(fmt('Reply to a bot message to edit it, or send a message first.'));
@@ -56,10 +70,9 @@ module.exports = {
             }
         }
  
-        // Build the key of the quoted message
         const editKey = {
             remoteJid:   jid,
-            fromMe:      !participant, // bot's own messages have fromMe=true
+            fromMe:      !participant,
             id:          stanzaId,
             participant: participant || undefined,
         };

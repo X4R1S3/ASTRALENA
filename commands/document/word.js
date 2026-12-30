@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const { Packer, Document, Paragraph, TextRun } = require('docx');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'word',
@@ -13,7 +34,6 @@ module.exports = {
         const prefix = bot.prefix || '.';
         let text = args.join(' ').trim();
 
-        // Fallback to quoted message text
         if (!text && m.quoted) {
             text = (m.quoted.text || m.quoted.caption || m.quoted.body || '').trim();
         }
@@ -22,7 +42,6 @@ module.exports = {
             return await m.reply(`Usage: ${prefix}word <text>\nOr reply to text with: ${prefix}word`);
         }
 
-        // Limit length for safety
         if (text.length > 15000) {
             text = text.substring(0, 14997) + '...';
         }
@@ -30,20 +49,18 @@ module.exports = {
         try {
             await m.reply('📄 Creating Word document...');
 
-            // Better line-break handling: split text into multiple paragraphs
             const paragraphs = text.split('\n').map(line => {
                 return new Paragraph({
                     children: [
                         new TextRun({
-                            text: line || ' ', // Prevent completely empty paragraphs from collapsing
-                            size: 24, // 12pt font
+                            text: line || ' ',
+                            size: 24,
                             font: 'Arial'
                         })
                     ]
                 });
             });
 
-            // Create DOCX structure
             const doc = new Document({
                 sections: [{
                     properties: {},
@@ -51,7 +68,6 @@ module.exports = {
                 }]
             });
 
-            // Generate buffer directly in memory (no temp file needed!)
             const buffer = await Packer.toBuffer(doc);
             const fileName = `document_${Date.now()}.docx`;
 

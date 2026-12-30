@@ -1,8 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const axios = require('axios');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// ─── HELPER FUNCTIONS ─────────────────────────────────────────
 function getDaySuffix(day) {
     if (day > 3 && day < 21) return 'th';
     switch (day % 10) {
@@ -28,11 +48,9 @@ module.exports = {
 
     execute: async (sock, m, { text, args, reply }) => {
         try {
-            // ROBUST EXTRACTION: In case your handler doesn't pass 'text' properly, this grabs it manually.
             const rawMsg = m.message?.conversation || m.message?.extendedTextMessage?.text || m.text || '';
             const extractedArgs = rawMsg.trim().split(/ +/).slice(1);
             
-            // Check all possible places for the city name
             const query = (text && typeof text === 'string') ? text.trim() : (args ? args.join(' ') : extractedArgs.join(' '));
 
             if (!query) {
@@ -43,10 +61,8 @@ module.exports = {
                 );
             }
 
-            // Start processing reaction
             await sock.sendMessage(m.chat, { react: { text: '☀', key: m.key } });
 
-            // ─── STEP 1: GEOCODING SEARCH ─────────────────────────────
             const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=en&format=json`;
             const geoResp = await axios.get(geoUrl, { timeout: 15000 });
             const location = geoResp.data?.results?.[0];
@@ -63,7 +79,6 @@ module.exports = {
             const lon      = parseFloat(location.longitude);
             const timezone = location.timezone || 'UTC';
 
-            // ─── STEP 2: METEOROLOGICAL FETCH ─────────────────────────
             const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,uv_index,visibility,dew_point_2m&timezone=${encodeURIComponent(timezone)}`;
             const weatherResp = await axios.get(weatherUrl, { timeout: 15000 });
             const cur = weatherResp.data?.current;
@@ -73,7 +88,6 @@ module.exports = {
                 return reply(`✘ Failed to extract weather conditions for ${cityName}.`);
             }
 
-            // ─── STEP 3: DYNAMIC DATE & TIMEZONE CALCULATIONS ─────────
             const now = new Date();
             const localYear  = parseInt(now.toLocaleDateString('en-US', { timeZone: timezone, year: 'numeric' }));
             const localMonth = parseInt(now.toLocaleDateString('en-US', { timeZone: timezone, month: 'numeric' })) - 1; 
@@ -99,7 +113,6 @@ module.exports = {
                 hour12: true 
             });
 
-            // ─── STEP 4: MASTER WEATHER CONDITION MAPPER ──────────────
             const wmocode = cur.weather_code;
             let condition = 'Clear Sky ☀';
 
@@ -118,14 +131,12 @@ module.exports = {
             };
             if (weatherMap[wmocode]) condition = weatherMap[wmocode];
 
-            // Build dynamic condition matrix text strings 
             let fullMatrixStr = "";
             Object.entries(weatherMap).forEach(([code, name]) => {
                 const pointer = parseInt(code) === wmocode ? " 👉 " : " ▫ ";
                 fullMatrixStr += `${pointer}Code ${code.padEnd(2, ' ')}: ${name}\n`;
             });
 
-            // ─── STEP 5: MASTER GLOBAL SEASON CALCULATOR ──────────────
             let season = 'Unknown 🗺';
             const month1Based = localMonth + 1;
 
@@ -151,7 +162,6 @@ module.exports = {
                 }
             }
 
-            // ─── STEP 6: FORMAT DATA AND SEND MESSAGE ─────────────────
             const tempC    = cur.temperature_2m;
             const tempF    = ((tempC * 9/5) + 32).toFixed(1);
             const feelsC   = cur.apparent_temperature;
@@ -167,10 +177,8 @@ module.exports = {
             const uv       = cur.uv_index;
             const isDay    = cur.is_day === 1 ? '☼ Day' : '☾ Night';
 
-            // Success reaction
             await sock.sendMessage(m.chat, { react: { text: '☼', key: m.key } });
 
-            // EXACT ORIGINAL DESIGN
             await reply(
                 `彡 WEATHER FORECAST\n` +
                 `⎙  ${formattedDayStr} ${currentMonth} ${localYear} • [ ${weekString} Week ]\n\n` +

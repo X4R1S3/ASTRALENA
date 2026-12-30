@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const sharp = require('sharp');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'sketcher',
@@ -26,23 +47,19 @@ module.exports = {
             const width = Math.min(metadata.width, 1200);
             const height = Math.round(width * (metadata.height / metadata.width));
 
-            // Step 1: Convert to grayscale
             const grayscale = await sharp(buffer)
                 .resize(width, height, { fit: 'inside' })
                 .grayscale()
                 .toBuffer();
 
-            // Step 2: Invert the image
             const inverted = await sharp(grayscale)
                 .negate()
                 .toBuffer();
 
-            // Step 3: Apply Gaussian blur (adjust for line thickness)
             const blurred = await sharp(inverted)
                 .blur(5) 
                 .toBuffer();
 
-            // Step 4: Blend using color-dodge to create sketch effect
             const sketch = await sharp(grayscale)
                 .composite([{
                     input: blurred,

@@ -1,7 +1,28 @@
-const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-const COOLDOWN = 2 * 60 * 1000; // 2 minutes
+const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine');
+
+const COOLDOWN = 2 * 60 * 1000;
 
 const RESPONSES = [
     { msg: 'A stranger felt sorry for you', success: true },
@@ -33,7 +54,7 @@ module.exports = {
             return await m.reply(`🙏 *BEG FAILED*\n─────────────\n${resp.msg}.`);
         }
 
-        const earned = Math.floor(Math.random() * 80) + 10; // 10–90
+        const earned = Math.floor(Math.random() * 80) + 10;
         user.wallet += earned;
         user.stats.earned = (user.stats.earned || 0) + earned;
         addXP(user, 5);

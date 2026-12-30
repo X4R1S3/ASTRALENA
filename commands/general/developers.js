@@ -1,8 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
- * .developers — sends the developers as contact cards (vCards), both in ONE message.
- * Edit the two entries below to change names/numbers.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+const { CAPTION } = require('../../lib/captionEngine');
 const DEVELOPERS = [
     { name: 'X91952 (Lead Developer)', number: '2349035671349' },
     { name: 'blazedev',         number: '2348153077566' },

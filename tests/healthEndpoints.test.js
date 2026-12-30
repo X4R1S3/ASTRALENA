@@ -1,6 +1,24 @@
-// /live vs /ready vs detailed status. Run: node tests/healthEndpoints.test.js
-// Pulls the real _startHealthServer() source out of app.js (app.js itself
-// self-starts and needs Baileys), so no WhatsApp connection is ever made.
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -12,7 +30,6 @@ const start = src.indexOf('  _startHealthServer() {');
 const end = src.indexOf('  async start() {', start);
 assert.ok(start > 0 && end > start, 'could not locate _startHealthServer in app.js');
 const chalk = new Proxy({}, { get: () => (s) => s });
-// eslint-disable-next-line no-new-func
 const make = new Function('chalk', 'require', `return { ${src.slice(start, end)} };`);
 const healthMonitor = require('../lib/healthMonitor');
 const harnessRequire = (m) => (m === './lib/healthMonitor' ? healthMonitor : require(m));

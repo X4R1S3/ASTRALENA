@@ -1,7 +1,28 @@
-const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-const COOLDOWN = 7 * 24 * 60 * 60 * 1000; // 7 days
+const { loadDB, saveDB, getUser, onCooldown, setCooldown, formatCooldown, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
+const { CAPTION } = require('../../lib/captionEngine');
+
+const COOLDOWN = 7 * 24 * 60 * 60 * 1000;
 
 module.exports = {
     name: 'weekly',
@@ -16,7 +37,7 @@ module.exports = {
         const wait = onCooldown(user, 'weekly', COOLDOWN);
         if (wait) return await m.reply(`⏳ Weekly reward already claimed!\nCome back in *${formatCooldown(wait)}*.`);
 
-        const reward = Math.floor(Math.random() * 3000) + 2000; // 2000–5000
+        const reward = Math.floor(Math.random() * 3000) + 2000;
         user.wallet += reward;
         user.stats.earned = (user.stats.earned || 0) + reward;
         setCooldown(user, 'weekly');

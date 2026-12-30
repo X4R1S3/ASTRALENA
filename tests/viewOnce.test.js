@@ -1,7 +1,25 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
-// Run: node tests/viewOnce.test.js
-// Covers the Scotty_C-style view-once path: cache on arrival -> findQuoted ->
-// downloadContentFromMessage -> payload, and the .vv / .vvp / .autovv captions.
 const assert = require('assert');
 const fs = require('fs');
 const os = require('os');
@@ -24,7 +42,6 @@ const stream = buf => (async function* () { yield buf; })();
 let n = 0;
 const check = async (name, fn) => { await fn(); n++; console.log('  ✓', name); };
 
-// A fake bot whose socket records everything it sends.
 function fakeBot(extra = {}) {
   const sent = [];
   const sock = { sendMessage: async (jid, content, opts) => { const r = { key: { id: 'S' + sent.length }, message: content }; sent.push({ jid, content, opts }); return r; }, ...extra };
@@ -74,7 +91,6 @@ function fakeM(quotedMessage, stanzaId, extra = {}) {
     vo.remember({ key: { id: 'K1' }, message: wrap('viewOnceMessageV2', img()) });
     vo.remember({ key: { id: 'K1' }, message: wrap('viewOnceMessageV2', stripped) });
     assert(vo.hasKey(vo.findQuoted(fakeM(wrap('viewOnceMessageV2', stripped), 'K1').m).media));
-    // ...but a richer copy that arrives later (the phone's resend) does replace a stripped one
     vo.remember({ key: { id: 'K2' }, message: wrap('viewOnceMessageV2', stripped) });
     vo.remember({ key: { id: 'K2' }, message: wrap('viewOnceMessageV2', img()) });
     assert(vo.hasKey(vo.findQuoted(fakeM(wrap('viewOnceMessageV2', stripped), 'K2').m).media));
@@ -214,7 +230,7 @@ function fakeM(quotedMessage, stanzaId, extra = {}) {
   });
 
   await check('autovv config: default OFF, per-chat, all, mode', () => {
-    fs.rmSync(path.join(root, 'database', 'autovv.json'), { force: true });   // earlier checks switched it on
+    fs.rmSync(path.join(root, 'database', 'autovv.json'), { force: true });
     autoVV._reset();
     assert.strictEqual(autoVV.isEnabled('c1'), autoVV.DEFAULT_ENABLED);
     autoVV.setChat('c1', true);  assert(autoVV.isEnabled('c1'));

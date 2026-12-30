@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const axios = require('axios');
 const FormData = require('form-data');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'scan',
@@ -14,7 +35,6 @@ module.exports = {
         const prefix = bot.prefix || '.';
         const quoted = m.quoted;
 
-        // Check if the user is replying to an image
         const isImage = quoted && (
             quoted.mtype === 'imageMessage' ||
             quoted.type === 'image' ||
@@ -31,7 +51,6 @@ module.exports = {
             const buffer = await quoted.download();
             if (!buffer) return await m.reply('❌ Failed to download the image.');
 
-            // Build form data for the OCR.space API
             const form = new FormData();
             form.append('apikey', 'K82707468388957'); 
             form.append('language', 'eng');
@@ -54,7 +73,6 @@ module.exports = {
 
             if (!text) return await m.reply('❌ No readable text found.');
 
-            // Send the extracted text
             await bot.sendMessage(
                 m.chat,
                 {

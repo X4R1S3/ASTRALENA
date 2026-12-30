@@ -1,29 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
- * gclinkstatus — Post to a group's WhatsApp Status feed, targeting the
- * group by its invite link instead of a JID (native groupStatusMessageV2).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * ✅ No admin required — works as a regular group member
- * ✅ Works from DM — as long as the bot is already a member of that group
- * ✅ Same text/link/image/video/audio/document + background color support as .gcstatus
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * Usage:
- *   .gclinkstatus Hello everyone!                              (reply to a message containing the link)
- *   .gclinkstatus https://chat.whatsapp.com/XXXXXXXX Hello!    (paste the link directly)
- *   .gclinkstatus Hello everyone!|bg:blue
- *   Reply to a photo    + .gclinkstatus [caption]   (link in the same replied-to message, or in your command text)
- *   Reply to a video    + .gclinkstatus [caption]
- *   Reply to an audio   + .gclinkstatus
- *   Reply to a document + .gclinkstatus [caption]
- *
- * Need the JID instead, or want to broadcast to every group / clear tracked
- * statuses? Use .gcstatus.
- *
- * Colors:
- *   blue, green, yellow, orange, red, purple, gray, black, white, cyan,
- *   teal, lime, pink, indigo, navy, gold, brown, silver
- *   — or any raw hex code like #FF00AA, using bg:.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+const { CAPTION } = require('../../lib/captionEngine');
 
 const {
     LINK_RE,
@@ -36,9 +32,6 @@ const {
     TEXT_BG_COLOR,
 } = require('../../lib/gcstatsus-core');
 
-/** Finds an invite link in the typed text or the quoted message, resolves
- *  it to a group JID, confirms the bot is a member, and strips the link
- *  out of whichever text held it so it isn't treated as caption/status text. */
 async function resolveTarget(bot, m, { rawText, quotedText, quotedCaption }) {
     const sock = bot.sock;
 
@@ -119,12 +112,9 @@ Colors: use bg: with named colors or raw hex codes, e.g. bg:blue`
         const targetInfo = await resolveTarget(bot, m, { rawText: rawFull, quotedText, quotedCaption });
         if (targetInfo.mode === 'error') return m.reply(targetInfo.message);
 
-        // The caption/color comes from the link-stripped text, since the
-        // original text may have swallowed link characters if parsed as-is.
         const { text: parsedText, backgroundColor } = parsePipeArgs(targetInfo.strippedRaw);
         const bgColor = backgroundColor || TEXT_BG_COLOR;
 
-        // ── IMAGE (or sticker treated as image) ───────────────────────────
         if (imgMsg) {
             await m.reply('⏳ Posting image to group status…');
             try {
@@ -137,7 +127,6 @@ Colors: use bg: with named colors or raw hex codes, e.g. bg:blue`
             }
         }
 
-        // ── VIDEO ──────────────────────────────────────────────────────────
         if (quoted?.videoMessage) {
             await m.reply('⏳ Posting video to group status…');
             try {
@@ -149,7 +138,6 @@ Colors: use bg: with named colors or raw hex codes, e.g. bg:blue`
             }
         }
 
-        // ── AUDIO ────────────────────────────────────────────────────────
         if (quoted?.audioMessage) {
             await m.reply('⏳ Posting audio to group status…');
             try {
@@ -162,7 +150,6 @@ Colors: use bg: with named colors or raw hex codes, e.g. bg:blue`
             }
         }
 
-        // ── DOCUMENT ───────────────────────────────────────────────────────
         if (quoted?.documentMessage) {
             await m.reply('⏳ Posting document to group status…');
             try {
@@ -180,7 +167,6 @@ Colors: use bg: with named colors or raw hex codes, e.g. bg:blue`
             }
         }
 
-        // ── TEXT / LINK — either typed, or from a quoted text message ──────
         const messageText = parsedText || quotedText;
         if (!messageText) {
             return m.reply("Found the group, but there's nothing to post — add a caption, or reply to an image, video, audio, or document instead.");

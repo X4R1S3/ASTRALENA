@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -36,9 +53,8 @@ module.exports = {
             let vcf = 'BEGIN:VCARD\nVERSION:3.0\n';
             vcf += `FN:${name}\n`;
             
-            // Add TEL with waid (WhatsApp ID) so it immediately links to WhatsApp on import
             if (phone) {
-                const cleanPhone = phone.replace(/[^0-9]/g, ''); // Strip spaces/pluses for waid
+                const cleanPhone = phone.replace(/[^0-9]/g, '');
                 vcf += `TEL;type=CELL;type=VOICE;waid=${cleanPhone}:${phone}\n`;
             }
             
@@ -46,13 +62,11 @@ module.exports = {
             if (org) vcf += `ORG:${org}\n`;
             vcf += 'END:VCARD';
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
             }
             
-            // Clean the name for a safe filename
             const safeName = name.replace(/[^a-zA-Z0-9]/g, '_') || 'contact';
             const filePath = path.join(tempDir, `${safeName}_${Date.now()}.vcf`);
             
@@ -72,7 +86,6 @@ module.exports = {
                 caption: caption.trim()
             }, { quoted: m });
 
-            // Clean up the temp file after sending
             fs.unlinkSync(filePath);
 
         } catch (err) {

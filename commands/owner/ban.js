@@ -1,25 +1,28 @@
 /**
- * .ban — stop a user from using the bot (all groups + DMs).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- *   .ban @user                    → banned until you .unban them
- *   .ban @user 2h                 → banned for 2 hours (s / m / h / d / w)
- *   .ban @user after 2h           → ban starts in 2 hours
- *   .ban @user after 2h for 1h    → starts in 2 hours, lasts 1 hour
- *   .ban 2349012345678 1d         → by number (or reply to their message)
- *   .ban list  (or .banlist, .list ban)  → everyone who is banned
- *   .unban @user                  → lift a ban        (commands/owner/unban.js)
- *   .sch -ban @user 6pm to 9pm daily   (see commands/admin/sch.js)
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * A banned user gets total silence: no reply, no reaction, no error — the bot
- * acts as if it never saw their message. The owner and mods can't be banned.
- * Logic lives in lib/banStore.js; timing uses the same timer engine as
- * .permit / .mute / .sch (lib/mute-core.js).
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const banStore = require('../../lib/banStore');
 const { parseTime, humanize } = require('../../lib/mute-core');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// "after 2h for 1h" / "2h" / "" → { kind, ... } | { error }
 function parseWindow(tokens) {
     const t = tokens.join(' ').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2').split(/\s+/).filter(Boolean);
     if (t[0] === 'for') t.shift();
@@ -54,7 +57,6 @@ module.exports = {
 
     async execute(bot, m, args, cmdName = '') {
         const P  = bot.prefix || '.';
-        // .banlist / .bans always mean "show the list", whatever follows
         const a0 = /^(banlist|bans)$/i.test(String(cmdName || '')) ? 'list' : (args[0] || '').toLowerCase();
 
         const usage =
@@ -75,21 +77,18 @@ ${P}sch -ban @user 6pm to 9pm daily
 
 _Time units: s m h d w. The owner and mods can't be banned._`;
 
-        // ── list ─────────────────────────────────────────────────────────────
         if (a0 === 'list' || a0 === 'ls' || a0 === 'status') {
             const r = banStore.renderList(bot);
             return m.reply(r.text, { mentions: r.mentions });
         }
         if (a0 === 'help') return m.reply(usage);
 
-        // ── who ──────────────────────────────────────────────────────────────
         const t = await banStore.targetFromMessage(bot, m, args);
         if (!t) return m.reply(usage);
 
         const why = banStore.protectedReason(bot, t.forms);
         if (why) return m.reply(`⛔ ${why}`);
 
-        // ── when ─────────────────────────────────────────────────────────────
         const w = parseWindow(t.rest);
         if (w.error) {
             return m.reply(`⚠️ ${w.error} Try:\n${P}ban @user 2h\n${P}ban @user after 2h\n${P}ban @user after 2h for 1h\n_(units: s m h d w)_`);

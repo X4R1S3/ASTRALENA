@@ -1,5 +1,24 @@
-// Tests for the anti-system MUTE action, the daily `sch` schedule and the .jid command.
-// Run with: node tests/antiMute.test.js   (no network, no WhatsApp)
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const Module = require('module');
@@ -8,8 +27,6 @@ const fs = require('fs');
 const os = require('os');
 
 const realRoot = path.join(__dirname, '..');
-// Run against a throwaway copy of the code so the commands' own root-relative
-// ./database paths (and lib/muteStore.js) land in a temp dir, never in the repo.
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'astralena-antimute-'));
 fs.cpSync(path.join(realRoot, 'lib'), path.join(root, 'lib'), { recursive: true });
 fs.mkdirSync(path.join(root, 'commands'));
@@ -76,11 +93,9 @@ function cmdMsg(chat = GROUP, extra = {}) {
   const replies = [];
   return { replies, m: { isGroup: chat.endsWith('@g.us'), chat, sender: ADMIN, key: { id: 'C' }, mentions: [], msg: {}, reply: async (t) => { replies.push(t); }, ...extra } };
 }
-// Same shape the real handler passes: a plain array carrying extra props.
 function argv(bot, m, list) {
   const a = list.slice(); a.args = a; a.reply = (t) => m.reply(t); a.prefix = bot.prefix; a.sock = bot.sock; a.bot = bot; return a;
 }
-// A schedule window covering "now" in the bot's timezone (and one that doesn't).
 function windowAround(minutesBefore, minutesAfter) {
   const c = new Intl.DateTimeFormat('en-GB', { timeZone: tz.get(), hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
   const cur = (parseInt(c.find((p) => p.type === 'hour').value, 10) % 24) * 60 + parseInt(c.find((p) => p.type === 'minute').value, 10);
@@ -91,7 +106,6 @@ function windowAround(minutesBefore, minutesAfter) {
 
 (async () => {
   console.log('schedule windows (effective):');
-  // Lagos = UTC+1, so 01:30 UTC is 02:30 there.
   const win = { id: 'a', action: 'mute', from: { hour: 2, minute: 0 }, to: { hour: 6, minute: 0 } };
   const base = { enabled: false, action: 'delete', maxWarns: 3, schedules: [win] };
   await check('inside the window: forced ON, action mute, mute lasts until the window ends', () => {
@@ -112,8 +126,8 @@ function windowAround(minutesBefore, minutesAfter) {
   });
   await check('overnight window (10pm to 2am) and an explicit mute length', () => {
     const night = { enabled: true, action: 'warn', schedules: [{ action: 'mute', muteMs: 600000, from: { hour: 22, minute: 0 }, to: { hour: 2, minute: 0 } }] };
-    assert.strictEqual(antiMute.effective(night, Date.UTC(2026, 10, 23, 22, 30, 0)).muteMs, 600000);   // 23:30 Lagos
-    assert.strictEqual(antiMute.effective(night, Date.UTC(2026, 10, 23, 0, 30, 0)).action, 'mute');    // 01:30 Lagos
+    assert.strictEqual(antiMute.effective(night, Date.UTC(2026, 10, 23, 22, 30, 0)).muteMs, 600000);
+    assert.strictEqual(antiMute.effective(night, Date.UTC(2026, 10, 23, 0, 30, 0)).action, 'mute');
     assert.strictEqual(antiMute.effective(night, Date.UTC(2026, 10, 23, 12, 0, 0)), night);
   });
   await check('a delete/kick window keeps its own action', () => {
@@ -152,8 +166,6 @@ function windowAround(minutesBefore, minutesAfter) {
       assert.match(out, /mute \[time\]/, `${file}: status lists the mute usage`);
       assert.match(out, /02:00-06:00/, `${file}: status lists the schedule`);
 
-      // each command's own sub-commands still work after the hook
-      // (antigm sets its action with `action <x>`; antifake has no delete, only kick/warn)
       const own = file === 'antigm' ? ['action', 'delete'] : file === 'antifake' ? ['kick'] : ['delete'];
       await run(...own);
       assert.strictEqual(readDb(key)[GROUP].action, own[own.length - 1], `${file}: its own .${own.join(' ')} still works`);
@@ -283,7 +295,7 @@ function windowAround(minutesBefore, minutesAfter) {
 
   console.log('engine: schedules:');
   await check('antilink OFF + `delete`, schedule window open now: links are muted until the window ends', async () => {
-    const w = windowAround(30, 90);   // 30 min ago -> 90 min from now
+    const w = windowAround(30, 90);
     writeDb('antilink', { [GROUP]: { enabled: false, action: 'delete', schedules: [{ action: 'mute', ...w }] } });
     fs.rmSync('./database/muteusers.json', { force: true });
     const { bot, calls } = mkBot();
@@ -295,7 +307,7 @@ function windowAround(minutesBefore, minutesAfter) {
     assert.ok(left > 85 * 60000 && left <= 90 * 60000, `mute should last ~until window end (got ${Math.round(left / 60000)}m)`);
   });
   await check('same setup, window closed: antilink stays OFF and does nothing', async () => {
-    const w = windowAround(-120, 180);   // starts in 2h, ends in 3h
+    const w = windowAround(-120, 180);
     writeDb('antilink', { [GROUP]: { enabled: false, action: 'delete', schedules: [{ action: 'mute', ...w }] } });
     fs.rmSync('./database/muteusers.json', { force: true });
     const { bot, calls } = mkBot();
@@ -366,7 +378,6 @@ function windowAround(minutesBefore, minutesAfter) {
     await sleep(80);
     assert.strictEqual(muteStore.rawChatMute(USER, GROUP), null);
     assert.ok(calls.sent.some((s) => /Orbital silence has ended/.test(s.text)));
-    // an admin already unmuted: no notice
     const before = calls.sent.length;
     muteCore.schedule({ type: 'antiUnmute', chat: GROUP, target: USER, expiresAt: Date.now() - 1, mutedBy: 'anti-system', extra: { mutedAtStamp: mutedAt } });
     muteCore.init(bot);

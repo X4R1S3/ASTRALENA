@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { loadDB, saveDB, getUser, fmt, CURRENCY } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const PETS = [
     { id: 'dog',    emoji: '🐶', name: 'Dog',    price: 2000,  desc: 'Loyal and loving companion' },
@@ -13,7 +34,7 @@ const PETS = [
 ];
 
 const CARE_COST   = 200;
-const CARE_CD     = 6 * 60 * 60 * 1000;  // 6 hours
+const CARE_CD     = 6 * 60 * 60 * 1000;
 const RENAME_COST = 500;
 
 module.exports = {
@@ -28,7 +49,6 @@ module.exports = {
         const user = getUser(db, m.sender);
         const sub  = args[0]?.toLowerCase();
 
-        // ── No args — show pet status or store ─────────────────────────────
         if (!sub) {
             if (user.pet) {
                 const p = user.pet;
@@ -57,7 +77,6 @@ Use *${bot.prefix}petstore list* to see available pets.
 Use *${bot.prefix}petstore buy <pet>* to get one.`);
         }
 
-        // ── List ─────────────────────────────────────────────────────────────
         if (sub === 'list') {
             const list = PETS.map((p, i) =>
                 `${i+1}. ${p.emoji} *${p.name}* — 🪙${fmt(p.price)}\n   _${p.desc}_`
@@ -65,7 +84,6 @@ Use *${bot.prefix}petstore buy <pet>* to get one.`);
             return await m.reply(`🏪 *PET STORE*\n\n${list}\n\nUse: *${bot.prefix}petstore buy <name>*`);
         }
 
-        // ── Buy ───────────────────────────────────────────────────────────────
         if (sub === 'buy') {
             if (user.pet) return await m.reply(`❌ You already have a pet: ${user.pet.emoji} *${user.pet.name}*!\nRelease it first with *${bot.prefix}pet release*`);
             const petName = args[1]?.toLowerCase();
@@ -96,7 +114,6 @@ Name your pet with: *${bot.prefix}pet rename <name>*
 Care for it with: *${bot.prefix}pet care*`);
         }
 
-        // ── Care ──────────────────────────────────────────────────────────────
         if (sub === 'care') {
             if (!user.pet) return await m.reply(`❌ You don't have a pet! Buy one with *${bot.prefix}petstore buy <name>*`);
             const now      = Date.now();
@@ -125,7 +142,6 @@ Cost: 🪙*-${fmt(CARE_COST)}*
 Balance: 🪙*${fmt(user.wallet)}*`);
         }
 
-        // ── Rename ────────────────────────────────────────────────────────────
         if (sub === 'rename') {
             if (!user.pet) return await m.reply(`❌ You don't have a pet!`);
             const newName = args.slice(1).join(' ').trim();
@@ -139,7 +155,6 @@ Balance: 🪙*${fmt(user.wallet)}*`);
             return await m.reply(`✅ Renamed *${oldName}* → *${newName}*!\nCost: 🪙*-${fmt(RENAME_COST)}*`);
         }
 
-        // ── Release ───────────────────────────────────────────────────────────
         if (sub === 'release') {
             if (!user.pet) return await m.reply(`❌ You don't have a pet!`);
             const p = user.pet;

@@ -1,27 +1,34 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs   = require('fs-extra');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
-// Same file setwelcome.js / setgoodbye.js already use — "one file, all group
-// event config". This command only ever merges new fields into it, never
-// touches welcomeEnabled/goodbyeEnabled/welcome/goodbye directly except when
-// `.events on/off` intentionally includes them (per spec: those two already
-// have their own dedicated commands, but `.events on` still switches them on
-// too, since it's meant to be the single "turn everything basic on" switch).
 const DB     = path.join(PROJECT_ROOT, 'database/groupEvents.json');
 const readDB = () => { try { return JSON.parse(fs.readFileSync(DB, 'utf8')); } catch { return {}; } };
 const saveDB = (d) => { fs.ensureDirSync(path.dirname(DB)); fs.writeFileSync(DB, JSON.stringify(d, null, 2)); };
 
-// Maps a normalized (lowercased, spaces/hyphens stripped) sub-feature name
-// to its field in groupEvents.json. Accepts a few spellings/spacings —
-// "antiinvaid-promotion" / "antiinvaid promotion" / "antiinvaidpromotion"
-// should all work the same.
 const FIELD = {
     promote:               'promoteEnabled',
     demote:                'demoteEnabled',
@@ -71,7 +78,6 @@ module.exports = {
         const keyParts = state ? args.slice(0, -1) : args;
         const key = keyParts.join('').toLowerCase().replace(/[^a-z]/g, '');
 
-        // ── .events / .events status — full summary ─────────────────────
         if (!args.length || (key === '' && state === 'status')) {
             const line = (field) => {
                 const on = field === 'welcomeEnabled'
@@ -105,7 +111,6 @@ ${P}events status`
             );
         }
 
-        // ── .events on / .events off — the 4 base toggles ───────────────
         if (key === '' && (state === 'on' || state === 'off')) {
             const enabled = state === 'on';
             save({
@@ -120,7 +125,6 @@ ${P}events status`
             );
         }
 
-        // ── .events <name> on/off — individual toggle ────────────────────
         const field = FIELD[key];
         if (field && (state === 'on' || state === 'off')) {
             const enabled = state === 'on';

@@ -1,4 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'md',
@@ -27,11 +48,10 @@ module.exports = {
             language = input.slice(0, pipeIndex).trim().toLowerCase();
             code = input.slice(pipeIndex + 1).trim();
         } else {
-            language = 'markdown'; // default
+            language = 'markdown';
             code = input;
         }
 
-        // Language aliases
         const langMap = {
             'js': 'javascript',
             'javascript': 'javascript',
@@ -61,7 +81,6 @@ module.exports = {
         const finalLang = langMap[language] || language;
 
         try {
-            // Send as a beautifully formatted WhatsApp markdown text message
             const finalText = `*📝 ${finalLang.charAt(0).toUpperCase() + finalLang.slice(1)} Code*\n\n` +
                               '```' + finalLang + '\n' +
                               code + '\n' +
@@ -75,7 +94,6 @@ module.exports = {
         } catch (error) {
             console.error('[MD ERROR]', error.message || error);
             
-            // Fallback to normal markdown if the main send fails
             reply('```' + finalLang + '\n' + code + '```');
         }
     }

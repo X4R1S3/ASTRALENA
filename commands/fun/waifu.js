@@ -1,12 +1,32 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
  
 const axios = require('axios');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
  
-// waifu.im SFW categories
 const WAIFU_TAGS = {
     waifu:     'waifu',
-    neko:      'maid',       // closest to neko on waifu.im
+    neko:      'maid',
     maid:      'maid',
     marin:     'uniform',
     uniform:   'uniform',
@@ -23,7 +43,7 @@ const WAIFU_TAGS = {
     husbando:  'husbando',
     shinobu:   'shinobu',
     megumin:   'megumin',
-    ero:       'ero',        // borderline, still SFW on waifu.im
+    ero:       'ero',
 };
  
 const DESCRIPTIONS = {
@@ -57,7 +77,6 @@ async function fetchWaifuIm(tag) {
     return images[Math.floor(Math.random() * images.length)];
 }
  
-// Fallback: waifu.pics
 async function fetchWaifuPics(type = 'waifu') {
     const resp = await axios.get(`https://api.waifu.pics/sfw/${type}`, { timeout: 10000 });
     return { url: resp.data?.url, source: null };
@@ -93,7 +112,6 @@ module.exports = {
                 imageUrl  = img.url;
                 sourceUrl = img.source || null;
             } catch {
-                // Fallback to waifu.pics (maps some tags to generic)
                 const wpType = ['waifu','neko','shinobu','megumin','blush','smile','wave','happy','wink'].includes(rawCmd)
                     ? rawCmd : 'waifu';
                 const fb = await fetchWaifuPics(wpType);

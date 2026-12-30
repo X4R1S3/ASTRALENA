@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { loadDB, saveDB, getUser, addXP, fmt, CURRENCY } = require('../../lib/economyEngine');
 const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const BJ_DB = './database/blackjack_sessions.json';
 
@@ -47,7 +68,6 @@ module.exports = {
         const sessions = loadSessions();
         const sess = sessions[m.sender];
 
-        // ── Ongoing game ─────────────────────────────────────────────────────
         if (sess) {
             const action = (args[0] || '').toLowerCase();
 
@@ -56,7 +76,6 @@ module.exports = {
                 const total = handTotal(sess.playerHand);
 
                 if (total > 21) {
-                    // Bust
                     user.wallet -= sess.bet;
                     user.stats.lost = (user.stats.lost || 0) + sess.bet;
                     delete sessions[m.sender];
@@ -70,7 +89,6 @@ module.exports = {
             }
 
             if (action === 'stand') {
-                // Dealer plays
                 while (handTotal(sess.dealerHand) < 17) sess.dealerHand.push(sess.deck.shift());
                 const pTotal = handTotal(sess.playerHand);
                 const dTotal = handTotal(sess.dealerHand);
@@ -101,7 +119,6 @@ module.exports = {
             return await m.reply(`🃏 Active game!\nYour hand: ${sess.playerHand.join(' ')} = *${handTotal(sess.playerHand)}*\nDealer shows: ${sess.dealerHand[0]} *?*\n\nType *.bj hit* or *.bj stand*`);
         }
 
-        // ── New game ─────────────────────────────────────────────────────────
         const bet = parseInt(args[0]);
         if (!bet || bet < 10) return await m.reply(`Usage: *.blackjack <amount>*\nThen: *.bj hit* or *.bj stand*\nExample: .bj 500`);
         if (bet > user.wallet) return await m.reply(`❌ You only have *${fmt(user.wallet)}* ${CURRENCY} in your wallet.`);
@@ -110,7 +127,6 @@ module.exports = {
         const playerHand = [deck.shift(), deck.shift()];
         const dealerHand = [deck.shift(), deck.shift()];
 
-        // Blackjack check
         if (handTotal(playerHand) === 21) {
             const winnings = Math.floor(bet * 1.5);
             user.wallet += winnings;

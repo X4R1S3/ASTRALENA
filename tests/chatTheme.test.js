@@ -1,5 +1,25 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
-// Run: node tests/chatTheme.test.js
 const assert = require('assert');
 const ct = require('../lib/chatTheme');
 const baileys = require('../lib/baileys');
@@ -151,7 +171,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     let h = harness({ nativeProto: true });
     await background.execute(h.bot, msg, h.args(['http://127.0.0.1/x.jpg']));
     assert(/not allowed/.test(h.replies[0]));
-    // replied image -> chat-theme upload -> customImage
     useWallpaperStubs();
     baileys.prepareWAMessageMedia = async (c, o) => {
       assert(Buffer.isBuffer(c.image) && typeof o.upload === 'function');
@@ -162,7 +181,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     await background.execute(h.bot, { ...msg, quoted }, h.args(['dim=0.4']));
     const ci = h.relayed[0][1].protocolMessage.chatThemeSetting.customImage;
     assert.strictEqual(ci.directPath, '/v/p'); assert.strictEqual(ci.dimLevel, 0.4);
-    // no source
     h = harness({ nativeProto: true });
     await background.execute(h.bot, msg, h.args([]));
     assert(/reply to an image/i.test(h.replies[0]));
@@ -181,8 +199,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(testwp.ownerOnly, true); assert.strictEqual(wpids.ownerOnly, true);
   });
 
-  // ── hand-encoded protobuf (library proto without ChatThemeSetting) ──────────
-  // Minimal protobuf reader used to verify the bytes against WhatsApp's field numbers.
   const readVarint = (b, o) => { let v = 0n, sh = 0n, i = o; for (;;) { const x = b[i++]; v |= BigInt(x & 0x7f) << sh; if (!(x & 0x80)) break; sh += 7n; } return [v, i]; };
   function fields(buf) {
     const out = []; let o = 0;
@@ -227,13 +243,11 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(opts.mediaTypeOverride, 'chat_theme');
     assert.strictEqual(message.protocolMessage.type, 34);
     assert(Buffer.isBuffer(message.messageContextInfo?.messageSecret) && message.messageContextInfo.messageSecret.length === 32);
-    // the library's encoder is now hooked: our message encodes to the raw bytes...
     const bytes = Buffer.from(baileys.proto.Message.encode(message).finish());
     const top = fields(bytes);
     const st = fields(one(fields(one(top, 12).b), 30).b);
     assert.strictEqual(one(st, 3).b.toString(), 'Emerald@Minimal');
     assert.strictEqual(one(fields(one(top, 35).b), 3).b.length, 32);
-    // ...and every other message still goes through the library's own encoder
     assert.strictEqual(baileys.proto.Message.encode({ conversation: 'hi' }).finish().toString(), 'ORIG:conversation');
     assert(/Chat theme changed to Emerald@Minimal\./.test(h.replies[0]));
   });
@@ -245,7 +259,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     const wrapped = { deviceSentMessage: { destinationJid: msg.chat, message }, messageContextInfo: {} };
     const out = Buffer.from(baileys.proto.Message.encode(wrapped).finish());
     assert(out.subarray(0, 5).toString() === 'ORIG:');
-    const tail = out.subarray(out.indexOf(Buffer.from([0xfa, 0x01])));     // field 31, wire 2
+    const tail = out.subarray(out.indexOf(Buffer.from([0xfa, 0x01])));
     const dev = fields(one(fields(tail), 31).b);
     const st = fields(one(fields(one(fields(one(dev, 2).b), 12).b), 30).b);
     assert.strictEqual(one(fields(one(st, 11).b), 1).n, 0xFFE8F5E9);
@@ -313,7 +327,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     const t = { solidColor: { colorLight: '#FFFFEB3B', colorDark: '#FF33300A', doodleColorLight: '#FFC8B900', doodleColorDark: '#FF665C00', isDoodleEnabled: true } };
     const sc = ct.toThemeSetting(t, proto).solidColor;
     assert.deepStrictEqual(sc, { backgroundLightArgb: 0xFFFFEB3B, backgroundDarkArgb: 0xFF33300A, doodleLightArgb: 0xFFC8B900, doodleDarkArgb: 0xFF665C00, isDoodleEnabled: true });
-    // string-field variant (colorLight / doodleColorLight) is filled too
     class Solid2 {}
     Object.assign(Solid2.prototype, { colorLight: null, colorDark: null, doodleColorLight: null, doodleColorDark: null, isDoodleEnabled: null });
     const sc2 = ct.toThemeSetting(t, { Message: { ChatSolidColorWallpaper: Solid2 } }).solidColor;
@@ -321,7 +334,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.deepStrictEqual(ct.protoFields(proto, 'ChatSolidColorWallpaper').sort(), ['backgroundDarkArgb', 'backgroundLightArgb', 'doodleDarkArgb', 'doodleLightArgb', 'isDoodleEnabled']);
   });
 
-  // Stand-in for the library's media maps and key derivation.
   function useWallpaperStubs() {
     baileys.MEDIA_PATH_MAP = { image: '/mms/image' };
     baileys.MEDIA_HKDF_KEY_MAPPING = { image: 'Image' };
@@ -351,7 +363,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.relayed.length, 0);
   });
 
-  // ═══ Vortex features ═══════════════════════════════════════════════════════
   const wire = h => (h.sent[0]?.[1]?.chatTheme) || h.relayed[0]?.[1]?.protocolMessage?.chatThemeSetting;
 
   await check('Vortex colours: all 20 names + hex parse to opaque ARGB', () => {
@@ -376,15 +387,15 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
   await check('parseSolidSpec understands Vortex and CODY syntax, and who wins on shared names', () => {
     let r = ct.parseSolidSpec(['pink'], { vortexFirst: true }).solidColor;
     assert.deepStrictEqual(r, { colorLight: '#FFFF69B4', colorDark: '#FFFF69B4', isDoodleEnabled: true });
-    r = ct.parseSolidSpec(['pink'], { vortexFirst: false }).solidColor;           // CODY's own pink pair
+    r = ct.parseSolidSpec(['pink'], { vortexFirst: false }).solidColor;
     assert.deepStrictEqual([r.colorLight, r.colorDark], ['#FFFCE4EC', '#FF4A102A']);
-    r = ct.parseSolidSpec(['blue', 'navy'], { vortexFirst: false }).solidColor;   // light + dark pair
+    r = ct.parseSolidSpec(['blue', 'navy'], { vortexFirst: false }).solidColor;
     assert.deepStrictEqual([r.colorLight, r.colorDark], ['#FF1E90FF', '#FF000080']);
     r = ct.parseSolidSpec(['#ff0000', 'nodoodle']).solidColor;
     assert.deepStrictEqual([r.colorLight, r.colorDark, r.isDoodleEnabled], ['#FFFF0000', '#FFFF0000', false]);
-    r = ct.parseSolidSpec(['gold']).solidColor;                                   // Vortex-only name works anywhere
+    r = ct.parseSolidSpec(['gold']).solidColor;
     assert.strictEqual(r.colorLight, '#FFD4AF37');
-    r = ct.parseSolidSpec(['indigo'], { vortexFirst: true }).solidColor;          // CODY-only name works in Vortex flow
+    r = ct.parseSolidSpec(['indigo'], { vortexFirst: true }).solidColor;
     assert.strictEqual(r.colorLight, '#FFE8EAF6');
     assert.deepStrictEqual(ct.parseSolidSpec(['blue', 'zzz']), { error: 'dark' });
     assert.strictEqual(ct.parseSolidSpec(['zzz']), null);
@@ -412,7 +423,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(wire(h).colorSchemeId, 'Emerald@Minimal'); assert.strictEqual(h.replies[0], 'Theme set to Emerald@Minimal');
     h = harness(); await settheme.execute(h.bot, msg, h.args(['royal']));
     assert.strictEqual(wire(h).colorSchemeId, 'Royal-Blue@Minimal');
-    h = harness(); await settheme.execute(h.bot, msg, h.args(['emerald']));          // a theme name, not a colour
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['emerald']));
     assert.strictEqual(wire(h).colorSchemeId, 'Emerald@Minimal');
     h = harness(); await settheme.execute(h.bot, msg, h.args(['scheme', 'Pink@Minimal']));
     assert.strictEqual(wire(h).colorSchemeId, 'Pink@Minimal');
@@ -438,7 +449,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert(/Give a color name or hex/.test(h.replies[0]));
     h = harness(); await settheme.execute(h.bot, msg, h.args(['blue', 'zzz']));
     assert(/dark color is not valid/.test(h.replies[0]) && h.sent.length === 0);
-    h = harness(); await settheme.execute(h.bot, msg, h.args(['indigo']));              // CODY colour in the Vortex command
+    h = harness(); await settheme.execute(h.bot, msg, h.args(['indigo']));
     assert.strictEqual(wire(h).solidColor.colorLight, '#FFE8EAF6');
     h = harness(); await settheme.execute(h.bot, msg, h.args(['clear']));
     assert.strictEqual(wire(h).clearTheme, true); assert.strictEqual(h.replies[0], 'Chat theme cleared.');
@@ -453,20 +464,16 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     await settheme.execute(h.bot, m1, h.args(['@2347000000002', 'pink']));
     assert.strictEqual(h.sent[0][0], '2347000000002@s.whatsapp.net');
     assert.strictEqual(h.replies[0], 'Theme color set for @2347000000002.');
-    // reply in a group, LID resolved to a phone number
     h = harness({ sock: lidSock });
     const m2 = { ...msg, chat: '120363@g.us', isGroup: true, quoted: { key: { participant: '555@lid' } } };
     await settheme.execute(h.bot, m2, h.args(['red']));
     assert.strictEqual(h.sent[0][0], '2348000000001@s.whatsapp.net');
-    // unresolvable LID -> Vortex message, nothing sent
     h = harness({ sock: lidSock });
     await settheme.execute(h.bot, { ...m2, quoted: { key: { participant: '999@lid' } } }, h.args(['red']));
     assert(/could not find that user's real number/.test(h.replies[0]) && h.sent.length === 0);
-    // replying to the bot itself does not redirect the theme
     h = harness({ sock: lidSock });
     await settheme.execute(h.bot, { ...m2, quoted: { key: { participant: 'bot@s.whatsapp.net' } } }, h.args(['red']));
     assert.strictEqual(h.sent[0][0], '120363@g.us');
-    // explicit number target
     h = harness(); await settheme.execute(h.bot, msg, h.args(['2349999999999', 'teal']));
     assert.strictEqual(h.sent[0][0], '2349999999999@s.whatsapp.net');
   });
@@ -509,19 +516,15 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
     assert.strictEqual(ct.readWallpaper(msg.chat).toString(), 'REPLIED-IMAGE', 'recorded for .getwallpaper');
 
-    // nothing to use -> Vortex usage text
     h = harness({ nativeProto: true });
     await setwallpaper.execute(h.bot, msg, h.args([]));
     assert(/Use: \.setwallpaper with an image caption, reply to an image, \.setwallpaper @user/.test(h.replies[0]));
-    // image that cannot be downloaded
     h = harness({ nativeProto: true });
     await setwallpaper.execute(h.bot, { ...msg, quoted: { message: { imageMessage: {} }, download: async () => { throw new Error('gone'); } } }, h.args([]));
     assert.strictEqual(h.replies[0], 'Could not download that image. Try again with a fresh copy.');
-    // private/local links are refused
     h = harness({ nativeProto: true });
     await setwallpaper.execute(h.bot, msg, h.args(['http://127.0.0.1/a.jpg']));
     assert(/Could not fetch an image from that link/.test(h.replies[0]));
-    // profile picture: none / failure
     h = harness({ nativeProto: true, sock: { profilePictureUrl: async () => { const e = new Error('item-not-found'); e.output = { statusCode: 404 }; throw e; } } });
     await setwallpaper.execute(h.bot, { ...msg, mentions: ['2347000000002@s.whatsapp.net'] }, h.args([]));
     assert.strictEqual(h.replies[0], 'That user has no profile picture.');
@@ -582,7 +585,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
         ChatThemeSetting: {
           fromObject: () => ({ settingTimestampMs: 1, solidColor: { backgroundLightArgb: 0, backgroundDarkArgb: 0, isDoodleEnabled: true } }),
         },
-        fromObject: o => ({ ...o }), // strips Symbol properties
+        fromObject: o => ({ ...o }),
         encode: m => ({ finish: () => Buffer.from('ORIG:' + Object.keys(m).join(',')) }),
       },
     };
@@ -655,10 +658,8 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.throws(() => ct.toThemeSetting({ clearTheme: true, solidColor: { colorLight: '#FFFF0000' } }, {}), /Conflicting chat theme fields/);
     assert.throws(() => ct.toThemeSetting({ clearTheme: true, colorSchemeId: 'Emerald@Minimal' }, {}), /Conflicting chat theme fields/);
     assert.throws(() => ct.encodeThemeSetting({ settingTimestampMs: 1700000000000, solidColor: { colorLight: '#FFFF0000' }, animatedWallpaper: { animatedWallpaperId: 'A1' } }), /Conflicting chat theme fields/);
-    // seconds timestamp flagged as warning
     const w = ct.detectThemeWarnings({ settingTimestampMs: 1700000000, colorSchemeId: 'Emerald@Minimal' });
     assert(w.some(x => /seconds, not ms/.test(x)));
-    // stockImage encodes cleanly as field 12
     const siBytes = ct.encodeThemeMessage({ settingTimestampMs: 1700000000000, stockImage: { stockImageId: 'STK1', dimLevel: 0.25 } });
     const siDec = ct.decodeThemeMessageWire(siBytes);
     assert.strictEqual(siDec.protocolMessageType, 34);
@@ -708,7 +709,6 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     };
     const devMsg = { ...msg, chat: '123:4@s.whatsapp.net' };
     await chattheme.execute(h.bot, devMsg, h.args(['yellow']));
-    // target normalized (:4 stripped)
     assert.strictEqual(h.relayed[0][0], '123@s.whatsapp.net');
     assert.strictEqual(h.relayed[0][2].mediaTypeOverride, 'chat_theme');
     assert(Buffer.isBuffer(h.relayed[0][1].messageContextInfo?.messageSecret) && h.relayed[0][1].messageContextInfo.messageSecret.length === 32);

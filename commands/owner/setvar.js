@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs   = require('fs-extra');
 const path = require('path');
 const tz   = require('../../lib/timezone');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 const DB   = path.join(PROJECT_ROOT, 'database/variables.json');
@@ -45,9 +62,6 @@ module.exports = {
 
         if (!key || value === '') return await m.reply('Usage: `.setvar KEY=value`');
 
-        // TIME_ZONE drives every schedule, cron job, timer-of-day and displayed
-        // time (see lib/timezone.js). Validate first; store the canonical name
-        // ("africa/lagos" -> "Africa/Lagos") and apply it live.
         if (key === 'TIMEZONE' || key === 'TZ') key = 'TIME_ZONE';
         if (key === 'TIME_ZONE') {
             const zone = tz.set(value);
@@ -57,14 +71,12 @@ module.exports = {
             value = zone;
         }
 
-        // Save to database/variables.json (persistent)
         const vars = readVars();
         vars[key]  = value;
         saveVars(vars);
 
-        // Apply to live config immediately
         try {
-            const cfg = bot.config;  // Use live bot.config directly — no require needed
+            const cfg = bot.config;
             const keyMap = {
                 BOT_NAME:     'settings.title',
                 PREFIX:       'prefix',
@@ -113,13 +125,11 @@ module.exports = {
             }
             if (key === 'AUTOREPLY_TYPE') bot.config.AUTOREPLY_TYPE = value;
             if (key === 'AUTOREPLY_STICKER') bot.config.AUTOREPLY_STICKER = value;
-            // Apply PREFIX live so commands work without restart
             if (key === 'PREFIX') {
                 bot.config.prefix = value;
                 try { bot.prefix = value; } catch {}
             }
             if (key === 'MODE') bot.config.mode = value;
-            // AI keys / model overrides take effect immediately (read from bot.config by lib/ai/engine.js)
             if (/^(GROQ_API_KEY|OPENROUTER_API_KEY|RAPIDAPI_KEY|REMOVEBG_API|AI_MODEL_[A-Z0-9_]+)$/.test(key)) bot.config[key] = value;
             if (key === 'BOT_NAME') {
                 if (!bot.config.settings) bot.config.settings = {};

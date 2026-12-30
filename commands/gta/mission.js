@@ -1,8 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getGtaUser, saveGtaUser, CHARACTERS, EVENTS, getWantedLabel, GANGS } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, addXP, fmt } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-const MISSION_CD = 30 * 60 * 1000; // 30 mins
+const MISSION_CD = 30 * 60 * 1000;
 
 const MISSIONS = [
     { id: 'big_smoke',  char: 'big_smoke', name: 'Wrong Side of the Tracks',   reward: [800,2000],   desc: 'Help Big Smoke hit some Vagos on the train', wantedGain: 1 },

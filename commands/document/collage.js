@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const sharp = require('sharp');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'collage',
@@ -12,12 +33,10 @@ module.exports = {
     async execute(bot, m, args) {
         const prefix = bot.prefix || '.';
         const subcommand = args[0] ? args[0].toLowerCase() : null;
-        const sessionKey = `${m.sender}_${m.chat}`; // Track per user, per chat
+        const sessionKey = `${m.sender}_${m.chat}`;
 
-        // Initialize global sessions map if it doesn't exist
         if (!global.collageSessions) global.collageSessions = new Map();
 
-        // 1. ADD command
         if (subcommand === 'add') {
             const quoted = m.quoted;
             const isImage = quoted && (
@@ -39,7 +58,6 @@ module.exports = {
 
             if (!imgBuffer) return await m.reply('❌ The downloaded image is empty or corrupted.');
 
-            // Get or create session
             let session = global.collageSessions.get(sessionKey);
             if (!session) {
                 session = { images: [], layout: 'grid' };
@@ -51,13 +69,11 @@ module.exports = {
             return await m.reply(`*✅ Image added!*\nTotal images: ${session.images.length}\n_Type ${prefix}collage push to generate._`);
         }
 
-        // 2. CLEAR command (Quality of life upgrade)
         if (subcommand === 'clear') {
             global.collageSessions.delete(sessionKey);
             return await m.reply('*🧹 Collage queue cleared!*');
         }
 
-        // 3. PUSH command (generate collage)
         if (subcommand === 'push') {
             const session = global.collageSessions.get(sessionKey);
             
@@ -65,7 +81,6 @@ module.exports = {
                 return await m.reply(`❌ You need at least 2 images to make a collage. Use *${prefix}collage add* on replied images first.`);
             }
 
-            // Optional layout argument
             let layout = args[1]?.toLowerCase() || session.layout || 'grid';
             if (!['grid', 'row', 'col', 'column'].includes(layout)) {
                 layout = 'grid';
@@ -83,7 +98,6 @@ module.exports = {
                 const isCol = layout === 'col' || layout === 'column';
                 const isGrid = layout === 'grid';
 
-                // Resize all images to uniform squares
                 const resized = await Promise.all(
                     images.map(buf =>
                         sharp(buf)
@@ -96,7 +110,6 @@ module.exports = {
                 let collageBuffer;
 
                 if (isRow || (isGrid && count === 2)) {
-                    // ROW LAYOUT
                     const totalW = SIZE * count + GAP * (count - 1);
                     const base = sharp({
                         create: { width: totalW, height: SIZE, channels: 4, background: { r: 20, g: 20, b: 20, alpha: 1 } }
@@ -109,7 +122,6 @@ module.exports = {
                     collageBuffer = await base.composite(composites).jpeg({ quality: 92 }).toBuffer();
                     
                 } else if (isCol) {
-                    // COLUMN LAYOUT
                     const totalH = SIZE * count + GAP * (count - 1);
                     const base = sharp({
                         create: { width: SIZE, height: totalH, channels: 4, background: { r: 20, g: 20, b: 20, alpha: 1 } }
@@ -122,8 +134,7 @@ module.exports = {
                     collageBuffer = await base.composite(composites).jpeg({ quality: 92 }).toBuffer();
                     
                 } else {
-                    // GRID LAYOUT
-                    const cols = count <= 2 ? count : 2; // Default to 2 columns for grid
+                    const cols = count <= 2 ? count : 2;
                     const rows = Math.ceil(count / cols);
                     const totalW = cols * SIZE + GAP * (cols - 1);
                     const totalH = rows * SIZE + GAP * (rows - 1);
@@ -144,7 +155,6 @@ module.exports = {
                     caption: `*🖼️ COLLAGE GENERATED*\n*Images:* ${count} | *Layout:* ${layout.toUpperCase()}`
                 }, { quoted: m });
 
-                // Clear session after successful push
                 global.collageSessions.delete(sessionKey);
 
             } catch (err) {
@@ -154,7 +164,6 @@ module.exports = {
             return;
         }
 
-        // 4. No valid subcommand: show usage
         let helpText = `*🖼️ COLLAGE BUILDER*\n\n`;
         helpText += `*Usage:*\n`;
         helpText += `*1.* Reply to an image with *${prefix}collage add*\n`;

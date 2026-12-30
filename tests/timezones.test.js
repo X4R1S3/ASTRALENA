@@ -1,5 +1,24 @@
-// .setvar TIME_ZONE=... drives the whole bot's clock.
-// Run with: node tests/timezone.test.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -41,7 +60,7 @@ const check = async (l, fn) => { try { await fn(); passed++; console.log(`  ok -
   });
   await check('anticall schedule follows the timezone', () => {
     const { isWithinSchedule } = require(path.join(root, 'lib/anticallManager.js'));
-    const at = new Date('2026-10-18T10:30:00Z');   // 11:30 Lagos, 19:30 Tokyo
+    const at = new Date('2026-10-18T10:30:00Z');
     const sched = { enabled: true, type: 'always', start: '11:00', end: '12:00', days: [], dates: [], months: [] };
     tz.set('Africa/Lagos'); assert.strictEqual(isWithinSchedule(sched, at), true);
     tz.set('Asia/Tokyo');   assert.strictEqual(isWithinSchedule(sched, at), false);
@@ -76,7 +95,7 @@ const check = async (l, fn) => { try { await fn(); passed++; console.log(`  ok -
   await check('abbreviations and UTC offsets are understood', () => {
     assert.strictEqual(tz.normalize('WAT'), 'Africa/Lagos');
     assert.strictEqual(tz.normalize('est'), 'America/New_York');
-    assert.ok(['Asia/Kolkata', 'Asia/Calcutta'].includes(tz.normalize('IST')));   // Node/ICU spells it Calcutta
+    assert.ok(['Asia/Kolkata', 'Asia/Calcutta'].includes(tz.normalize('IST')));
     assert.strictEqual(tz.normalize('UTC'), 'UTC');
     tz.set('UTC+1'); assert.strictEqual(new Date('2026-01-01T00:00:00Z').getHours(), 1);
     tz.set('GMT-5'); assert.strictEqual(new Date('2026-01-01T00:00:00Z').getHours(), 19);

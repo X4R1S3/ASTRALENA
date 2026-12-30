@@ -1,13 +1,31 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 'use strict';
  
-// Inlined from the now-removed lib/theme.js — fmt() only ever stringified
-// a value safely.
 const fmt = (value) => String(value ?? '');
 const { resolvePhoneJid } = require('../../lib/phone-utils');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
  
-// action = 'block' | 'unblock'
 async function setBlock(sock, jid, action) {
     await sock.updateBlockStatus(jid, action);
 }
@@ -35,10 +53,8 @@ module.exports = {
         const isBlock   = rawCmd === 'block'   || rawCmd === 'blocknum';
         const isUnblock = rawCmd === 'unblock' || rawCmd === 'unblocknum';
  
-        // ── Collect targets ───────────────────────────────────────────────────
         const targets = [];
  
-        // Reply-quoted participant
         const quoted = message.message?.extendedTextMessage?.contextInfo?.participant
                     || message.message?.extendedTextMessage?.contextInfo?.remoteJid;
         if (quoted) {
@@ -46,7 +62,6 @@ module.exports = {
             if (resolved) targets.push(resolved);
         }
  
-        // @mentions
         if (mentionedJid?.length) {
             for (const j of mentionedJid) {
                 const resolved = resolvePhoneJid(j);
@@ -54,7 +69,6 @@ module.exports = {
             }
         }
  
-        // Raw phone number arg (blocknum / unblocknum)
         if (!targets.length && args[0]) {
             const digits = args[0].replace(/\D/g, '');
             if (digits.length >= 7) targets.push(`${digits}@s.whatsapp.net`);

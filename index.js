@@ -1,45 +1,35 @@
 /**
- * Entry point — safe for hosts that hardcode `node index.js` or `npm start`.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Baileys v7+ is ESM-only, so it can't be `require()`d directly from our
- * CommonJS code. We load it ONCE here via the CJS↔ESM bridge
- * (lib/baileys.js → dynamic import), THEN require the actual bot body (app.js).
- * app.js and every module it pulls in destructure Baileys synchronously from the
- * shim, which is fully populated by the time they load.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * The real application lives in app.js — this file is only the loader.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
-// ── pm2 look across restarts ─────────────────────────────────────────────────
-// If a restart left the bot running outside pm2 on the panel, start it again through
-// pm2 (banner + table + "0|ASTRALENA-V3  |" prefix); otherwise make sure the prefix is
-// still printed. Under pm2 this does nothing. See lib/pm2Boot.js.
+
 const _pm2Boot = require('./lib/pm2Boot');
-// A first-time login needs the panel keyboard, which pm2 does not pass on, so
-// that one start runs without pm2 (see lib/loginPrompt.js / lib/startGate.js).
 if (_pm2Boot.shouldRelaunch() && !require('./lib/loginPrompt').loginPending()) {
     _pm2Boot.relaunch(__filename);
     return;
 }
 _pm2Boot.installPrefix();
 
-// ── Quiet panel ─────────────────────────────────────────────────────────────
-// The console shows ONLY the start-up story, in this order:
-//   Mission control online / Igniting ASTRALENA engines..
-//   Orbit upgrade complete + commits (first deploy)  |  Systems nominal (restart)
-//   session lines (✓ Session ID unchanged ... / ⚠ ... fetching from server...)
-//   Locked on WA v…, isLatest: …  →  Docking with WhatsApp...  →  Docking complete
-//   Loading the cargo bay / Cosmic variables reloaded / Strapped in N commands
-//   Touchdown! Deployed on pterodactyl (panel)
-// plus the normal Baileys pre-key / session output, the login + pairing prompts
-// (so a first-time pairing can be completed) and errors that stop the bot from
-// starting at all. Everything else — temp cleaner, health server, connection
-// logs, mute-timer restoration, debug output — keeps running but prints nothing.
-// Set ASTRALENA_DEBUG=1 to turn the filter off and see everything again.
 (function _installConsoleFilter() {
     if (process.env.ASTRALENA_DEBUG === '1') return;
     const ANSI = /\u001b\[[0-9;]*m/g;
     const SHOW = [
-        // start-up story
         /^🌌 Mission control online/, /^🚀 Igniting ASTRALENA engines/,
         /^🛸 Orbit upgrade complete/, /^\d+\. \[[0-9a-f]+\]/, /^🪐 Systems nominal/,
         /^📡 New cargo spotted/, /^💥 Orbit upgrade failed/, /^🔭 Radar check skipped/, /^\.$/,
@@ -50,8 +40,6 @@ _pm2Boot.installPrefix();
         /^\[web-capture\]/,
         /^🌍 Touchdown! Deployed on pterodactyl \(panel\)/,
         /^\d+ commands failed to load/i,
-        // login / session restore / pairing (lib/connection.js) — the prompts must
-        // stay visible or a first-time pairing on the panel can't be completed
         /^No saved credentials found/i, /^1 session id/i, /^2 phone number/i,
         /^Enter your (session id|phone number)/i, /^Using phone number from your settings/i,
         /^\(No keyboard\?/i, /^This panel is not passing console typing/i, /^Open login\.txt in the file manager/i,
@@ -63,7 +51,6 @@ _pm2Boot.installPrefix();
         /^Your pairing code is/i, /^Enter it on your phone to link/i,
         /^Pairing code (request )?failed/i,
         /^WhatsApp logged out; clearing/i, /^Could not clear session dir/i,
-        // link + view-once debug lines (lib/debugLog.js) — screenshot these
         /^\[DEBUG-(CONN|VV)\]/,
     ];
     const FATAL = [/^❌/, /^\s+- /, /^Edit config\.json/, /^Boot attempt/, /^Fatal:/];
@@ -77,30 +64,21 @@ _pm2Boot.installPrefix();
                     return original(...args);
                 }
             } catch {}
-            // anything else: silent
         };
     }
 })();
 
-// First lines of the start-up story (the pm2 banner and table are printed by pm2 itself).
 console.log('🌌 Mission control online — crew mode');
 console.log('\u001b[34m🚀 Igniting ASTRALENA engines..\u001b[0m');
 
-// Centralized temp directory MUST be set up before any library that reads
-// TMPDIR/TMP/TEMP at load time (ffmpeg, canvas, Baileys media handling).
 require('./utils/tempManager').initializeTempSystem();
 
-// Retry the initial Baileys/app load a few times before giving up — a
-// transient failure here (e.g. a slow disk, a momentary module resolution
-// hiccup on a panel host) previously killed the process immediately via
-// process.exit(1), and depending on the host's restart policy that could
-// leave the bot down rather than simply retrying in place.
 (async () => {
     const MAX_ATTEMPTS = 3;
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
         try {
-            await require('./lib/baileys').__load();   // populate the Baileys shim first
-            require('./app.js');                        // app.js self-starts bot.start()
+            await require('./lib/baileys').__load();
+            require('./app.js');
             return;
         } catch (err) {
             console.error(`Boot attempt ${attempt}/${MAX_ATTEMPTS} failed:`, err?.message || err);

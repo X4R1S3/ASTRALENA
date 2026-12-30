@@ -1,5 +1,24 @@
-// ASTRALENA AI rewrite — engine, 12 commands, chatbot (modes/training/media menus), developers.
-// Run: node tests/aiChatbot.test.js   (no WhatsApp, no real network: a local mock API stands in for Groq/OpenRouter)
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -10,7 +29,6 @@ const http = require('http');
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'astralena-ai-test-'));
 process.env.ASTRALENA_PROJECT_ROOT = root;
 
-// Fake lib/baileys (no Baileys install needed)
 const baileysPath = require.resolve('../lib/baileys.js', { paths: [__dirname] });
 require.cache[baileysPath] = { id: baileysPath, filename: baileysPath, loaded: true, exports: {
     getContentType: (msg) => msg && Object.keys(msg).find((k) => k !== 'messageContextInfo' && k !== 'senderKeyDistributionMessage'),
@@ -31,7 +49,7 @@ const keysMod = require('../lib/ai/keys');
 const BUILTIN = { ...keysMod.DEFAULT_KEYS };
 const noBuiltin = () => { for (const k of Object.keys(keysMod.DEFAULT_KEYS)) keysMod.DEFAULT_KEYS[k] = ''; };
 const restoreBuiltin = () => Object.assign(keysMod.DEFAULT_KEYS, BUILTIN);
-noBuiltin(); // tests control keys explicitly via bot.config
+noBuiltin();
 const persona = require('../lib/ai/persona');
 const media = require('../lib/ai/media');
 const pending = require('../lib/ai/pending');
@@ -43,7 +61,6 @@ async function check(label, fn) {
     catch (e) { console.error(`  FAIL - ${label}\n    ${e.stack || e.message}`); process.exitCode = 1; }
 }
 
-// ── mock AI server ──────────────────────────────────────────────────────────
 const calls = [];
 let MODELS_LIST = null;
 let PNG;
@@ -233,7 +250,6 @@ const texts = (bot) => bot.sent.map((s) => s.c.text).filter(Boolean);
         assert.ok(await chatbot.handle(bot, mkMsg({ isGroup: true, sender: 'someone@s.whatsapp.net', text: 'what do you think', contextInfo: { participant: '2349000000000@s.whatsapp.net' } }), 'what do you think', helpers), 'reply, any member');
         assert.strictEqual(texts(bot).length, 3);
         assert.ok(bot.sent[0].o?.quoted, 'group replies quote the message');
-        // tag mode: ONLY a tag
         store.update((d) => { d.modes = ['tag']; });
         const bot2 = mkBot();
         assert.strictEqual(await chatbot.handle(bot2, mkMsg({ isGroup: true, text: 'astralena hello' }), 'astralena hello', helpers), false, 'name does not count in tag mode');

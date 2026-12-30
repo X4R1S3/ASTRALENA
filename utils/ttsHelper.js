@@ -1,25 +1,30 @@
-
 /**
- * TTS helper — uses the same provider as the text AI (apis.prexzyvilla.site).
- * Returns proper ENGLISH voices (the previous Gemini-TTS endpoint only
- * rendered foreign-language audio reliably).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Returns: { buffer, mimetype } on success, or null on failure.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * WhatsApp voice notes (PTT) MUST be OGG/Opus to render as a real voice
- * bubble. We transcode the upstream MP3 to ogg/opus with ffmpeg-static.
- *
- * voiceName mapping (kept compatible with existing callers):
- * - "Leda"   → soft female English (used for Hinatu)   → /tts/olivia
- * - "Charon" → deep male  English (used for Sukuna)    → /tts/marcus
- * Anything else falls back to /tts/tts-en (generic English).
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+
 const axios = require('axios');
 const { spawn } = require('child_process');
 
 const BASE = 'https://apis.prexzyvilla.site';
 
-// Primary voice per character + a couple of English fallbacks.
 const VOICE_MAP = {
     Leda:   ['/tts/olivia',  '/tts/sophia',  '/tts/emma',   '/tts/tts-en'],
     Charon: ['/tts/marcus',  '/tts/ethan',   '/tts/jackson','/tts/tts-en'],
@@ -77,7 +82,6 @@ async function fetchTtsMp3(endpoint, text) {
 
 async function generateVoice(text, voiceName = 'Leda') {
     if (!text || !text.trim()) return null;
-    // Keep it short — WhatsApp PTT works best under ~600 chars.
     const safeText = text.trim().slice(0, 600);
 
     const candidates = VOICE_MAP[voiceName] || VOICE_MAP.Leda;
@@ -92,12 +96,10 @@ async function generateVoice(text, voiceName = 'Leda') {
         return null;
     }
 
-    // Transcode to ogg/opus for proper WhatsApp voice notes.
     const opus = await transcodeMp3ToOpus(mp3);
     if (opus && opus.length > 0) {
         return { buffer: opus, mimetype: 'audio/ogg; codecs=opus' };
     }
-    // Fallback: raw mp3 (plays as audio file rather than voice bubble).
     return { buffer: mp3, mimetype: 'audio/mpeg' };
 }
 

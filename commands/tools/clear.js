@@ -1,17 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
- * .clearchat (aliases: .clear, .clr, .wipe)
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Wipes this chat exactly the way WhatsApp's own "Clear chat" button does:
- * it clears history from the BOT's own account (every device linked to this
- * bot session) up to the message that triggered the command. It can NOT
- * remove anything from other participants' phones — no bot, app or API can
- * do that it's a WhatsApp-side limit, not something code can get around.
- * Works the same way in DMs and groups.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * Owner/mod only. That also keeps it out of .permit — lib/permit.js refuses
- * to open any ownerOnly command to everyone.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+const { CAPTION } = require('../../lib/captionEngine');
 module.exports = {
     name: 'clearchat',
     aliases: ['clear', 'clr', 'wipe'],
@@ -37,12 +45,8 @@ module.exports = {
             return m.reply('⚠️ Could not clear this chat — WhatsApp rejected the request.');
         }
 
-        // Small delay so the clear visibly lands before the confirmation shows up.
         await new Promise(resolve => setTimeout(resolve, 3000));
 
-        // Plain send, not m.reply — the chat was just cleared, so this starts
-        // a fresh thread instead of quoting a message that's now gone from
-        // the bot's own view.
         await bot.sendMessage(m.chat, { text: '_chat cleared_' });
     },
 };

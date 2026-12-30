@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -34,7 +51,6 @@ module.exports = {
         try {
             await m.reply('📅 Generating calendar event...');
 
-            // Create valid Date objects and ensure they are parsed correctly
             const startDate = new Date(`${date}T${time}:00`);
             if (isNaN(startDate.getTime())) {
                 return await m.reply('❌ Invalid date or time format. Please use YYYY-MM-DD and HH:MM.');
@@ -42,7 +58,6 @@ module.exports = {
 
             const endDate = new Date(startDate.getTime() + duration * 60000);
 
-            // Format dates to standard ICS timestamp format (YYYYMMDDTHHMMSSZ)
             const formatDateToICS = (d) => {
                 return d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
             };
@@ -50,7 +65,6 @@ module.exports = {
             const startFormatted = formatDateToICS(startDate);
             const endFormatted = formatDateToICS(endDate);
 
-            // Construct the ICS file content
             let ics = 'BEGIN:VCALENDAR\nVERSION:2.0\nBEGIN:VEVENT\n';
             ics += `DTSTART:${startFormatted}\n`;
             ics += `DTEND:${endFormatted}\n`;
@@ -58,13 +72,11 @@ module.exports = {
             if (location) ics += `LOCATION:${location}\n`;
             ics += 'END:VEVENT\nEND:VCALENDAR';
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
             }
             
-            // Clean the title for a safe filename
             const safeTitle = title.replace(/[^a-zA-Z0-9]/g, '_');
             const filePath = path.join(tempDir, `event_${Date.now()}.ics`);
             
@@ -84,7 +96,6 @@ module.exports = {
                 caption: caption
             }, { quoted: m });
 
-            // Clean up the temp file after sending
             fs.unlinkSync(filePath);
 
         } catch (err) {

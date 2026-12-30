@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { loadDB, saveDB, getUser } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const VALID_KEYS = ['name', 'knownas', 'occupation', 'experience'];
 
@@ -41,12 +62,10 @@ module.exports = {
         const db   = loadDB();
         const user = getUser(db, m.sender);
 
-        // Init profileCard if first time
         if (!user.profileCard) {
             user.profileCard = {};
         }
 
-        // Generate a unique ID only once ever
         if (!user.profileCard.id) {
             const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ0123456789';
             user.profileCard.id = 'CX-' + Array.from({ length: 8 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');

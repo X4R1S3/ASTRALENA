@@ -1,12 +1,27 @@
-const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-// AntiBug — crash/lag-payload protection. Detection: lib/antiBug.js,
-// enforcement: lib/antiSystems.js#checkBug. The action is always BLOCK:
-// the offending message is deleted (groups), the sender is blocked on
-// WhatsApp, and removed from the group when the bot is an admin.
-// OFF by default, and the default mode is DM. .antibug on in a group turns it on
-// for that group; .antibug global on (owner) turns it on for DMs.
+const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine');
+
 module.exports = {
     name: 'antibug',
     aliases: ['abug', 'antycrash', 'anticrash'],

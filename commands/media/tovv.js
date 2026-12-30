@@ -1,19 +1,29 @@
-
 /**
- * tovv — Convert a normal image / video / voice note into a view-once message.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Usage:
- * • Reply to an image/video/audio with .tovv
- * • OR attach the media with caption .tovv
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * The bot re-uploads the media and sends it with the view-once flag set,
- * so the recipient can only open it one time.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+
 'use strict';
 
-// Use the shared bridge so command loading matches the app's Baileys initialization.
 const { downloadContentFromMessage } = require('../../lib/baileys');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const TIMEOUT_MS = 30_000;
 
@@ -35,7 +45,6 @@ function downloadWithTimeout(node, type) {
     });
 }
 
-/** Pull the media node from either the quoted message or the current message. */
 function resolveMedia(msg) {
     const ctx = msg.message?.extendedTextMessage?.contextInfo
              || msg.message?.imageMessage?.contextInfo
@@ -47,7 +56,6 @@ function resolveMedia(msg) {
     const sources = [
         quoted,
         msg.message,
-        // unwrap viewOnce / ephemeral wrappers if present
         quoted?.viewOnceMessage?.message,
         quoted?.viewOnceMessageV2?.message,
         quoted?.viewOnceMessageV2Extension?.message,
@@ -104,10 +112,10 @@ module.exports = {
                 payload.video    = buf;
                 payload.mimetype = node.mimetype || 'video/mp4';
                 if (caption) payload.caption = caption;
-            } else { // audio
+            } else {
                 payload.audio    = buf;
                 payload.mimetype = node.mimetype || 'audio/ogg; codecs=opus';
-                payload.ptt      = node.ptt !== false; // default to PTT
+                payload.ptt      = node.ptt !== false;
             }
 
             await bot.sendMessage(m.chat, payload, { quoted: m });

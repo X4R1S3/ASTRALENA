@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const QUESTIONS = [
     { a: 'Know when you will die', b: 'Know how you will die', c: 'Know who will be with you' },
@@ -61,13 +82,6 @@ module.exports = {
     reactions: { start: '🦏' },
     description: 'Would You Rather - Choose between 3 options',
 
-    // Was: `execute: async (context) => { const { sock, msg, from, reply } = context; ... }`
-    // This bot always calls commands as execute(bot, m, args, cmdName) — four
-    // separate positional arguments, never a single merged object. With only
-    // one parameter declared, `context` silently became just the first
-    // argument (the bot context, which has no .msg/.from/.reply of its own),
-    // so `reply` destructured to undefined and calling it threw exactly
-    // "reply is not a function" on every attempt to use this command.
     execute: async (bot, m) => {
         const sock = bot.sock;
         const msg = m;
@@ -79,18 +93,15 @@ module.exports = {
                 return reply('Invalid context');
             }
 
-            // Add thinking reaction
             try {
                 await sock.sendMessage(from, { react: { text: '🤔', key: msg.key } });
             } catch {}
 
-            // Get random question
             const question = QUESTIONS[Math.floor(Math.random() * QUESTIONS.length)];
             if (!question) {
                 return reply('Error loading question');
             }
 
-            // Send poll with the 3 options
             try {
                 await sock.sendMessage(from, {
                     poll: {
@@ -105,12 +116,10 @@ module.exports = {
                 }, { quoted: msg });
             } catch (err) {
                 console.error('[poll send]', err.message);
-                // Fallback to text if poll fails
                 const text = `🎯 Would You Rather\n\nA. ${question.a}\nB. ${question.b}\nC. ${question.c}\n\nReply with A, B, or C!`;
                 return reply(text);
             }
 
-            // Add game reaction
             try {
                 await sock.sendMessage(from, { react: { text: '🎭', key: msg.key } });
             } catch {}

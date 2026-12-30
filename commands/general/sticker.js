@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { downloadContentFromMessage, getContentType } = require('../../lib/baileys');
 const { imageToWebp, videoToWebp, addExif } = require('../../library/exif');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'sticker',
@@ -13,7 +34,6 @@ module.exports = {
         const packname = bot.config.STICKER_PACKNAME || 'ASTRALENA AI';
         const author   = bot.config.STICKER_AUTHOR   || 'ASTRALENA';
 
-        // ── Resolve media source ─────────────────────────────────────────────
         let mediaMsg  = null;
         let mediaType = null;
 
@@ -79,17 +99,11 @@ ${bot.prefix}setvar STICKER_AUTHOR=your name`
     }
 };
 
-/**
- * Inject WhatsApp sticker EXIF metadata (packname + author).
- * Uses the correct EXIF structure that WhatsApp actually reads.
- */
 function injectStickerExif(webpBuf, packname, author) {
-    // Validate WebP
     if (!webpBuf || webpBuf.length < 12) return webpBuf;
     if (webpBuf.slice(0, 4).toString('ascii') !== 'RIFF') return webpBuf;
     if (webpBuf.slice(8, 12).toString('ascii') !== 'WEBP') return webpBuf;
 
-    // Build the JSON payload
     const json = JSON.stringify({
         'sticker-pack-id':        `com.astralenaai.${Date.now()}`,
         'sticker-pack-name':      packname,
@@ -101,51 +115,46 @@ function injectStickerExif(webpBuf, packname, author) {
     });
     const jsonBuf = Buffer.from(json, 'utf8');
 
-    // Build proper EXIF/IFD structure for WhatsApp sticker metadata
-    // IFD entry: tag 0x8741 (UserComment), type UNDEFINED (7), value = JSON bytes
     const ifdEntryCount  = 1;
-    const ifdEntrySize   = 12; // each IFD entry = 12 bytes
-    const ifdOffset      = 8;  // TIFF header = 8 bytes
-    const valueOffset    = ifdOffset + 2 + (ifdEntryCount * ifdEntrySize) + 4; // after IFD + next-IFD ptr
+    const ifdEntrySize   = 12;
+    const ifdOffset      = 8;
+    const valueOffset    = ifdOffset + 2 + (ifdEntryCount * ifdEntrySize) + 4;
 
     const tiffHeader = Buffer.alloc(8);
-    tiffHeader.writeUInt16LE(0x4949, 0); // "II" = little-endian
-    tiffHeader.writeUInt16LE(0x002A, 2); // TIFF magic
-    tiffHeader.writeUInt32LE(ifdOffset, 4); // offset to first IFD
+    tiffHeader.writeUInt16LE(0x4949, 0);
+    tiffHeader.writeUInt16LE(0x002A, 2);
+    tiffHeader.writeUInt32LE(ifdOffset, 4);
 
     const ifdCountBuf = Buffer.alloc(2);
     ifdCountBuf.writeUInt16LE(ifdEntryCount, 0);
 
     const ifdEntry = Buffer.alloc(12);
-    ifdEntry.writeUInt16LE(0x8741, 0);           // tag: UserComment (WhatsApp sticker tag)
-    ifdEntry.writeUInt16LE(7,      2);           // type: UNDEFINED
-    ifdEntry.writeUInt32LE(jsonBuf.length, 4);   // count: byte length
-    ifdEntry.writeUInt32LE(valueOffset, 8);      // value offset
+    ifdEntry.writeUInt16LE(0x8741, 0);
+    ifdEntry.writeUInt16LE(7,      2);
+    ifdEntry.writeUInt32LE(jsonBuf.length, 4);
+    ifdEntry.writeUInt32LE(valueOffset, 8);
 
-    const nextIFD = Buffer.alloc(4); // 0x00000000 = no next IFD
+    const nextIFD = Buffer.alloc(4);
 
     const exifData = Buffer.concat([tiffHeader, ifdCountBuf, ifdEntry, nextIFD, jsonBuf]);
 
-    // Pad to even length (WebP chunk size must be even)
     const paddedExif = exifData.length % 2 === 0
         ? exifData
         : Buffer.concat([exifData, Buffer.alloc(1)]);
 
-    // Build EXIF chunk: "EXIF" + 4-byte size LE + data
     const chunkId   = Buffer.from('EXIF');
     const chunkSize = Buffer.alloc(4);
-    chunkSize.writeUInt32LE(exifData.length, 0); // actual size (not padded)
+    chunkSize.writeUInt32LE(exifData.length, 0);
     const exifChunk = Buffer.concat([chunkId, chunkSize, paddedExif]);
 
-    // Update RIFF file size
     const origRiffSize = webpBuf.readUInt32LE(4);
     const newSizeBuf   = Buffer.alloc(4);
     newSizeBuf.writeUInt32LE(origRiffSize + exifChunk.length, 0);
 
     return Buffer.concat([
-        webpBuf.slice(0, 4),   // "RIFF"
-        newSizeBuf,             // updated file size
-        webpBuf.slice(8),       // "WEBP" + original chunks
-        exifChunk               // appended EXIF chunk
+        webpBuf.slice(0, 4),
+        newSizeBuf,
+        webpBuf.slice(8),
+        exifChunk
     ]);
 }

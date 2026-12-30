@@ -1,10 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const ct = require('../../lib/chatTheme');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Vortex's .setwallpaper: image caption, replied image, an image link, or a member's
-// profile picture (@user / number). Portrait-fits the picture (blurred backdrop),
-// applies it to the chat/group and remembers it for .getwallpaper.
 module.exports = {
     name: 'setwallpaper',
     aliases: ['setchatwallpaper', 'wallpaperset'],
@@ -23,20 +41,17 @@ module.exports = {
             const words = r.args;
             const target = r.target;
 
-            // 1. attached / replied image
             let buffer = null;
             const img = await ct.downloadCommandImage(m);
             if (img.present) {
                 if (!img.buffer) return reply('Could not download that image. Try again with a fresh copy.');
                 buffer = img.buffer;
             } else {
-                // 2. an image link
                 const link = words.find(w => /^https?:\/\//i.test(String(w)));
                 if (link) {
                     try { buffer = await ct.fetchImageLink(link); } catch (e) { return reply(`Could not fetch an image from that link. ${e.message}`); }
                     if (!buffer) return reply('Could not fetch an image from that link.');
                 } else {
-                    // 3. a member's profile picture
                     const user = ct.pointedUser(m, [bot.sock?.user?.id, bot.sock?.user?.lid])
                         || words.find(w => /@(s\.whatsapp\.net|lid)$/.test(String(w)));
                     if (user) {

@@ -1,3 +1,24 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 
 const fs = require('fs');
@@ -6,8 +27,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFile } = require('child_process');
 const ffmpegPath = require('ffmpeg-static');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Use the shared bridge so command loading matches the app's Baileys initialization.
+const { CAPTION } = require('../../lib/captionEngine');
 const { downloadContentFromMessage } = require('../../lib/baileys');
 
 const TIMEOUT_MS = 45_000;

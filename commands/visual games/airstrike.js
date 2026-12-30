@@ -1,24 +1,29 @@
-'use strict';
-
 /**
- * .airstrike — Airstrike bombing run for WhatsApp GenAI rich messages.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * The original file had a broken/stripped body: markup and the whole game
- * script were missing, so the plugin shipped a static card with dead buttons.
- * This is a complete rebuild:
- *  - Real game loop: requestAnimationFrame + delta time (frame-rate safe).
- *  - HiDPI canvas, one fixed logical coordinate space for draw + collisions.
- *  - Scrolling battlefield with tanks, bunkers and AA guns; bombs inherit the
- *    jet's velocity and fall under gravity.
- *  - Enemy AA fire, 3 lives, hit flash + brief invulnerability, difficulty ramp
- *    from slow to fast, BOOST with a cooldown, PAUSE, RELOAD (restart).
- *  - GAME OVER / SCORE / "TAP ↻ TO RESTART" drawn inside the canvas.
- *  - WebAudio sound effects with a speaker mute button (state persisted).
- *  - Touch (Pointer Events) + keyboard controls, full teardown on pagehide.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
 
+'use strict';
+
+
 const { sendRichHtml } = require('../../lib/genaiRich');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 function airstrikeHtml() {
     return `<!doctype html>

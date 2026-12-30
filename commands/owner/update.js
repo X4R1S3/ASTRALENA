@@ -1,16 +1,33 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs = require("fs-extra");
 const path = require("path");
 const axios = require("axios");
 const { exec } = require("child_process");
 const util = require("util");
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const execPromise = util.promisify(exec);
 
-// Anchored to the project root (not process.cwd()) — this is used as the
-// exec() cwd for git/pnpm commands below and as a directory-traversal
-// boundary (see the startsWith(ROOT) check), so it must be the real
-// install directory regardless of the process's launch-time cwd.
 const ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, "..", "..");
 const VERSION_FILE = path.join(ROOT, ".version");
 const VARS_FILE = path.join(ROOT, "database/variables.json");
@@ -34,8 +51,6 @@ function readJson(file) {
   }
 }
 
-  // Public repository defaults. Private repositories can still provide
-  // UPDATE_TOKEN through .setvar, config, or the environment.
 const _HC_OWNER = "X4R1S3";
 const _HC_REPO = "ASTRALENA";
 const _HC_BRANCH = "main";
@@ -148,10 +163,6 @@ async function currentSha(cfg) {
     cfg,
     `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/commits?sha=${encodeURIComponent(cfg.branch)}&per_page=100`,
   );
-  // No .version file: this install's real version is unknown, so anchor the
-  // compare at the OLDEST commit the API will show us (per_page=100) instead
-  // of HEAD~1. applyUpdate then walks commit-by-commit up to latest, which
-  // also rescues half-updated installs (see collectChangedFiles).
   const sha = commits.length ? commits[commits.length - 1].sha : undefined;
   if (!sha) throw new Error("Could not detect current update version.");
   return sha;
@@ -165,12 +176,6 @@ async function latestSha(cfg) {
   return latest;
 }
 
-// One compare hop. NOTE: GitHub caps compare.files at 300 entries — a single
-// One compare hop. NOTE: GitHub caps compare.files at 300 entries — and a
-// SINGLE commit can touch more than that (the caption-engine commit changed
-// 482 files), so even commit-by-commit compares truncate. That is how
-// lib/captionEngine.js once went missing while 300 command files updated
-// fine. collectChangedFiles therefore diffs against the full git tree.
 async function compareFiles(cfg, base, head) {
   const cmp = await reqJson(
     cfg,
@@ -179,8 +184,6 @@ async function compareFiles(cfg, base, head) {
   return cmp.files || [];
 }
 
-// Every path in the tree at `sha` (recursive). The trees API is not subject
-// to the 300-file compare cap (it truncates only past ~100k entries).
 async function treePaths(cfg, sha) {
   const tree = await reqJson(
     cfg,
@@ -190,15 +193,6 @@ async function treePaths(cfg, sha) {
   return (tree.tree || []).filter((t) => t.type === "blob");
 }
 
-// Files to sync so the install ends up byte-identical to latest.sha:
-//   - every tree path that is missing locally or whose local size differs
-//     from the upstream blob size (a cheap, reliable change signal)
-//   - every local file under a synced root that no longer exists upstream
-//     (reported as "removed")
-// Diffing against the LOCAL disk (not the recorded .version sha) means a
-// half-updated install self-heals: files the capped compare dropped are
-// simply missing locally and get downloaded now. Falls back to the
-// commit-by-commit compare union if the tree cannot be read.
 const SYNC_ROOTS = ["commands", "lib", "plugins", "tests"];
 const SYNC_FILES = new Set(["app.js", "index.js", "package.json", "package-lock.json"]);
 
@@ -220,8 +214,6 @@ async function collectChangedFiles(cfg, curr, latest) {
       } catch {}
       if (!same) out.push({ filename: b.path, status: "modified" });
     }
-    // Local deletions: walk synced roots, flag anything not upstream.
-    // (plugins/ is in SKIP, so installed plugins are never touched.)
     for (const rootName of SYNC_ROOTS) {
       const rootDir = path.join(ROOT, rootName);
       if (!fs.existsSync(rootDir)) continue;
@@ -242,8 +234,6 @@ async function collectChangedFiles(cfg, curr, latest) {
     }
     return out;
   } catch {
-    // Fallback: commit-by-commit compare union (still capped per-commit,
-    // but better than nothing if the trees endpoint is unreachable).
     const byName = new Map();
     const add = (files) => {
       for (const f of files) byName.set(f.filename, { filename: f.filename, status: f.status });
@@ -320,8 +310,6 @@ async function applyUpdate(cfg) {
     cfg,
     `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/compare/${curr}...${latest.sha}`,
   );
-  // Full changed-file list (commit-by-commit walk — never truncated by
-  // GitHub's 300-file compare cap).
   const files = await collectChangedFiles(cfg, curr, latest);
   const commits = (cmp.commits || []).map((c) => ({
     hash: c.sha.slice(0, 8),
@@ -359,8 +347,6 @@ async function applyUpdate(cfg) {
     try {
       const url = `https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${latest.sha}/${name}`;
       const content = await reqBuffer(cfg, url);
-      // Verify before writing: a 200 with an error body (or an empty reply)
-      // must never be saved over a good file.
       if (!content.length) throw new Error("empty download");
       await fs.ensureDir(path.dirname(fullPath));
       await fs.writeFile(fullPath, content);
@@ -370,10 +356,6 @@ async function applyUpdate(cfg) {
     }
   }
 
-  // Only advance .version when every file landed. On any failure the saved
-  // sha stays behind, so the next .update now re-walks the same range and
-  // re-downloads the missing files instead of reporting "up to date" over a
-  // half-updated install that crashes on boot.
   if (!failed.length) await fs.writeFile(VERSION_FILE, latest.sha);
 
   const dependencyChanged = [...updated, ...removed].some((f) =>
@@ -424,7 +406,6 @@ function shortList(items, limit = 8) {
 }
 
 module.exports = {
-  // Used by lib/startupUpdate.js (first-deploy auto update / "Bot is up to date").
   _helpers: { getCfg, checkUpdates, applyUpdate, VERSION_FILE, collectChangedFiles, compareFiles, isSkipped },
   name: "update",
   aliases: ["upd", "upgrade"],
@@ -505,8 +486,6 @@ module.exports = {
           return;
         }
 
-        // No restart needed (only command files / other files changed): the update is
-        // already live, so say the "up to date" message right away.
         const _done = require("../../lib/restartNotice").MESSAGES.update;
 
         if (result.commandOnly && bot.reloader) {

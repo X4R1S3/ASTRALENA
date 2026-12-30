@@ -1,10 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const axios = require('axios');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
  
-// meme-api.com is dead (500 errors / no response) â€” removed.
-// Using imgflip.com/get_memes (confirmed working 2026-06) as primary.
-// Reddit JSON fallback secondary.
  
 async function getImgflipMeme() {
     const res = await axios.get('https://api.imgflip.com/get_memes', {
@@ -53,7 +71,6 @@ module.exports = {
  
         await sock.sendPresenceUpdate('composing', jid);
  
-        // 1. Try Reddit JSON (community subreddits)
         try {
             const meme = await getRedditMeme(sub);
             await sock.sendMessage(jid, {
@@ -64,7 +81,6 @@ module.exports = {
             return;
         } catch {}
  
-        // 2. Imgflip template thumbnails (always works, not a "meme" per se but an image)
         try {
             const meme = await getImgflipMeme();
             await sock.sendMessage(jid, {

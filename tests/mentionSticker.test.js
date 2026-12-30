@@ -1,11 +1,29 @@
-// mention -sticker: saving the chosen sticker and the reply the handler sends.
-// Run: node tests/mentionSticker.test.js   (no WhatsApp, no network)
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-// Fake lib/baileys so no Baileys install / network is needed.
 const baileysPath = require.resolve('../lib/baileys.js', { paths: [__dirname] });
 const FAKE = Buffer.from('RIFF....WEBPfake-sticker-bytes');
 let downloadArgs = null;
@@ -75,7 +93,6 @@ const run = async (args, m) => {
     assert.ok(/mentionCfg\.action === "sticker"/.test(src) && /\{ sticker: stickerBuf \}, \{ quoted: msg \}/.test(src));
   });
 
-  // restore any pre-existing user files
   for (const [f, buf] of backups) { if (buf) fs.writeFileSync(f, buf); else fs.rmSync(f, { force: true }); }
   console.log(`\n${passed} passed`);
   process.exit(process.exitCode || 0);

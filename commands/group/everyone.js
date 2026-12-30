@@ -1,8 +1,27 @@
-const { canTag, quotedText, sendGroupTag } = require('../../lib/groupTag');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-// .everyone hi            → "hi" shown as the green group tag, everyone notified.
-// reply + .everyone       → the replied message's text is shown as the green tag.
+const { canTag, quotedText, sendGroupTag } = require('../../lib/groupTag');
+const { CAPTION } = require('../../lib/captionEngine');
+
 module.exports = {
     name: 'everyone',
     aliases: [],

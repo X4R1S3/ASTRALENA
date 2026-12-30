@@ -1,13 +1,33 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
  
 const { getCountry, resolvePhoneJid } = require('../../lib/phone-utils');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
  
 function phoneNum(jid) {
     return jid ? jid.split('@')[0] : '?';
 }
  
-// â”€â”€â”€ Plugin â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 module.exports = {
     commands:    ['device', 'devicecheck', 'checkdevice', 'wainfo'],
     category: 'group',
@@ -20,7 +40,6 @@ module.exports = {
  
     run: async (sock, message, args, { sender, contextInfo, mentionedJid }) => {
  
-        // â”€â”€ Resolve target JID â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         let targetJid   = null;
         let lidNotCached = false;
  
@@ -59,7 +78,6 @@ module.exports = {
             contextInfo
         }, { quoted: message });
  
-        // â”€â”€ Parallel queries â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const [
             bizResult,
             devResult,
@@ -67,7 +85,6 @@ module.exports = {
             picResult,
         ] = await Promise.allSettled([
             sock.getBusinessProfile(targetJid),
-            // getUSyncDevices is the same internal function used when sending messages
             typeof sock.getUSyncDevices === 'function'
                 ? sock.getUSyncDevices([targetJid], false, false)
                 : Promise.resolve([]),
@@ -75,30 +92,23 @@ module.exports = {
             sock.profilePictureUrl(targetJid, 'preview', 5000),
         ]);
  
-        // â”€â”€ Parse â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const biz      = bizResult.status    === 'fulfilled' ? bizResult.value    : null;
         const devJids  = devResult.status     === 'fulfilled' ? (devResult.value || []) : [];
         const statusL  = statusResult.status  === 'fulfilled' ? (statusResult.value || []) : [];
         const picUrl   = picResult.status     === 'fulfilled' ? picResult.value   : null;
  
-        // Device count: devJids = [{user, device}, ...]
-        // device 0 = primary phone, 1+ = companions
         const companions  = devJids.filter(d => d.device !== 0).length;
-        const totalDev    = devJids.length; // includes the primary phone
+        const totalDev    = devJids.length;
  
-        // Status text
         const statusEntry = statusL.find(e => e.status)?.status;
         const statusText  = statusEntry?.status || null;
  
-        // Push name
         const pushName = global.pushNameCache?.get(number)
                       || global.pushNameCache?.get(targetJid)
                       || null;
  
-        // Account type
         const isBiz = !!(biz?.wid);
  
-        // â”€â”€ Build device line â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         let deviceLine;
         if (totalDev === 0) {
             deviceLine = 'Unknown (query returned no data)';
@@ -108,7 +118,6 @@ module.exports = {
             deviceLine = `Phone + ${companions} companion${companions > 1 ? 's' : ''} (Web/Desktop)`;
         }
  
-        // â”€â”€ Account type â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         let accountLine, platformLine;
         if (biz?.wid) {
             accountLine  = 'WhatsApp Business';
@@ -118,10 +127,8 @@ module.exports = {
             platformLine = 'WhatsApp (Android / iPhone)';
         }
  
-        // â”€â”€ Country â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const country = getCountry(number);
  
-        // â”€â”€ Business details â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         let bizBlock = '';
         if (biz?.wid) {
             const rows = [];
@@ -132,7 +139,6 @@ module.exports = {
             if (rows.length)      bizBlock = `\n${rows.join('\n')}`;
         }
  
-        // â”€â”€ Compose reply â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         const lines = [
             `*WhatsApp Info*`,
             `Number: +${number}`,
@@ -158,7 +164,7 @@ module.exports = {
                     contextInfo
                 }, { quoted: message });
                 return;
-            } catch { /* fall through to text-only */ }
+            } catch {   }
         }
  
         await sock.sendMessage(message.chat, { text, contextInfo }, { quoted: message });

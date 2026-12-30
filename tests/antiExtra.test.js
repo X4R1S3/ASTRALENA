@@ -1,7 +1,24 @@
-// Tests for AntiBug + the newer anti-systems (AntiImage/Audio/Doc/Poll/Event/
-// Location/Contact, AntiNewcomerLinks, AntiRaid, ModLog,
-// AntiPromote) and the auto-leave plugin.
-// Run with: node tests/antiExtra.test.js   (no network, no WhatsApp)
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const Module = require('module');
@@ -24,7 +41,7 @@ fs.mkdirSync('./database');
 const Permission = require(path.join(root, 'lib', 'permission.js'));
 const AntiSystems = require(path.join(root, 'lib', 'antiSystems.js'));
 const { detectBug } = require(path.join(root, 'lib', 'antiBug.js'));
-const EXTRA = AntiSystems;   // engine API (readModLog / buildPanel / dbOf ...) lives on AntiSystems
+const EXTRA = AntiSystems;
 const NEW_KEYS = ['antiimage', 'antiaudio', 'antidoc', 'antipoll', 'antievent', 'antilocation', 'anticontact',
   'antinewcomerlinks', 'antiraid', 'antipromote', 'modlog'];
 const readCfg = (key) => (JSON.parse(fs.readFileSync(EXTRA.dbOf(key), 'utf8'))[GROUP]);
@@ -137,7 +154,6 @@ const msg = (type, extra = {}) => ({ isGroup: true, chat: GROUP, fromMe: false, 
     assert.deepStrictEqual(calls.blocked[0], [USER, 'block']);
     assert.deepStrictEqual(calls.kicked, [USER]);
     assert.strictEqual(calls.sent.length, 1);
-    // same sender again: still swallowed, no second block / notice
     assert.strictEqual(await bot.antiSystems.checkBug(m), true);
     assert.strictEqual(calls.blocked.length, 1);
     assert.strictEqual(calls.sent.length, 1);
@@ -256,7 +272,7 @@ const msg = (type, extra = {}) => ({ isGroup: true, chat: GROUP, fromMe: false, 
     await sleep(15);
     await bot.antiSystems.checkAll(msg('imageMessage'));
     log = EXTRA.readModLog(GROUP);
-    assert.strictEqual(log.length, 1);   // 40-day-old entry pruned
+    assert.strictEqual(log.length, 1);
     await sleep(15);
     writeExtra({ antiimage: ON, modlog: { enabled: false } });
     fs.writeFileSync('./database/modlog.json', '{}');
@@ -269,24 +285,24 @@ const msg = (type, extra = {}) => ({ isGroup: true, chat: GROUP, fromMe: false, 
     let t = mkBot();
     await t.bot.antiSystems.checkAdminChange(GROUP, [USER], 'promote', ADMIN);
     assert.deepStrictEqual(t.calls.updates, [['demote', [USER]]]);
-    t = mkBot();   // demotions are not handled by this feature
+    t = mkBot();
     await t.bot.antiSystems.checkAdminChange(GROUP, [ADMIN], 'demote', '2348077777777@s.whatsapp.net');
     assert.strictEqual(t.calls.updates.length, 0);
-    for (const author of ['2340000000000@s.whatsapp.net', '19990000000@s.whatsapp.net']) {   // owner, bot
+    for (const author of ['2340000000000@s.whatsapp.net', '19990000000@s.whatsapp.net']) {
       t = mkBot();
       await t.bot.antiSystems.checkAdminChange(GROUP, [USER], 'promote', author);
       assert.strictEqual(t.calls.updates.length, 0);
     }
-    t = mkBot();   // admin stepping down on their own
+    t = mkBot();
     await t.bot.antiSystems.checkAdminChange(GROUP, [ADMIN], 'demote', ADMIN);
     assert.strictEqual(t.calls.updates.length, 0);
-    t = mkBot();   // unknown actor: do nothing
+    t = mkBot();
     await t.bot.antiSystems.checkAdminChange(GROUP, [USER], 'promote', undefined);
     assert.strictEqual(t.calls.updates.length, 0);
-    t = mkBot();   // owner promoted by a stranger: never demote the owner
+    t = mkBot();
     await t.bot.antiSystems.checkAdminChange(GROUP, ['2340000000000@s.whatsapp.net'], 'promote', ADMIN);
     assert.strictEqual(t.calls.updates.length, 0);
-    t = mkBot(false);   // bot not admin: cannot revert
+    t = mkBot(false);
     await t.bot.antiSystems.checkAdminChange(GROUP, [USER], 'promote', ADMIN);
     assert.strictEqual(t.calls.updates.length, 0);
   });
@@ -339,17 +355,17 @@ const msg = (type, extra = {}) => ({ isGroup: true, chat: GROUP, fromMe: false, 
     await autoLeave.execute({ prefix: '.' }, m, ['on']);
     assert.strictEqual(autoLeave.isEnabled(), true);
     t = mkBot();
-    assert.strictEqual(await autoLeave.onGroupJoin(t.bot, 'new2@g.us', [USER]), false);          // someone else joined
+    assert.strictEqual(await autoLeave.onGroupJoin(t.bot, 'new2@g.us', [USER]), false);
     assert.strictEqual(t.calls.left.length, 0);
     assert.strictEqual(await autoLeave.onGroupJoin(t.bot, 'new3@g.us', [{ id: '19990000000@s.whatsapp.net' }]), true);
     assert.deepStrictEqual(t.calls.sent, [{ text: '_Leaving now..._' }]);
     assert.deepStrictEqual(t.calls.left, ['new3@g.us']);
-    await autoLeave.onGroupJoin(t.bot, 'new3@g.us', ['19990000000@s.whatsapp.net']);              // duplicate event ignored
+    await autoLeave.onGroupJoin(t.bot, 'new3@g.us', ['19990000000@s.whatsapp.net']);
     assert.strictEqual(t.calls.left.length, 1);
-    t = mkBot(); t.bot._joinedByCommand = new Map([['new4@g.us', Date.now()]]);                    // owner's own .join
+    t = mkBot(); t.bot._joinedByCommand = new Map([['new4@g.us', Date.now()]]);
     assert.strictEqual(await autoLeave.onGroupJoin(t.bot, 'new4@g.us', ['19990000000@s.whatsapp.net']), false);
     assert.strictEqual(t.calls.left.length, 0);
-    t = mkBot();                                                                                   // upsert replay right after connect
+    t = mkBot();
     t.bot._openAt = Date.now();
     assert.strictEqual(await autoLeave.onGroupUpsert(t.bot, { id: 'old@g.us', participants: [{ id: '19990000000@s.whatsapp.net' }] }), false);
     t.bot._openAt = Date.now() - 5 * 60 * 1000;

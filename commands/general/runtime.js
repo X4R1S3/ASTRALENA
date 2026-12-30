@@ -1,12 +1,29 @@
 /**
- * .runtime — shows the bot's live runtime status (uptime, memory, PID, time, Node, platform).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const os = require('os');
 
-const tz = require('../../lib/timezone'); // bot timezone (.setvar TIME_ZONE=...)
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const tz = require('../../lib/timezone');
+const { CAPTION } = require('../../lib/captionEngine');
 
-// 2d 3h 10m 1s — units that are zero are left out (30d 10m 1s)
 function fmtUptime(totalSeconds) {
     const t = Math.floor(totalSeconds);
     const parts = [

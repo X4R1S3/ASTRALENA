@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { exec, execSync } = require('child_process');
 const os  = require('os');
 const fs  = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'shell',
@@ -14,7 +35,6 @@ module.exports = {
     async execute(bot, m, args) {
         const sub = args[0]?.toLowerCase();
 
-        // ── .shell info — system info ─────────────────────────────────────────
         if (!sub || sub === 'info' || sub === 'sysinfo') {
             const uptimeSec  = os.uptime();
             const hrs  = Math.floor(uptimeSec / 3600);
@@ -56,24 +76,20 @@ ${bot.prefix}shell restart      — restart bot process`
             );
         }
 
-        // ── .shell restart ────────────────────────────────────────────────────
         if (sub === 'restart') {
             await m.reply('Restarting bot...');
             setTimeout(() => process.exit(0), 1000);
             return;
         }
 
-        // ── .shell ps ─────────────────────────────────────────────────────────
         if (sub === 'ps') {
             return await _run('ps aux --no-headers | head -20', m, bot);
         }
 
-        // ── .shell df ─────────────────────────────────────────────────────────
         if (sub === 'df') {
             return await _run('df -h', m, bot);
         }
 
-        // ── .shell env ────────────────────────────────────────────────────────
         if (sub === 'env') {
             const envList = Object.entries(process.env)
                 .filter(([k]) => !['PATH','_'].includes(k))
@@ -82,20 +98,17 @@ ${bot.prefix}shell restart      — restart bot process`
             return await m.reply(`ENVIRONMENT\n\n${envList || '(empty)'}`);
         }
 
-        // ── .shell ls [path] ──────────────────────────────────────────────────
         if (sub === 'ls') {
             const path = args[1] || '.';
             return await _run(`ls -la "${path}"`, m, bot);
         }
 
-        // ── .shell cat <file> ─────────────────────────────────────────────────
         if (sub === 'cat') {
             const file = args.slice(1).join(' ');
             if (!file) return await m.reply('Usage: ' + bot.prefix + 'shell cat <filepath>');
             return await _run(`cat "${file}"`, m, bot);
         }
 
-        // ── Run arbitrary command ─────────────────────────────────────────────
         const command = args.join(' ');
         await _run(command, m, bot);
     }
@@ -112,7 +125,6 @@ async function _run(command, m, bot) {
             if (errOut) result += (result ? '\n\nSTDERR:\n' : 'STDERR:\n') + errOut;
             if (err && !out && !errOut) result = 'Error: ' + err.message;
             if (!result) result = '(no output)';
-            // Truncate if too long
             if (result.length > 3500) result = result.slice(0, 3500) + '\n...(truncated)';
             await m.reply(`OUTPUT\n\n${result}`);
             resolve();

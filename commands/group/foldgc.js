@@ -1,21 +1,26 @@
 /**
- * .foldgc — fold the group: removes EVERY member, including the owner, then
- * the bot leaves too. Owner/mod only. Irreversible, so it asks first:
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- *   .foldgc   → bot: "This action is irreversible. Reply with yes to confirm."
- *   yes       → runs immediately (no delay). "no" cancels.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * The confirm waits for the owner/mod to answer in the same chat (it lapses
- * after 2 minutes so an old "yes" can never fire later). The "yes" is picked
- * up by the BAN GATE-adjacent hook in lib/messageHandler.js, which calls
- * confirmIfPending() below.
- * (WhatsApp never lets anyone remove the group creator, so if the creator is a
- * different person they are the only one who stays — the bot still leaves.)
- *
- * This replaces .delgc — its names (delgc / deletegc / dgc) are aliases here.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const gt = require('../../lib/groupTools');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const EXPIRES_MS = 2 * 60 * 1000;
 
@@ -41,10 +46,6 @@ async function fold(bot, m) {
     catch (err) { console.error('[foldgc] leave failed:', err.message); }
 }
 
-/**
- * Called by lib/messageHandler.js for every plain-text message. Returns true
- * when it consumed the message (a "yes" / "no" answering a pending .foldgc).
- */
 async function confirmIfPending(bot, m, text) {
     if (!m.isGroup) return false;
     const answer = String(text || '').trim().toLowerCase();
@@ -55,7 +56,6 @@ async function confirmIfPending(bot, m, text) {
     if (!until) return false;
     if (Date.now() > until) { map.delete(m.chat); return false; }
 
-    // Only the owner / a mod can answer (same people who can run .foldgc).
     let allowed = false;
     try { allowed = !!(m.key?.fromMe || bot.permission.isMod(m.sender, m._participantRaw)); } catch {}
     if (!allowed) return false;

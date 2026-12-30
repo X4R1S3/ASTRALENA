@@ -1,28 +1,27 @@
 /**
- * Centralized Temp Directory Management
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Media processing (ffmpeg, canvas/sharp, Baileys media downloads) each
- * default to the system temp dir on their own, scattered across the host's
- * filesystem where nothing ever cleans them up. On shared/panel hosts
- * (Pterodactyl, Render, etc.) that quietly fills the disk over days/weeks
- * until something hits ENOSPC.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * This forces everything through one project-local ./temp directory, so a
- * single cleanup routine (see ./cleanup.js) can find and prune it all.
- *
- * MUST be required (and initializeTempSystem() called) before any library
- * that reads TMPDIR/TMP/TEMP at load time — see index.js, which loads this
- * first, ahead of the Baileys shim and app.js.
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 
 const fs = require('fs');
 const path = require('path');
-// Anchored to the project root (not process.cwd()) so the temp dir lands
-// in the same place regardless of the directory the process was launched
-// from (e.g. a host that cds elsewhere before running `node index.js`).
-// ASTRALENA_PROJECT_ROOT lets tests (and only tests) redirect persistent
-// storage to a throwaway directory; production never sets it, so this
-// always resolves to the real install directory there.
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..');
 const TEMP_DIR = path.join(PROJECT_ROOT, 'temp');
 

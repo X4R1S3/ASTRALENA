@@ -1,5 +1,24 @@
-// Focused tests for lib/processLock.js. Run with: node tests/processLock.test.js
-// Pure fs/process.kill logic, no Baileys/network involved.
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const assert = require('assert');
 const fs = require('fs');
@@ -44,21 +63,7 @@ check('a second acquire from the SAME process (our own PID) succeeds', () => {
 
 check('refuses to start when another LIVE pid holds the lock', () => {
   const dir = mkTestDir();
-  // process.pid is always alive during this test run and definitely not
-  // "our" pid for the purposes of this check, so fake a different-but-real
-  // live pid by writing our own pid but pretending it's a foreign one is
-  // not possible without actually spawning — instead simulate the exact
-  // condition acquireProcessLock checks: a pid that responds to signal 0.
-  // The current test process's own pid trivially satisfies "is alive", so
-  // write a *different* value equal to pid+1 is unsafe (may not exist or
-  // may belong to something else); instead directly validate the live-pid
-  // branch using our own pid, then assert same-pid short-circuits it (see
-  // previous test) versus a definitely-dead pid (see next test) for the
-  // dead-pid branch. This test targets the true "different, live" case
-  // using a child process so it's an unambiguous separate PID.
   const { spawnSync } = require('child_process');
-  // Launch a short-lived-but-currently-alive helper process and grab its pid
-  // while it's sleeping, so we have a guaranteed-live, guaranteed-foreign pid.
   const helper = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(()=>{}, 5000)']);
   try {
     fs.writeFileSync(path.join(dir, '.astralena.lock'), String(helper.pid));
@@ -72,7 +77,6 @@ check('refuses to start when another LIVE pid holds the lock', () => {
 
 check('takes over a stale lock left by a dead pid', () => {
   const dir = mkTestDir();
-  // A pid essentially guaranteed not to be alive on a normal system.
   const deadPid = 999999;
   fs.writeFileSync(path.join(dir, '.astralena.lock'), String(deadPid));
   const result = acquireProcessLock(dir);
@@ -90,9 +94,7 @@ check('release removes a lock we own', () => {
 
 check('release does NOT remove a lock now owned by someone else', () => {
   const dir = mkTestDir();
-  acquireProcessLock(dir); // we own it
-  // Simulate another process having since taken over (e.g. a stale-lock
-  // takeover that raced with our own delayed release call).
+  acquireProcessLock(dir);
   fs.writeFileSync(path.join(dir, '.astralena.lock'), '424242');
   releaseProcessLock(dir);
   assert.ok(fs.existsSync(path.join(dir, '.astralena.lock')), 'release must not blow away a lock it no longer owns');

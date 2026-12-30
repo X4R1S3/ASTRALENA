@@ -1,15 +1,26 @@
-const antiMute = require('../../lib/antiMute');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
 /**
- * AntiGCStatus — Block/delete group status posts made by members.
- * Uses the SAME enabled/action(delete|warn|kick) system as the rest of
- * this bot's anti-systems (.antilink, .antiforwarding, .antiword, etc.),
- * so warnings accumulate consistently and the command surface matches.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Enforcement lives in lib/antiSystems.js#checkAll(), which also runs a
- * reliable multi-method delete first (a group status post needs a special
- * key shape to actually revoke on WhatsApp's side).
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+const antiMute = require('../../lib/antiMute');
+const { CAPTION } = require('../../lib/captionEngine');
 const fs = require('fs-extra');
 const path = require('path');
 
@@ -45,7 +56,6 @@ module.exports = {
         const sub  = (args[0] || '').toLowerCase();
         const rest = args.slice(1).join(' ').trim();
 
-        // .antigcstatus — show status
         if (!sub || sub === 'status') {
             const status = db[groupId].enabled ? 'ON' : 'OFF';
             const action = antiMute.label(db[groupId], 'warn');
@@ -68,21 +78,18 @@ module.exports = {
             );
         }
 
-        // .antigcstatus on
         if (sub === 'on') {
             db[groupId].enabled = true;
             saveDB(db);
             return m.reply('✅ *Anti-Group-Status Enabled*\n\nGroup status posts by members will now be handled per the current action (default: warn).');
         }
 
-        // .antigcstatus off
         if (sub === 'off') {
             db[groupId].enabled = false;
             saveDB(db);
             return m.reply('❌ *Anti-Group-Status Disabled*\n\nMembers can now post to group status freely.');
         }
 
-        // .antigcstatus delete / kick — direct shorthand, same style as antilink
         if (sub === 'delete') {
             db[groupId].action = 'delete';
             saveDB(db);
@@ -94,7 +101,6 @@ module.exports = {
             return m.reply('✅ Action set to: *KICK*');
         }
 
-        // .antigcstatus warn [1-3]
         if (sub === 'warn') {
             const n = parseInt(args[1]);
             if (!n || n < 1 || n > 3) return m.reply(`✘ Usage: ${bot.prefix}antigcstatus warn [1-3]\nMax warnings allowed is 3.`);
@@ -104,7 +110,6 @@ module.exports = {
             return m.reply(`✅ Action set to WARN. Max ${n} warnings before kick.`);
         }
 
-        // .antigcstatus action delete|warn|kick
         if (sub === 'action') {
             const newAction = rest.toLowerCase();
             if (!['delete', 'warn', 'kick'].includes(newAction)) {

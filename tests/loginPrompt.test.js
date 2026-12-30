@@ -1,5 +1,24 @@
-// Login input that works on panels (pm2 passes no keyboard): login.txt, settings, EOF console.
-// Run with: node tests/loginPrompt.test.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -46,7 +65,7 @@ const check = async (label, fn) => { try { await fn(); passed++; console.log(`  
     const output = out();
     const file = path.join(tmp, 'login.txt');
     const p = lp.ask('Choose: ', { input, output, file, pollMs: 30 });
-    input.end();                                   // console closed, nothing typed
+    input.end();
     await new Promise((r) => setTimeout(r, 120));
     assert.match(output.text(), /not passing console typing/);
     fs.writeFileSync(file, '\n  phone 2349012345678 \n');

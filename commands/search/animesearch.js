@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const axios = require('axios');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'animesearch',
@@ -19,7 +40,6 @@ module.exports = {
         try {
             await m.reply(`🔍 Searching AniList for: *${searchQuery}*...`);
 
-            // AniList uses a GraphQL API. We construct our query here to get exactly what we need.
             const graphqlQuery = `
             query ($search: String) {
               Media (search: $search, type: ANIME, sort: SEARCH_MATCH) {
@@ -57,24 +77,20 @@ module.exports = {
                 return await m.reply(`❌ No results found for "${searchQuery}".`);
             }
 
-            // Clean up the titles
             const title = anime.title.english || anime.title.romaji || 'Unknown Title';
             const altTitle = anime.title.english && anime.title.romaji && anime.title.english !== anime.title.romaji 
                 ? `_(${anime.title.romaji})_` 
                 : '';
                 
-            // Format data points
             const status = anime.status ? anime.status.replace(/_/g, ' ') : 'N/A';
             const episodes = anime.episodes || 'Unknown';
             const score = anime.averageScore ? `${anime.averageScore}/100` : 'N/A';
             const genres = anime.genres && anime.genres.length > 0 ? anime.genres.join(', ') : 'N/A';
             
-            // Clean up description (AniList sometimes leaves <br> tags even with asHtml set to false)
             let description = anime.description || 'No description available.';
             description = description.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>?/gm, ''); 
             if (description.length > 300) description = description.slice(0, 297) + '...';
 
-            // Build a clean, bolded text string
             const text = 
                 `*🎬 ${title}*\n${altTitle}\n\n` +
                 `*Status:* ${status}\n` +
@@ -84,20 +100,18 @@ module.exports = {
                 `*Synopsis:*\n${description}\n\n` +
                 `🔗 *Link:* ${anime.siteUrl}`;
 
-            // Send the anime poster with the text as the caption
             if (anime.coverImage && anime.coverImage.large) {
                 await bot.sendMessage(m.chat, {
                     image: { url: anime.coverImage.large },
                     caption: text
                 }, { quoted: m });
             } else {
-                await m.reply(text); // Fallback if image fails
+                await m.reply(text);
             }
 
         } catch (err) {
             console.error('[ANIMESEARCH ERROR]', err.message);
             
-            // AniList returns a 404 if the search finds absolutely nothing
             if (err.response?.status === 404) {
                 return await m.reply(`❌ No results found for "${searchQuery}". Please check your spelling.`);
             }

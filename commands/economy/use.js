@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { loadDB, saveDB, getUser, hasItem, SHOP_ITEMS, fmt, CURRENCY } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'use',
@@ -17,7 +38,6 @@ module.exports = {
         if (!itemId || !item) return await m.reply(`❌ Unknown item. Use *.inv* to see your items.`);
         if (!hasItem(user, itemId)) return await m.reply(`❌ You don't have a *${item.name}*. Buy it with *.buy ${itemId}*.`);
 
-        // Item-specific use responses
         const useMessages = {
             shield:     `🛡️ *SHIELD EQUIPPED!*\nYour shield is now active. The next rob attempt on you will be automatically blocked.`,
             fishingrod: `🎣 *FISHING ROD EQUIPPED!*\nYour next 10 fishing trips will earn *+50%* more ${CURRENCY}!`,

@@ -1,5 +1,24 @@
-// .sreact + `.mention -sreact`: sticker-reaction command, saving, and the mention hook.
-// Run: node tests/sreact.test.js   (no WhatsApp, no network)
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 const assert = require('assert');
 const fs = require('fs');
@@ -127,7 +146,6 @@ const stickerQuoted = (sticker) => ({ key: targetKey, message: { stickerMessage:
     assert.ok(/mention -sreact/.test(await run([])));
   });
 
-  // restore anything we touched
   for (const [f, buf] of backups) { if (buf) fs.writeFileSync(f, buf); else { try { fs.rmSync(f, { force: true }); } catch {} } }
   Object.assign(mentionConfig, prevMention);
   console.log(`\n${passed} passed`);

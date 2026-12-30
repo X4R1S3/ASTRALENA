@@ -1,23 +1,27 @@
 /**
- * .sch — Daily recurring schedule command (node-cron, survives restarts)
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Usage:
- *   .sch -mute 1am to 6am daily         → mutes group at 1am, unmutes at 6am, every day
- *   .sch -unmute 1am to 6am daily       → unmutes at 1am, mutes at 6am
- *   .sch -muteuser @user 1am to 6am daily
- *   .sch -unmuteuser @user 1am to 6am daily
- *   .sch -permit ping 6pm to 9pm daily   → (owner/mod) opens .ping to everyone every day
- *   .sch -permit economy 6pm to 9pm daily   (global — all groups; see lib/permit.js)
- *   .sch -ban @user 6pm to 9pm daily     → (owner/mod) bans a user from the bot every day in that window
- *   .sch -unban @user 6pm to 9pm daily   → (owner/mod) the user is unbanned in that window and banned the rest of the day
- *   .sch list                            → list schedules for this chat
- *   .sch clear                           → cancel all schedules for this chat
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * Times: 1am | 6pm | 6:30pm | 23:00  (bot timezone — .setvar TIME_ZONE=Africa/Lagos)
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const { getTarget }                                        = require('../../lib/getTarget');
 const { parseTimeOfDay, humanize, addRecurring, cancelRecurring, listRecurring } = require('../../lib/mute-core');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'sch',
@@ -33,7 +37,6 @@ module.exports = {
         const a0  = (args[0] || '').toLowerCase();
         const P   = bot.prefix;
 
-        // ── list ─────────────────────────────────────────────────────────────
         if (a0 === 'list') {
             const jobs = listRecurring(jid);
             if (!jobs.length) return m.reply('📅 No recurring schedules set for this chat.');
@@ -46,16 +49,11 @@ module.exports = {
             return m.reply(`📅 *Recurring Schedules:*\n\n${lines.join('\n')}\n\nUse ${P}sch clear to remove all.`);
         }
 
-        // ── clear ─────────────────────────────────────────────────────────────
         if (a0 === 'clear') {
             cancelRecurring(jid);
             return m.reply('🗑️ All recurring schedules cleared for this chat.');
         }
 
-        // ── -permit <cmd|category> <from> to <to> daily ───────────────────────
-        // Global (all groups) and owner/mod only. Windows live under the pseudo
-        // chat "permit", so .sch clear in a group never touches them —
-        // use `.list permit` / `.clear permit` / `.permit remove <cmd>` instead.
         if (a0 === '-permit' || a0 === 'permit') {
             const isPriv = m.key?.fromMe || bot.permission.isOwner(m.sender) || bot.permission.isMod(m.sender, m._participantRaw);
             if (!isPriv) return m.reply('❌ Owner/mod only — permits apply to every group.');
@@ -82,10 +80,6 @@ module.exports = {
             return m.reply(`✅ *Scheduled permit created!*\n\n🔓 ${res.type === 'cat' ? `All *${res.name}* commands` : `*${res.label}*`} will be open to *everyone* (all groups) from *${permit.hhmm(pFrom)}* to *${permit.hhmm(pTo)}* every day (Nigeria time).\n\nUse ${P}list permit to view or ${P}permit remove ${res.name} to remove.${off}`);
         }
 
-        // ── -ban @user <from> to <to> daily ───────────────────────────────────
-        // Global (all groups) and owner/mod only. Like permits, these windows live
-        // under the pseudo chat "ban", so .sch list / .sch clear never touch them —
-        // use `.ban list` / `.unban @user` instead (see lib/banStore.js).
         if (a0 === '-ban' || a0 === 'ban' || a0 === '-unban' || a0 === 'unban') {
             const isUnban = a0 === '-unban' || a0 === 'unban';
             const isPriv = m.key?.fromMe || bot.permission.isOwner(m.sender) || bot.permission.isMod(m.sender, m._participantRaw);
@@ -118,7 +112,6 @@ module.exports = {
             );
         }
 
-        // ── parse -type [target] <from> to <to> daily ─────────────────────────
         const typeMap = {
             '-mute':        'sch-muteGroup',
             '-unmute':      'sch-unmuteGroup',
@@ -158,7 +151,6 @@ _Times: 1am, 6pm, 6:30pm, 23:00 (Nigeria time)_`
             if (!target) return m.reply(`Reply to a user's message or tag them:\n${P}sch ${a0} @user 1am to 6am daily`);
         }
 
-        // Extract times — find "X to Y" pattern in remaining args
         const remainingArgs = args.slice(1).filter(a => !a.startsWith('@'));
         const text = remainingArgs.join(' ');
         const toMatch = text.match(/(.+?)\s+to\s+(.+?)(?:\s+daily)?$/i);

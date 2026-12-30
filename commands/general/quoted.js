@@ -1,3 +1,24 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getContentType, downloadContentFromMessage } = require('../../lib/baileys');
 const store = require('../../lib/messageStore');
 const { CAPTION } = require('../../lib/captionEngine');
@@ -14,21 +35,14 @@ module.exports = {
         const quoted = m.quoted?.message || m.quoted?.msg || ctx.quotedMessage;
         if (!quoted) return reply('Reply to a message first');
 
-        // If the command itself is a tagged reply, recover the message that
-        // reply was quoting. The quoted message could itself be plain text
-        // OR media (image/video/audio/document/sticker) that was sent as a
-        // reply, and it may be wrapped in a disappearing-message/view-once
-        // envelope — look through all of those, not just extendedTextMessage.
         const repliedMessage = m.quoted?.key ? store.getMessage(m.quoted.key) : null;
         let taggedReply = getContextInfo(repliedMessage?.message || repliedMessage) ||
             getContextInfo(quoted) || getContextInfo(m.quoted?.msg) || getContextInfo(m.quoted?.message);
 
-        // Fall back to the cached full message when WhatsApp trims nested contextInfo.
         if (!taggedReply && ctx.stanzaId) {
             const stored = store.getMessage({ remoteJid: m.chat, id: ctx.stanzaId });
             if (stored?.message) taggedReply = getContextInfo(stored.message);
         }
-        // Like Kord-AI: only the message that the replied message was answering.
         if (!taggedReply?.quotedMessage) return reply('Reply to a message that itself replies to another message');
         const full = store.getMessage({ remoteJid: m.chat, id: taggedReply.stanzaId });
         const original = full?.message || taggedReply.quotedMessage;
@@ -45,9 +59,6 @@ module.exports = {
     }
 };
 
-// Pull contextInfo out of a message object regardless of which message
-// type is carrying it (text reply, or a media message sent as a reply),
-// unwrapping ephemeral/view-once envelopes first if needed.
 function getContextInfo(message, seen = new Set()) {
     if (!message || typeof message !== 'object' || seen.has(message)) return null;
     seen.add(message);

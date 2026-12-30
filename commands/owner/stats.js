@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const os = require('os');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'stats',
@@ -29,12 +50,6 @@ module.exports = {
             const msgCount = global.astralenaStats?.messages || 0;
             const cmdCount = global.astralenaStats?.commands || 0;
 
-            // The bar length in a WhatsApp poll result is driven by
-            // voteCount. Scaling it 1:1 with the real count made the bar
-            // fill up fast in any active chat. This keeps the real number
-            // in the label, but grows the BAR on a heavily compressed
-            // log scale instead — so it visually creeps up extremely
-            // slowly no matter how high the real count gets.
             const slowBar = (n) => Math.min(Math.floor(Math.log2((n || 0) + 1) * 3), 999);
 
             const platform = os.platform();

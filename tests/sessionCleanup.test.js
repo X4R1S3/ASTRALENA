@@ -1,9 +1,24 @@
-// Focused tests for lib/sessionCleanup.js — the narrowly-scoped stale
-// app-state-sync file cleanup. Run with: node tests/sessionCleanup.test.js
-//
-// No Baileys/network involved: this only exercises plain filesystem logic
-// against a throwaway temp directory, so it's safe to run offline and
-// fast enough to never need real timers.
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const assert = require('assert');
 const fs = require('fs');
@@ -41,18 +56,16 @@ function check(label, fn) {
 
 console.log('sessionCleanup tests:');
 
-// ── 1. Never deletes creds.json, pre-key, sender-key, or device-list files,
-//    no matter how old ─────────────────────────────────────────────────────
 check('never deletes creds.json / pre-key / sender-key / device-list files even when old', () => {
   const dir = mkTestDir();
-  const OLD = 30 * 60 * 60 * 1000; // 30h — past the 24h threshold
+  const OLD = 30 * 60 * 60 * 1000;
   const protectedFiles = [
     'creds.json',
     'pre-key-1.json',
     'sender-key-abc.json',
     'session-1234.json',
     'device-list-version.json',
-    'app-state-sync-key-AAAAA.json', // keys, not versions — must be preserved
+    'app-state-sync-key-AAAAA.json',
   ];
   for (const f of protectedFiles) touch(dir, f, OLD);
 
@@ -64,11 +77,10 @@ check('never deletes creds.json / pre-key / sender-key / device-list files even 
   assert.strictEqual(result.deleted, 0, 'nothing should have been deleted');
 });
 
-// ── 2. Deletes only app-state-sync-version-* files older than 24h ─────────
 check('deletes only app-state-sync-version-* files older than 24h', () => {
   const dir = mkTestDir();
-  const OLD = 30 * 60 * 60 * 1000; // 30h
-  const RECENT = 1 * 60 * 60 * 1000; // 1h
+  const OLD = 30 * 60 * 60 * 1000;
+  const RECENT = 1 * 60 * 60 * 1000;
 
   const oldVersionFile = touch(dir, 'app-state-sync-version-critical_unblock_low.json', OLD);
   const recentVersionFile = touch(dir, 'app-state-sync-version-regular.json', RECENT);
@@ -83,7 +95,6 @@ check('deletes only app-state-sync-version-* files older than 24h', () => {
   assert.strictEqual(result.scanned, 3);
 });
 
-// ── 3. Safe with thousands of files ────────────────────────────────────────
 check('handles a directory with thousands of files without crashing', () => {
   const dir = mkTestDir();
   for (let i = 0; i < 2000; i++) touch(dir, `device-list-${i}.json`, 0);
@@ -94,7 +105,6 @@ check('handles a directory with thousands of files without crashing', () => {
   assert.strictEqual(result.deleted, 1);
 });
 
-// ── 4. dry-run mode reports without deleting ───────────────────────────────
 check('dry-run reports the count without touching disk', () => {
   const dir = mkTestDir();
   const p = touch(dir, 'app-state-sync-version-critical_block.json', 48 * 60 * 60 * 1000);
@@ -103,18 +113,16 @@ check('dry-run reports the count without touching disk', () => {
   assert.ok(fs.existsSync(p), 'dry-run must not actually delete the file');
 });
 
-// ── 5. Missing directory is handled gracefully (no crash on first boot) ───
 check('missing/never-created session dir does not throw', () => {
   const dir = path.join(mkTestDir(), 'does-not-exist-yet');
   const result = cleanupStaleAppStateFiles(dir);
   assert.strictEqual(result.errors, 0);
 });
 
-// ── 6. maxAgeMs override honored (used in prod for testing thresholds) ────
 check('custom maxAgeMs threshold is honored', () => {
   const dir = mkTestDir();
-  const p = touch(dir, 'app-state-sync-version-x.json', 2000); // 2s old
-  const result = cleanupStaleAppStateFiles(dir, { maxAgeMs: 1000 }); // 1s threshold
+  const p = touch(dir, 'app-state-sync-version-x.json', 2000);
+  const result = cleanupStaleAppStateFiles(dir, { maxAgeMs: 1000 });
   assert.ok(!fs.existsSync(p), 'file older than the custom threshold should be deleted');
   assert.strictEqual(result.deleted, 1);
 });

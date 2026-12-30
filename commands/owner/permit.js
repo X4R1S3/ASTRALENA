@@ -1,27 +1,30 @@
 /**
- * .permit — open commands to EVERYONE (non-mod / non-sudo too), in ALL groups + DMs.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- *   .permit ping                   → permit .ping (until removed)
- *   .permit ping 2h                → permit for 2 hours (s / m / h / d / w)
- *   .permit ping after 2h          → starts in 2 hours
- *   .permit ping after 2h for 1h   → starts in 2 hours, lasts 1 hour
- *   .permit economy                → every economy command (new ones included)
- *   .permit remove ping            → take a permit away (also: .permit remove economy)
- *   .permit off / .permit on       → switch the whole permit system off / on
- *   .list permit                   → show everything that is permitted
- *   .clear permit                  → remove all permits
- *   .sch -permit ping 6pm to 9pm daily   (see commands/admin/sch.js)
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * Owner/admin commands can never be permitted. Logic lives in lib/permit.js;
- * timing uses the same timer engine as .mute / .sch (lib/mute-core.js).
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const permit = require('../../lib/permit');
 const { parseTime, humanize } = require('../../lib/mute-core');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const REMOVE_WORDS = new Set(['remove', 'rm', 'del', 'delete', 'revoke', 'unpermit']);
 
-// "after 2h for 1h" / "2h" / "" → { kind, ... } | { error }
 function parseWindow(tokens) {
     const t = tokens.join(' ').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2').split(/\s+/).filter(Boolean);
     if (t[0] === 'for') t.shift();
@@ -59,7 +62,6 @@ module.exports = {
         const a0  = (args[0] || '').toLowerCase();
         const off = () => (permit.isEnabled() ? '' : `\n\n⚠️ The permit system is currently *OFF* — use ${P}permit on.`);
 
-        // ── help ─────────────────────────────────────────────────────────────
         if (!a0 || a0 === 'help') {
             return m.reply(
 `🔓 *PERMIT*
@@ -83,7 +85,6 @@ ${P}sch -permit ping 6pm to 9pm daily
 _Time units: s m h d w. Owner/admin commands can never be permitted._`);
         }
 
-        // ── on / off ─────────────────────────────────────────────────────────
         if (a0 === 'on' || a0 === 'off') {
             const changed = permit.setEnabled(a0 === 'on');
             return m.reply(a0 === 'on'
@@ -91,7 +92,6 @@ _Time units: s m h d w. Owner/admin commands can never be permitted._`);
                 : `🔒 Permit system *OFF* — all permits are paused (nothing is deleted).\nUse ${P}permit on to turn them back on.${changed ? '' : '\n_(it was already off)_'}`);
         }
 
-        // ── list / clear ─────────────────────────────────────────────────────
         if (a0 === 'list' || a0 === 'ls' || a0 === 'status') return m.reply(permit.renderList(bot));
 
         if (a0 === 'clear' || a0 === 'reset') {
@@ -100,17 +100,15 @@ _Time units: s m h d w. Owner/admin commands can never be permitted._`);
             return m.reply(`🗑️ *Permits cleared* — ${r.grants} permit${r.grants === 1 ? '' : 's'}${r.windows ? ` and ${r.windows} daily schedule${r.windows === 1 ? '' : 's'}` : ''} removed.`);
         }
 
-        // ── remove ───────────────────────────────────────────────────────────
         if (REMOVE_WORDS.has(a0)) {
             const nameWords = args.slice(1);
             if (!nameWords.length) return m.reply(`Usage: ${P}permit remove <command or category>\nExample: ${P}permit remove ping\n${P}permit remove media editor`);
 
-            const raw = permit.splitLeadingTarget(bot, nameWords).text; // one target, may be "media editor"
+            const raw = permit.splitLeadingTarget(bot, nameWords).text;
             let key = null, label = raw;
             const res = permit.resolveTarget(bot, raw);
             if (res.ok) { key = res.key; label = res.label; }
             else {
-                // command/category may have been deleted since — fall back to any stored key with that name
                 const clean = raw.toLowerCase().replace(new RegExp(`^${P.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`), '');
                 const stored = permit.storedKeys();
                 key = [`cmd:${clean}`, `cat:${clean}`].find(k => stored.includes(k)) || null;
@@ -123,7 +121,6 @@ _Time units: s m h d w. Owner/admin commands can never be permitted._`);
             if (!r.hadGrant && !r.windowsRemoved) out.push(`ℹ️ *${label}* had no permit.`);
             else out.push(`🗑️ Permit removed: *${label}*${r.windowsRemoved ? ' (and its daily schedule)' : ''}`);
 
-            // still open through its category?
             if (key.startsWith('cmd:')) {
                 const cmd = bot.commandHandler.getCommand(key.slice(4));
                 if (cmd && permit.isCommandPermitted(bot, cmd)) {
@@ -133,11 +130,10 @@ _Time units: s m h d w. Owner/admin commands can never be permitted._`);
             return m.reply(out.join('\n'));
         }
 
-        // ── grant: .permit <cmd|category> [time] ─────────────────────────────
         if (parseTime(a0) || a0 === 'after' || a0 === 'for') {
             return m.reply(`⚠️ Which command? Put the command first, then the time:\n${P}permit ping ${a0 === 'after' ? 'after 2h' : '2h'}`);
         }
-        const split  = permit.splitLeadingTarget(bot, args); // handles 2-word categories like "media editor"
+        const split  = permit.splitLeadingTarget(bot, args);
         const target = permit.resolveTarget(bot, split.text);
         if (!target.ok) return m.reply(`❌ ${target.error}`);
 

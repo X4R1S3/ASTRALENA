@@ -1,17 +1,28 @@
 /**
- * .unban — lift a ban set with .ban (see commands/owner/ban.js).
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- *   .unban @user              → unban right now (also cancels any timer or daily ban for them)
- *   .unban @user after 2h     → the ban lifts by itself in 2 hours (s / m / h / d / w)
- *   .unban 2349012345678      → by number (or reply to their message)
- *   .unban all                → lift every ban
- *   .unban (alone)            → shows the command helpers, like .ban does
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 const banStore = require('../../lib/banStore');
 const { parseTime, humanize } = require('../../lib/mute-core');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// "after 2h" / "in 2h" / "" → { kind:'now' } | { kind:'after', ms } | { error }
 function parseWhen(tokens) {
     const t = tokens.join(' ').toLowerCase().replace(/(\d)\s+([a-z])/g, '$1$2').split(/\s+/).filter(Boolean);
     if (!t.length) return { kind: 'now' };
@@ -68,7 +79,6 @@ _Time units: s m h d w_`;
 
         const who = `@${t.jid.split('@')[0]}`;
 
-        // ── later: .unban @user after 2h ─────────────────────────────────────
         if (when.kind === 'after') {
             const r = banStore.unbanAfter({ jid: t.jid, forms: t.forms }, when.ms, { by: m.sender, notifyChat: m.chat });
             if (r.status === 'none')    return m.reply(`ℹ️ ${who} isn't banned.`, { mentions: [t.jid] });
@@ -82,7 +92,6 @@ _Time units: s m h d w_`;
             );
         }
 
-        // ── now ──────────────────────────────────────────────────────────────
         const r = banStore.unban(t.forms);
         if (!r.hadBan && !r.windowsRemoved) return m.reply(`ℹ️ ${who} isn't banned.`, { mentions: [t.jid] });
 

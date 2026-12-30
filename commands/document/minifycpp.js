@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -30,7 +47,6 @@ module.exports = {
         if (quoted) {
             const mtype = quoted.mtype || quoted.type || '';
             
-            // Case 1: Replied to a .cpp document
             if (mtype === 'documentMessage' && quoted.fileName?.endsWith('.cpp')) {
                 isDocument = true;
                 sourceFileName = quoted.fileName;
@@ -42,7 +58,6 @@ module.exports = {
                     return await m.reply('❌ Failed to read document.');
                 }
             }
-            // Case 2: Replied to a text message
             else if (mtype === 'conversation' || mtype === 'extendedTextMessage' || quoted.text) {
                 code = quoted.text || quoted.body || '';
                 if (!code.trim()) return await m.reply('❌ No C++ code found in the replied message.');
@@ -50,7 +65,6 @@ module.exports = {
                 return await m.reply('❌ Please reply to a .cpp document or a text message containing C++ code.');
             }
         } else {
-            // Case 3: Code provided directly in the command
             if (!customFileName) {
                 return await m.reply(`Usage: ${prefix}comcpp <filename.cpp> <code>\nOr reply to code with: ${prefix}comcpp <filename.cpp>`);
             }
@@ -59,7 +73,6 @@ module.exports = {
             if (!code) return await m.reply('❌ No code provided after the filename.');
         }
 
-        // Determine final filename
         let finalFileName = customFileName || (isDocument ? sourceFileName : 'main.cpp');
         if (!finalFileName.endsWith('.cpp')) finalFileName += '.cpp';
 
@@ -68,7 +81,6 @@ module.exports = {
         try {
             await m.reply('📄 Packaging C++ file...');
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
@@ -92,7 +104,6 @@ module.exports = {
                 caption: caption
             }, { quoted: m });
 
-            // Clean up the temp file after sending
             fs.unlinkSync(outPath);
 
         } catch (err) {

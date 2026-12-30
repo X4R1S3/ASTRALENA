@@ -1,10 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs   = require('fs-extra');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 const { parseTime, humanize, schedule, cancel } = require('../../lib/mute-core');
@@ -40,7 +57,6 @@ module.exports = {
 
         if (timeStr && !ms) return m.reply('⚠️ Bad duration. Use: 10m 1h 6h 1d 7d etc.');
 
-        // Delayed unblock: keep it banned now, schedule the unban for later.
         if (isAfterMode && ms) {
             cancel({ type: 'unblockSticker', chat: m.chat, target: hash });
             schedule({ type: 'unblockSticker', chat: m.chat, target: hash, expiresAt: Date.now() + ms, mutedBy: m.sender });
@@ -55,14 +71,9 @@ module.exports = {
 
         if (db[m.chat].length === before) return m.reply("That sticker isn't on the blocked list.");
 
-        // Unblocking now — clear any pending scheduled block/unblock for
-        // this exact sticker so a stale timer can't undo this unexpectedly.
         cancel({ type: 'unblockSticker', chat: m.chat, target: hash });
         cancel({ type: 'blockSticker', chat: m.chat, target: hash });
 
-        // Timed unblock: unban it now, auto re-block ("blockSticker" job)
-        // when the timer ends — mirrors how .blocksticker 1h / .muteuser 1h
-        // work in the opposite direction.
         if (ms) {
             schedule({ type: 'blockSticker', chat: m.chat, target: hash, expiresAt: Date.now() + ms, mutedBy: m.sender });
             return bot.sendMessage(m.chat, { text: `\`\`\`\nSticker transmission restored for ${humanize(ms)}.\nIt will be placed back under orbital restriction when the timer ends.\n\`\`\`` });

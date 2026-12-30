@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { prepareWAMessageMedia, generateMessageIDV2 } = require('../../lib/baileys');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'invite',
@@ -20,7 +41,6 @@ module.exports = {
             const meta = await bot.sock.groupMetadata(m.chat);
             const groupName = meta.subject;
 
-            // ── Get invite code ───────────────────────
             let inviteCode;
             try {
                 inviteCode = await bot.sock.groupInviteCode(m.chat);
@@ -32,13 +52,11 @@ module.exports = {
 
             const inviteLink = `https://chat.whatsapp.com/${inviteCode}?mode=gi_t`;
 
-            // ── Get group photo URL ───────────────────
             let photoUrl = null;
             try {
                 photoUrl = await bot.sock.profilePictureUrl(m.chat, 'image');
             } catch {}
 
-            // ── Upload via mediaTypeOverride:'thumbnail-link' ──
             let hq = null;
             let smallThumb = null;
             if (photoUrl) {
@@ -54,7 +72,6 @@ module.exports = {
                 }
             }
 
-            // ── Build proto and relay directly ────────
             const message = {
                 extendedTextMessage: {
                     text: inviteLink,
@@ -62,7 +79,7 @@ module.exports = {
                     canonicalUrl: inviteLink,
                     title: groupName,
                     description: `${meta.participants.length} members · WhatsApp Group Invite`,
-                    previewType: 5, // IMAGE
+                    previewType: 5,
                     jpegThumbnail: smallThumb || undefined,
                     ...(hq
                         ? {

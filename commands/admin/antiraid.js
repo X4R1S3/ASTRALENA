@@ -1,8 +1,27 @@
-const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-// Enforced from lib/antiSystems.js#checkGroupJoin like akick/antifake.
-// This file controls Anti-Raid state, thresholds, and optional group lockdown.
+const fs = require('fs-extra');
+const { CAPTION } = require('../../lib/captionEngine');
+
 module.exports = {
     name: 'antiraid',
     aliases: ['raid'],
@@ -36,9 +55,6 @@ module.exports = {
         if (!sub || sub === 'status') return await m.reply(
 `antiraid status\nStatus: ${s.enabled ? 'ON' : 'OFF'}\nTrigger: ${s.count||5} joins within ${s.minutes||10} min\n\nWhen triggered, everyone who joined inside the window is removed, and new joins are removed until the window has passed.\n${s.muteWindow ? 'Daily mute: ' + hh(s.muteWindow.from) + ' to ' + hh(s.muteWindow.to) + '\n' : ''}On raid: ${s.muteGroup ? 'MUTE GROUP ' + (s.muteGroup.ms ? '(' + require('../../lib/antiMute').fmtMs(s.muteGroup.ms) + ')' : '(until unlocked)') : 'remove only'}\n\nUsage:\n${bot.prefix}antiraid on/off\n${bot.prefix}antiraid <joins> <minutes>  (e.g. ${bot.prefix}antiraid 5 10)\n${bot.prefix}antiraid mute -g 10m  (also mute the group on a raid)\n${bot.prefix}antiraid mute -g 5am to 6am daily  (mute the group every day)\n${bot.prefix}antiraid mute -g  (mute until unlocked)`);
 
-        // .antiraid mute -g 10m -> lock the group for 10m when a raid hits.
-        // .antiraid mute -g 5am to 6am daily -> recurring daily lockdown.
-        // .antiraid mute -g     -> lock it until an admin runs .unlockgc.
         if (sub === 'mute') {
             const rest = args.slice(1).map((x) => String(x).toLowerCase());
             const P = bot.prefix;
@@ -53,8 +69,6 @@ module.exports = {
                 return await m.reply(`Group mute disabled. Raiders are still removed.${removed ? '\nThe daily mute window was removed too.' : ''}`);
             }
 
-            // A recurring Anti-Raid group mute uses the same scheduler as .sch -mute,
-            // so its start and end notices stay space-themed and consistently formatted.
             const win = raw.match(/^(.+?)\s+to\s+(.+?)(?:\s+(?:daily|everyday|every\s*day))?$/i);
             if (win) {
                 const from = mc.parseTimeOfDay(win[1].trim());

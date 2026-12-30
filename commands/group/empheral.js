@@ -1,4 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
+const { CAPTION } = require('../../lib/captionEngine');
 module.exports = {
     name: 'ephemeral',
     aliases: ['disappearing', 'toggleephemeral', 'settimer'],
@@ -21,16 +42,14 @@ module.exports = {
 
         if (!input) return m.reply(usage);
 
-        // off / 0 → turn disappearing messages off
         let seconds;
         if (input === 'off' || input === '0') {
             seconds = 0;
         } else {
-            // <number><unit>: 24hr, 24h, 7d, 7days, 1w, 1week ...
             const match = input.match(/^(\d+)(h|hr|hrs|hour|hours|d|day|days|w|wk|week|weeks)$/);
             if (!match) return m.reply(usage);
             const n = parseInt(match[1], 10);
-            const unit = match[2][0]; // h / d / w
+            const unit = match[2][0];
             const perUnit = unit === 'h' ? 3600 : unit === 'd' ? 86400 : 604800;
             seconds = n * perUnit;
             if (seconds <= 0) return m.reply(usage);

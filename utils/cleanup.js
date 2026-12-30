@@ -1,8 +1,24 @@
 /**
- * Global Cleanup System
- * Automatically deletes old files from the centralized temp directory to
- * prevent slow, silent disk fill-ups (ENOSPC) on long-running hosts.
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
 
 const fs = require('fs');
 const path = require('path');
@@ -15,20 +31,13 @@ try {
   config = {};
 }
 
-const CLEANUP_INTERVAL_MS = 10 * 60 * 1000; // every 10 minutes
-const FILE_AGE_THRESHOLD_MS = 30 * 60 * 1000; // delete files older than 30 minutes
+const CLEANUP_INTERVAL_MS = 10 * 60 * 1000;
+const FILE_AGE_THRESHOLD_MS = 30 * 60 * 1000;
 
-// Session directory name — must NEVER be touched by cleanup, even if it
-// somehow ends up under the temp dir.
 const SESSION_DIR_NAME = config.sessionName || 'session';
 
 let cleanupInterval = null;
 
-/**
- * Delete files in the temp dir older than FILE_AGE_THRESHOLD_MS.
- * @param {number} [ageThresholdMs] override the age threshold (used for
- *   emergency cleanup on ENOSPC, where we want to be more aggressive).
- */
 function cleanupOldFiles(ageThresholdMs = FILE_AGE_THRESHOLD_MS) {
   try {
     const tempDir = getTempDir();
@@ -70,11 +79,6 @@ function cleanupOldFiles(ageThresholdMs = FILE_AGE_THRESHOLD_MS) {
   }
 }
 
-/**
- * Emergency cleanup — called from app.js's ENOSPC handler. Uses a much
- * shorter age threshold (5 minutes) since the goal is freeing space right
- * now, not just routine housekeeping.
- */
 function emergencyCleanup() {
   console.log('🚨 Emergency cleanup triggered (disk full) — deleting temp files older than 5 minutes...');
   cleanupOldFiles(5 * 60 * 1000);

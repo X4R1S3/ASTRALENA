@@ -1,24 +1,34 @@
-
 /**
- * ToImg — convert a sticker back to media.
- * • Static .webp sticker  → JPEG image
- * • Animated .webp sticker → MP4 video (with ffmpeg) or animated WebP fallback
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Robust against the dispatcher: uses Baileys' own `downloadContentFromMessage`
- * on the quoted message, never the unreliable `sock.loadMessage` shortcut.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
  *
- * Usage: reply to a sticker with .toimg
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+
 'use strict';
 
-// Use the shared bridge so command loading matches the app's Baileys initialization.
 const { downloadContentFromMessage } = require('../../lib/baileys');
 const { exec }  = require('child_process');
 const fs        = require('fs');
 const os        = require('os');
 const path      = require('path');
 const crypto    = require('crypto');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const TIMEOUT_MS = 30000;
 
@@ -53,14 +63,13 @@ function downloadSticker(stickerMsg) {
 }
 
 async function webpToJpeg(webpBuf) {
-    // Try sharp first (fast, no shell)
     try {
         const sharp = require('sharp');
         return await sharp(webpBuf)
             .flatten({ background: { r: 255, g: 255, b: 255 } })
             .jpeg({ quality: 92 })
             .toBuffer();
-    } catch (_) { /* fall back to ffmpeg */ }
+    } catch (_) {   }
 
     const inP  = tmp('.webp');
     const outP = tmp('.jpg');
@@ -78,8 +87,6 @@ async function webpToMp4(webpBuf) {
     const outP = tmp('.mp4');
     fs.writeFileSync(inP, webpBuf);
     try {
-        // Animated WebP → MP4 (h264 + yuv420p so WhatsApp shows it inline).
-        // Pad to even dimensions because libx264 requires it.
         await run(
             `ffmpeg -y -i "${inP}" -movflags +faststart ` +
             `-vf "fps=15,scale=trunc(iw/2)*2:trunc(ih/2)*2:flags=lanczos,format=yuv420p" ` +
@@ -92,13 +99,8 @@ async function webpToMp4(webpBuf) {
     }
 }
 
-/**
- * Sniff a WebP buffer for the ANIM / ANMF RIFF chunks — the ground truth
- * for "this is an animated WebP" regardless of what stickerMessage flags say.
- */
 function isAnimatedWebp(buf) {
     if (!buf || buf.length < 30) return false;
-    // RIFF....WEBPVP8X then ANIM/ANMF chunk headers
     const head = buf.subarray(0, Math.min(buf.length, 4096)).toString('binary');
     return head.indexOf('ANIM') !== -1 || head.indexOf('ANMF') !== -1;
 }
@@ -138,12 +140,10 @@ module.exports = {
             return m.reply('Could not download that sticker. Try forwarding it once and retry.');
         }
 
-        // Trust the WebP buffer signature over the (often missing) flags.
         const isAnimated =
             !!(stickerMsg.isAnimated || stickerMsg.isAvatar || stickerMsg.isLottie)
             || isAnimatedWebp(webpBuf);
 
-        // Animated path — try MP4 via ffmpeg, fall back to raw animated webp as a document.
         if (isAnimated) {
             try {
                 const mp4 = await webpToMp4(webpBuf);
@@ -173,7 +173,6 @@ module.exports = {
             }
         }
 
-        // Static path
         try {
             const jpeg = await webpToJpeg(webpBuf);
             await bot.sendMessage(m.chat, {
@@ -183,7 +182,6 @@ module.exports = {
             await bot.sendMessage(m.chat, { react: { text: '', key: m.key } }).catch(() => {});
         } catch (e) {
             console.error('[toimg:jpeg]', e.message);
-            // Last-ditch: send the raw webp as image
             try {
                 await bot.sendMessage(m.chat, {
                     image: webpBuf,

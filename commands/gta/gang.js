@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getGtaUser, saveGtaUser, getGangDb, saveGangDb, GANGS, getRankByRespect } = require('../../lib/gtaEngine');
 const { loadDB, getUser, fmt } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const JOIN_COST = 1000;
 
@@ -16,7 +37,6 @@ module.exports = {
         const gta  = getGtaUser(m.sender);
         const gangs = getGangDb();
 
-        // ── No sub — show your gang ──────────────────────────────────────────
         if (!sub) {
             if (!gta.gang) return await m.reply(
 `🏙️ *GROVE STREET, LOS SANTOS*
@@ -50,7 +70,6 @@ Use ${bot.prefix}gang members for member list
 Use ${bot.prefix}gang leave to leave`);
         }
 
-        // ── Join ─────────────────────────────────────────────────────────────
         if (sub === 'join') {
             if (gta.gang) return await m.reply(`❌ You're already in *${GANGS[gta.gang]?.name}*. Leave first.`);
             const pick = args[1]?.toLowerCase();
@@ -72,7 +91,6 @@ Use ${bot.prefix}gang leave to leave`);
             return await m.reply(`✅ You joined *${GANGS[pick].name}*!\n${GANGS[pick].emoji} Welcome to the set, homie.\nCost: 🪙-${fmt(JOIN_COST)}`);
         }
 
-        // ── Leave ─────────────────────────────────────────────────────────────
         if (sub === 'leave') {
             if (!gta.gang) return await m.reply('❌ You\'re not in a gang.');
             const oldGang = gta.gang;
@@ -85,7 +103,6 @@ Use ${bot.prefix}gang leave to leave`);
             return await m.reply(`👋 You left *${GANGS[oldGang].name}*.\nYou're no longer affiliated.`);
         }
 
-        // ── Members ───────────────────────────────────────────────────────────
         if (sub === 'members') {
             if (!gta.gang) return await m.reply('❌ You\'re not in a gang.');
             const gDb  = gangs[gta.gang] || { members: [] };
@@ -97,7 +114,6 @@ Use ${bot.prefix}gang leave to leave`);
             return await m.reply(`${GANGS[gta.gang].emoji} *${GANGS[gta.gang].name} MEMBERS*\n\n${list}`);
         }
 
-        // ── Info ──────────────────────────────────────────────────────────────
         if (sub === 'info') {
             const pick = args[1]?.toLowerCase();
             const g    = GANGS[pick || gta.gang];

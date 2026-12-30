@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
 const { parseTime, humanize, schedule, cancel } = require('../../lib/mute-core');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const RESERVED = ['on', 'off', 'delete', 'kick', 'warn', 'status', 'msg', 'message', 'after'];
 
@@ -61,7 +82,6 @@ ${bot.prefix}sch -dnd 12am to 6pm daily`);
             return await m.reply(`✅ Custom DND message set:\n${text}`);
         }
 
-        // ── Timer: .dnd 5h (on now, auto-off) / .dnd after 2h (on later) ────
         const joined      = args.join(' ');
         const isAfterMode = /\bafter\b/i.test(joined);
         const timeStr     = joined.replace(/\bafter\b/i, '').trim();

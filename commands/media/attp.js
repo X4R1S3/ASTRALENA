@@ -1,18 +1,31 @@
-
 /**
- * ATTP — Animated Text To Picture (sticker)
- * Usage: .attp <text>
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
  *
- * Generates animated stickers using reliable external APIs.
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
  */
+
+
 'use strict';
 
 const axios = require('axios');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Multiple robust ATTP API providers
 const ATTP_APIS = [
-    // Primary: helv.io - stable and reliable
     async (text) => {
         const response = await axios.get(`https://api.helv.io/attp?text=${encodeURIComponent(text)}&format=webp`, {
             timeout: 15000,
@@ -21,7 +34,6 @@ const ATTP_APIS = [
         });
         return response.data;
     },
-    // Backup: Text2GIF approach
     async (text) => {
         const response = await axios.get(`https://api.qrserver.com/v1/create-qr-code/?size=512x512&data=${encodeURIComponent(text)}`, {
             timeout: 15000,
@@ -30,7 +42,6 @@ const ATTP_APIS = [
         });
         return response.data;
     },
-    // Backup: Alternative provider
     async (text) => {
         const response = await axios.post('https://sticker-api.herokuapp.com/attp', 
             { text }, 

@@ -1,5 +1,26 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const MODES = { all: 'all chats', dm: 'DMs only', group: 'group chats only' };
 
@@ -54,7 +75,7 @@ x ${p}autoread mode all`
                 return await m.reply(`x Usage:\nx ${p}autoread mode dm\nx ${p}autoread mode group\nx ${p}autoread mode all\n\nx Current mode : ${MODES[curMode]}`);
             }
             bot.config.autoReadMode = mode;
-            bot.config.autoRead = true;   // choosing where to read means you want it on
+            bot.config.autoRead = true;
             save();
             return await m.reply(`x Auto-read : *ON*\nx Mode : *${MODES[mode]}*`);
         }

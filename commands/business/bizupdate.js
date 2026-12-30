@@ -1,4 +1,25 @@
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
+const { CAPTION } = require('../../lib/captionEngine');
 const dayMap = { mon: 'MONDAY', monday: 'MONDAY', tue: 'TUESDAY', tuesday: 'TUESDAY', wed: 'WEDNESDAY', wednesday: 'WEDNESDAY', thu: 'THURSDAY', thursday: 'THURSDAY', fri: 'FRIDAY', friday: 'FRIDAY', sat: 'SATURDAY', saturday: 'SATURDAY', sun: 'SUNDAY', sunday: 'SUNDAY' };
 const minutes = (v) => { const [h, m] = v.split(':').map(Number); return h * 60 + (m || 0); };
 const hours = (v) => v.split(';').map((entry) => { const [d, mode] = entry.split(','); const day = dayMap[String(d).trim().toLowerCase()]; if (!day) throw new Error(`Unknown day: ${d}`); if (mode === 'closed' || mode === 'open_24h') return { day, mode }; const [open, close] = mode.split('-'); return { day, mode: 'specific_hours', openTimeInMinutes: minutes(open.trim()), closeTimeInMinutes: minutes(close.trim()) }; });

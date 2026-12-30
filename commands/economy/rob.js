@@ -1,7 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getTarget, resolveTargets } = require('../../lib/getTarget');
 const { loadDB, saveDB, getUser, addXP, hasItem, removeItem, fmt, CURRENCY } = require('../../lib/economyEngine');
 const { getGtaUser, addWantedStars, getWantedLabel } = require('../../lib/gtaEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 function cleanJid(jid) {
     if (!jid) return '';
@@ -33,7 +54,6 @@ module.exports = {
             targetJid;
         const target = getUser(db, targetAccountJid);
 
-        // Target has a shield — rob blocked
         if (hasItem(target, 'shield')) {
             removeItem(target, 'shield');
             user.nerve = Math.max(0,(user.nerve??100)-15);
@@ -43,7 +63,6 @@ module.exports = {
 
         if (target.wallet < 50) return await m.reply(`Rob failed. Target wallet is below 50 ${CURRENCY}.\nWanted: ${getWantedLabel(wantedStars)}.`);
 
-        // Lockpick gives +20% success chance
         const hasLockpick = hasItem(user, 'lockpick');
         const baseSuccess = 0.45;
         const successChance = Math.max(
@@ -58,7 +77,6 @@ module.exports = {
 
         if (!success) {
             wantedStars = addWantedStars(m.sender, 1);
-            // Robber loses coins as fine
             const baseFine = Math.floor(Math.random() * 200) + 100;
             const fine = Math.floor(baseFine * fineMultiplier);
             const actual = Math.min(fine, user.wallet);
@@ -68,7 +86,7 @@ module.exports = {
             return await m.reply(`Rob failed. Fine: *${fmt(actual)}* ${CURRENCY}.\nWanted: ${getWantedLabel(wantedStars)}.\nWallet: *${fmt(user.wallet)}* ${CURRENCY}.`);
         }
 
-        const stolen = Math.floor(target.wallet * (Math.random() * 0.3 + 0.1)); // steal 10–40%
+        const stolen = Math.floor(target.wallet * (Math.random() * 0.3 + 0.1));
         target.wallet -= stolen;
         user.wallet += stolen;
         user.stats.earned = (user.stats.earned || 0) + stolen;

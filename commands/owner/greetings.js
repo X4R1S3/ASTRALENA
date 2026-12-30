@@ -1,8 +1,29 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 'use strict';
 
 const G = require('../../lib/greetings');
 const tz = require('../../lib/timezone');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 const SLOT_ALIASES = {
     morning: 'morning', am: 'morning', m: 'morning',
@@ -14,7 +35,6 @@ const SLOT_ALIASES = {
 const RULE = '━━━━━━━━━━━━━━━━━━';
 const SLOT_WORDS = '<morning|afternoon|evening|night>';
 
-/** The group a command is about: the current group, or a group JID given as an argument. */
 function targetGroup(m, args) {
     if (m.isGroup) return m.chat;
     const jid = args.find(a => G.isGroupJid(String(a).trim()));
@@ -84,7 +104,6 @@ module.exports = {
     ownerOnly: true,
 
     async execute(bot, m, args) {
-        // Using the command also makes sure the scheduler is running.
         G.ensureRunning(bot);
 
         const P = bot.prefix || '.';
@@ -125,7 +144,6 @@ module.exports = {
                 const slot = SLOT_ALIASES[String(rest[0] || 'morning').toLowerCase()];
                 if (!slot) return m.reply(`Choose one: *morning*, *afternoon*, *evening* or *night*.\nExample: ${P}greetings test evening`);
                 try {
-                    // In a group this is the real greeting; in DM it is a preview.
                     await G.sendGreeting(bot, slot, m.chat, { preview: !m.isGroup });
                 } catch (err) {
                     return m.reply(`⚠️ Could not send the test: ${err.message}`);

@@ -1,16 +1,37 @@
-# Render Blueprint for ASTRALENA AI V3 — needs a PAID instance (the free plan sleeps
-# and has no persistent disk). UNTESTED: written from Render's documented
-# schema, not deployed. Check the first deploy's logs.
+# /**
+#  * ============================================================
+#  *  ASTRALENA
+#  *  Built by X4R1S3 INNOVATIONS
+#  * ============================================================
+#  *  Project Name    : ASTRALENA
+#  *  Developer       : X4R1S3
+#  *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+#  *
+#  *  NOTICE:
+#  *  This project is officially registered under X4R1S3 INNOVATIONS.
+#  *  Unauthorized copying, cloning, modification, redistribution,
+#  *  or commercial use of this source code, in whole or in part,
+#  *  is strictly prohibited without prior written permission
+#  *  from the developer.
+#  *
+#  *  By accessing or using this project, you agree to respect
+#  *  the intellectual property rights of X4R1S3 INNOVATIONS.
+#  * ============================================================
+#  */
+
+
+
+
 services:
   - type: web
     name: astralena-ai-v3
     runtime: node
     plan: starter
-    numInstances: 1            # exactly one instance owns the WhatsApp session
+    numInstances: 1
     buildCommand: npm install -g pnpm && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
-    # The bot keeps its login in ./session and settings in ./database. A Render
-    # disk mounts at ONE path, so both folders are linked into it and survive
-    # deploys. Existing default database files are copied in once (cp -n).
+
+
+
     startCommand: >-
       mkdir -p /var/data/session /var/data/database &&
       cp -n database/*.json /var/data/database/ 2>/dev/null;
@@ -26,6 +47,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
-      - key: SESSION_ID       # set privately in the Render dashboard
+      - key: SESSION_ID
         sync: false
         

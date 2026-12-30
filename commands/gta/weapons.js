@@ -1,6 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const { getGtaUser, saveGtaUser, WEAPONS, ARMOR } = require('../../lib/gtaEngine');
 const { loadDB, saveDB, getUser, fmt } = require('../../lib/economyEngine');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
     name: 'weapons',
@@ -53,7 +74,7 @@ ${bot.prefix}weapons equip <weapon>`);
             gta.weapons.push(id);
             gta.weapon = id;
             if (!gta.ammo) gta.ammo = {};
-            gta.ammo[id] = (gta.ammo[id] || 0) + 30; // starter ammo
+            gta.ammo[id] = (gta.ammo[id] || 0) + 30;
             saveGtaUser(m.sender, gta);
             return await m.reply(`✅ Purchased ${w.emoji} *${w.name}*!\nDamage: ${w.damage}\n+30 starter ammo included!\nCost: 🪙${fmt(w.price)}`);
         }

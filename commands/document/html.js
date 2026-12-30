@@ -1,11 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const fs = require('fs');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -20,7 +37,6 @@ module.exports = {
         const prefix = bot.prefix || '.';
         let text = args.join(' ').trim();
 
-        // Fallback to quoted message text
         if (!text && m.quoted) {
             text = (m.quoted.text || m.quoted.caption || m.quoted.body || '').trim();
         }
@@ -29,7 +45,6 @@ module.exports = {
             return await m.reply(`Usage: ${prefix}html <text>\nOr reply to text with: ${prefix}html`);
         }
 
-        // Limit length (HTML can handle a lot, but safety first)
         if (text.length > 15000) {
             text = text.substring(0, 14997) + '...';
         }
@@ -37,7 +52,6 @@ module.exports = {
         try {
             await m.reply('📄 Creating HTML document...');
 
-            // Basic HTML template with styling
             const htmlContent = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -93,7 +107,6 @@ module.exports = {
 </body>
 </html>`;
 
-            // Create temp directory in the root folder if it doesn't exist
             const tempDir = path.join(PROJECT_ROOT, 'temp');
             if (!fs.existsSync(tempDir)) {
                 fs.mkdirSync(tempDir, { recursive: true });
@@ -111,7 +124,6 @@ module.exports = {
                 caption: `*📄 HTML DOCUMENT CREATED*\n\n*Text length:* ${text.length} characters`
             }, { quoted: m });
 
-            // Cleanup the temp file after sending
             fs.unlinkSync(filePath);
 
         } catch (err) {

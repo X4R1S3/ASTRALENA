@@ -1,10 +1,27 @@
-const { saveAndLoad, listPlugins } = require('../../lib/pluginManager');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
 
-// Pulls every http(s) link out of a block of text, in order, de-duped.
-// Lets .install accept either a single link or a whole message listing
-// several links (one per line, or just wrapped in prose) and install
-// each one in turn.
+const { saveAndLoad, listPlugins } = require('../../lib/pluginManager');
+const { CAPTION } = require('../../lib/captionEngine');
+
 function extractLinks(text) {
     const found = String(text || '').match(/https?:\/\/\S+/gi) || [];
     const cleaned = found.map(u => u.replace(/[)\]}>,.;'"]+$/, ''));
@@ -32,8 +49,6 @@ module.exports = {
             return await m.reply(`Installed plugins:\n${text}\n\nTotal: ${plugins.length}`);
         }
 
-        // Reply to a message containing the link(s) and just send .install
-        // with no arguments — same convention as .join for group invite links.
         const rawText = sub === 'help' ? '' : (args.join(' ').trim()
             || m.msg?.contextInfo?.quotedMessage?.conversation
             || m.msg?.contextInfo?.quotedMessage?.extendedTextMessage?.text
@@ -56,9 +71,7 @@ module.exports = {
         for (const link of links) {
             let label = link;
             try {
-                // No "installing…" message — the only thing said on success is "<name> Installed".
                 const result = await saveAndLoad(bot, link, (name) => { label = name; });
-                // Already installed (same plugin tried again) → ignore it, say nothing.
                 if (result.skipped) continue;
                 await m.reply(`${result.command.name} Installed`);
             } catch (e) {

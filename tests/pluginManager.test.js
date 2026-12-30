@@ -1,17 +1,24 @@
-// Focused tests for the plugin registry bug fix (lib/pluginManager.js
-// listPlugins() + lib/commandHandler.js loadPlugins()/loadPluginFile()).
-//
-// Reproduces exactly the reported bug: a plugin installed and loaded from
-// plugins/ must show up in listPlugins() even when it has no embedded
-// "// @source: <url>" comment (older installs, manually-dropped files,
-// restored backups) — and must still be present after a full reload from
-// disk (simulating a bot restart), until the owner deletes it themselves.
-//
-// Run with: node tests/pluginManager.test.js
-//
-// This stubs fs-extra/chalk/axios (see tests/connection.test.js for the
-// same pattern) so it runs offline without needing real dependencies
-// installed.
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 
 const assert = require('assert');
 const fs = require('fs');
@@ -35,9 +42,6 @@ fsx.writeFileSync(
   path.join(__dirname, '_stubs', 'axios.js'),
   'module.exports = { get: async () => { throw new Error("no network in test"); } };',
 );
-// lib/commandHandler.js and lib/pluginManager.js only use a handful of
-// fs-extra's extra (non-stdlib) methods — cover exactly those on top of
-// real `fs` rather than pulling in the whole package.
 fsx.writeFileSync(
   path.join(__dirname, '_stubs', 'fs-extra.js'),
   [
@@ -125,16 +129,12 @@ check('an installed plugin survives a full reload from disk (simulated restart)'
   fs.rmSync(pluginManager.PLUGINS_DIR, { recursive: true, force: true });
   fs.mkdirSync(pluginManager.PLUGINS_DIR, { recursive: true });
 
-  // "Install" happens in one bot/process instance...
   const bot1 = makeBot();
   writePluginFile('survivesrestart', { withSource: true });
   bot1.commandHandler.loadPlugins();
   assert.ok(bot1.commands.has('survivesrestart'));
   assert.ok(pluginManager.listPlugins(bot1).some((c) => c.name === 'survivesrestart'));
 
-  // ...a brand-new bot/CommandHandler instance simulates the process
-  // restarting and reloading everything from disk, with nothing carried
-  // over in memory.
   const bot2 = makeBot();
   const result = bot2.commandHandler.loadPlugins();
   assert.strictEqual(result.loaded, 1);
@@ -157,8 +157,6 @@ check('uninstalling (removePlugin) is the only thing that makes it disappear', a
   await pluginManager.removePlugin(bot, 'removeme');
   assert.ok(!pluginManager.listPlugins(bot).some((c) => c.name === 'removeme'), 'must be gone only after explicit removal');
 
-  // And it must NOT come back on a subsequent "restart" reload, since the
-  // file is actually gone from disk.
   const bot2 = makeBot();
   bot2.commandHandler.loadPlugins();
   assert.ok(!pluginManager.listPlugins(bot2).some((c) => c.name === 'removeme'));

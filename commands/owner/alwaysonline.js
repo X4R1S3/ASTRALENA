@@ -1,10 +1,27 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const fs   = require('fs-extra');
 const path = require('path');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
-// Anchored to the project root (not process.cwd()) so persistent data
-// lands in the same place regardless of the directory the process was
-// launched from. ASTRALENA_PROJECT_ROOT is a test-only override; production
-// never sets it.
+const { CAPTION } = require('../../lib/captionEngine');
 const PROJECT_ROOT = process.env.ASTRALENA_PROJECT_ROOT || path.join(__dirname, '..', '..');
 
 
@@ -23,7 +40,6 @@ module.exports = {
     async execute(bot, m, args) {
         const sub = (args[0] || '').toLowerCase();
 
-        // derive intent from alias used
         const via = (m.cmd || '').toLowerCase();
         const forceOn  = via === 'online';
         const forceOff = via === 'offline';
@@ -32,7 +48,7 @@ module.exports = {
         const enable  = forceOn ? true : forceOff ? false
             : (sub === 'on' || sub === 'true' || sub === '1') ? true
             : (sub === 'off' || sub === 'false' || sub === '0') ? false
-            : !current; // toggle if no arg
+            : !current;
 
         const vars = readV();
         vars.alwaysOnline = enable;

@@ -1,20 +1,28 @@
+/**
+ * ============================================================
+ *  ASTRALENA
+ *  Built by X4R1S3 INNOVATIONS
+ * ============================================================
+ *  Project Name    : ASTRALENA
+ *  Developer       : X4R1S3
+ *  Copyright       : © 2026 X4R1S3 INNOVATIONS. All Rights Reserved.
+ *
+ *  NOTICE:
+ *  This project is officially registered under X4R1S3 INNOVATIONS.
+ *  Unauthorized copying, cloning, modification, redistribution,
+ *  or commercial use of this source code, in whole or in part,
+ *  is strictly prohibited without prior written permission
+ *  from the developer.
+ *
+ *  By accessing or using this project, you agree to respect
+ *  the intellectual property rights of X4R1S3 INNOVATIONS.
+ * ============================================================
+ */
+
 const antiMute = require('../../lib/antiMute');
 const fs = require('fs-extra');
-const { CAPTION } = require('../../lib/captionEngine'); // standard caption: lib/captionEngine.js
+const { CAPTION } = require('../../lib/captionEngine');
 
-// Anti-Fake — flags/removes joining members whose number doesn't start with
-// any real international dialing code (lib/countryCodes.js).
-//
-// Enforcement lives in lib/antiSystems.js#checkGroupJoin(), called from
-// app.js's handleGroupUpdate() on every 'add' event — the same join hook
-// used for welcome messages, .akick, and .bancountry. (The previous version
-// of this file exported its own onGroupParticipantsUpdate() hook, but
-// nothing in this codebase's event wiring ever called it, so it silently
-// never ran. Routing through the shared antiSystems engine like every
-// other anti-system fixes that.)
-//
-// No "delete" action here — a join event has no message to delete — so
-// this only exposes kick/warn, same warn[1-3] cap as the rest.
 module.exports = {
     name: 'antifake',
     aliases: ['af2', 'fakenumber'],

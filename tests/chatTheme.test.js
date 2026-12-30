@@ -511,7 +511,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     let h = harness({ nativeProto: true, sock: { waUploadToServer: async () => ({ directPath: '/v/w' }) } });
     useWallpaperStubs();
     await setwallpaper.execute(h.bot, { ...msg, quoted }, h.args([]));
-    assert(h.replies[0].startsWith('Wallpaper set for this chat.') && /fallback: no/.test(h.replies[0]));
+    assert(h.replies[0].startsWith('✓ Wallpaper updated for this chat. You can replace it any time.') && /fallback: no/.test(h.replies[0]));
     assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.directPath, '/v/w');
     assert.deepStrictEqual(h.relayed[0][2].additionalAttributes, { type: 'media' });
     assert.strictEqual(ct.readWallpaper(msg.chat).toString(), 'REPLIED-IMAGE', 'recorded for .getwallpaper');
@@ -545,7 +545,7 @@ function harness({ owner = false, nativeProto = false, encodeProto = false, nati
     assert.strictEqual(h.replies[0], ct.GROUP_BLOCK_MESSAGE);
     h = harness({ nativeProto: true, sock: { groupMetadata: async () => ({ subject: 'Fam', restrict: false, participants: [] }), waUploadToServer: async () => ({ directPath: '/v/i' }) } });
     await setwallpaper.execute(h.bot, { ...msg, chat: group, isGroup: true, quoted: q }, h.args(['dim=0.3']));
-    assert(h.replies[0].startsWith('Wallpaper set for Fam.'));
+    assert(h.replies[0].startsWith('✓ Wallpaper updated for Fam. You can replace it any time.'));
     assert.strictEqual(h.relayed[0][1].protocolMessage.chatThemeSetting.customImage.dimLevel, 0.3);
   });
 

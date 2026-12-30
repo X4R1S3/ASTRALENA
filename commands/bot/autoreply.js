@@ -125,7 +125,7 @@ module.exports = {
             return await m.reply(
 `AUTO-REPLY SETTINGS
 
-Status: ${db.enabled ? 'ON' : 'OFF'}
+Auto-reply status: ${db.enabled ? 'ON' : 'OFF'}
 Triggers: ${triggers.length ? triggers.join(', ') : 'not set'}
 Reply: ${message || 'not set'}
 

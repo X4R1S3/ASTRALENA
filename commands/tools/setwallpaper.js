@@ -81,7 +81,7 @@ module.exports = {
                 console.error('[SetWallpaper] failed:', e?.stack || e?.message || e);
                 return reply(`Failed to set the wallpaper: ${String(e?.message || e).slice(0, 120)}`);
             }
-            return reply(`Wallpaper set${groupName ? ` for ${groupName}` : ' for this chat'}.${saved ? '' : ' (Note: could not save local copy for .getwallpaper.)'}`
+            return reply(`✓ Wallpaper updated${groupName ? ` for ${groupName}` : ' for this chat'}. You can replace it any time.${saved ? ' A local copy is available with .getwallpaper.' : ' WhatsApp was updated, but the local copy could not be saved for .getwallpaper.'}`
                 + (d => d ? `\n\nuploadMediaType: ${d.uploadMediaType}\nuploadPath: ${d.uploadPath}\nhkdfContext: ${d.hkdfContext}\nfallback: ${d.fallback}` : '')(ct.getWallpaperDiag?.()));
         } catch (e) {
             console.error('[SetWallpaper]', e);

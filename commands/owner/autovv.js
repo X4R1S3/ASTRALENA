@@ -40,9 +40,9 @@ module.exports = {
             if (!['dm', 'chat', 'off'].includes(arg)) return m.reply(`_⚉ Use ${p}autovv -gc dm / chat / off_`);
             autoVV.setGroups(arg);
             return m.reply({
-                dm: '`AutoVV: all group view-once media goes to your DM`',
-                chat: '`AutoVV: group view-once media is re-sent in the same group`',
-                off: '`AutoVV: disabled for all groups`',
+                dm: '`✓ AutoVV updated — group view-once media will be sent to your DM.`',
+                chat: '`✓ AutoVV updated — group view-once media will be resent in the same group.`',
+                off: '`✓ AutoVV updated — automatic handling is OFF for all groups.`',
             }[arg]);
         }
 
@@ -50,23 +50,23 @@ module.exports = {
             if (!['dm', 'chat'].includes(arg)) return m.reply(`_⚉ Use ${p}autovv mode dm or ${p}autovv mode chat_`);
             autoVV.setMode(arg);
             return m.reply(arg === 'dm'
-                ? '`—͟͟͞͞👁️ AutoVV → sent to your DM`'
-                : '`—͟͟͞͞👁️ AutoVV → sent back to the same chat`');
+                ? '`✓ AutoVV updated — destination: your DM.`'
+                : '`✓ AutoVV updated — destination: the same chat.`');
         }
 
         const allAction = sub === 'all' ? arg : (arg === 'all' ? sub : null);
         if (allAction === 'on' || allAction === 'off') {
             autoVV.setAll(allAction === 'on');
             return m.reply(allAction === 'on'
-                ? '`—͟͟͞͞👁️ AutoVV ENABLED for all PMs and groups`'
-                : '`⟁⃝✘ AutoVV DISABLED for all PMs and groups`');
+                ? '`✓ AutoVV updated — ON for all private chats and groups.`'
+                : '`✓ AutoVV updated — OFF for all private chats and groups.`');
         }
 
         if (sub === 'on' || sub === 'off') {
             autoVV.setChat(m.chat, sub === 'on');
             return m.reply(sub === 'on'
-                ? '`—͟͟͞͞👁️ AutoVV ENABLED in this chat`'
-                : '`⟁⃝✘ AutoVV DISABLED in this chat`');
+                ? '`✓ AutoVV updated — ON for this chat.`'
+                : '`✓ AutoVV updated — OFF for this chat.`');
         }
 
         if (sub === 'status' || (sub === 'all' && arg === 'status')) {

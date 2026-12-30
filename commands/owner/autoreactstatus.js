@@ -24,37 +24,37 @@ const { CAPTION } = require('../../lib/captionEngine');
 
 module.exports = {
   name: 'autoreactstatus',
-  aliases: ['statusreact', 'autoreactonstatus'],
+  aliases: ['statusreact', 'autoreactonstatus', 'autolike', 'statuslike', 'likestatus'],
   category: 'owner',
   ownerOnly: true,
   reactions: { start: '🔒' },
-  description: 'Automatically react to WhatsApp statuses',
+  description: 'Automatically like (react to) WhatsApp statuses',
   async execute(bot, m, args) {
-    const action = String(args[0] || '').toLowerCase();
+    const action = String(args[0] || 'status').toLowerCase();
     const customEmoji = String(args.slice(1).join(' ') || '').trim();
 
     bot.config.statusReact = bot.config.statusReact || { enabled: false, emoji: '💚' };
 
     if (action === 'status') {
-      return m.reply(`Auto status reaction: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\nEmoji: ${bot.config.statusReact.emoji || '💚'}`);
+      return m.reply(`Auto status like: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\nLike emoji: ${bot.config.statusReact.emoji || '💚'}`);
     }
 
     if (action === 'set' || action === 'emoji') {
       if (!customEmoji) {
-        return m.reply(`Usage: ${bot.prefix}autoreactstatus set <emoji>`);
+        return m.reply(`Usage: ${bot.prefix}autolike set <emoji>`);
       }
       bot.config.statusReact.emoji = customEmoji;
       fs.writeFileSync('./config.json', JSON.stringify(bot.config, null, 2));
-      return m.reply(`Status reaction emoji updated to ${customEmoji}`);
+      return m.reply(`Auto-like emoji updated to ${customEmoji}`);
     }
 
     if (['on', 'off'].includes(action)) {
       if (customEmoji) bot.config.statusReact.emoji = customEmoji;
       bot.config.statusReact.enabled = action === 'on';
       fs.writeFileSync('./config.json', JSON.stringify(bot.config, null, 2));
-      return m.reply(`Auto status reaction: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\nEmoji: ${bot.config.statusReact.emoji || '💚'}`);
+      return m.reply(`Auto status like: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\nLike emoji: ${bot.config.statusReact.emoji || '💚'}`);
     }
 
-    return m.reply(`Usage: ${bot.prefix}autoreactstatus on|off|status|set <emoji>`);
+    return m.reply(`Usage: ${bot.prefix}autolike on|off|status|set <emoji>`);
   },
 };

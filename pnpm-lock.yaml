@@ -51,7 +51,7 @@ importers:
         specifier: ^0.1.53
         version: 0.1.100
       '@x4r1s3/baileys':
-        specifier: 1.0.7
+        specifier: 1.0.8
         version: 1.0.7(jimp@1.7.0(supports-color@5.5.0))(sharp@0.35.6(@types/node@26.6.12))(supports-color@5.5.0)
       adm-zip:
         specifier: ^0.5.16

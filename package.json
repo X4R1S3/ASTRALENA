@@ -98,6 +98,6 @@
         "sharp@0.33.2": true,
         "sharp@0.30.7": true,
         "core-js-pure@3.50.0": true,
-        "@x4r1s3/baileys@1.0.7": true
+        "@x4r1s3/baileys@1.0.8": true
     }
 }

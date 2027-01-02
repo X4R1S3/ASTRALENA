@@ -15,6 +15,7 @@
   "autoRecordTyping": false,
   "statusView": { "enabled": false },
   "statusReact": { "enabled": false, "emoji": "💚" },
+  "statusReactDebug": true,
   "antiCall": false,
   "antiLink":          { "enabled": false, "action": "warn", "maxWarns": 3 },
   "antiSpam":          { "enabled": false, "action": "warn", "maxWarns": 3, "limit": 5, "cooldown": 10000 },

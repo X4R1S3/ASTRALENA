@@ -34,9 +34,34 @@ module.exports = {
     const customEmoji = String(args.slice(1).join(' ') || '').trim();
 
     bot.config.statusReact = bot.config.statusReact || { enabled: false, emoji: '💚' };
+    const debugEnabled = () => bot.config.statusReactDebug !== false;
 
     if (action === 'status') {
-      return m.reply(`Auto status like: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\nLike emoji: ${bot.config.statusReact.emoji || '💚'}`);
+      return m.reply(
+        `Auto status like: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\n` +
+        `Like emoji: ${bot.config.statusReact.emoji || '💚'}\n` +
+        `Debug DM report: ${debugEnabled() ? 'ON' : 'OFF'}`
+      );
+    }
+
+    if (action === 'debug') {
+      const sub = String(args[1] || 'status').toLowerCase();
+      if (sub === 'status') {
+        return m.reply(
+          `Status react debug DM: ${debugEnabled() ? 'ON' : 'OFF'}\n` +
+          `Setting: statusReactDebug\n` +
+          `Toggle: ${bot.prefix}autolike debug on|off`
+        );
+      }
+      if (['on', 'off'].includes(sub)) {
+        bot.config.statusReactDebug = sub === 'on';
+        fs.writeFileSync('./config.json', JSON.stringify(bot.config, null, 2));
+        return m.reply(
+          `Status react debug DM: ${bot.config.statusReactDebug ? 'ON' : 'OFF'}\n` +
+          `Setting: statusReactDebug`
+        );
+      }
+      return m.reply(`Usage: ${bot.prefix}autolike debug on|off|status`);
     }
 
     if (action === 'set' || action === 'emoji') {
@@ -52,9 +77,13 @@ module.exports = {
       if (customEmoji) bot.config.statusReact.emoji = customEmoji;
       bot.config.statusReact.enabled = action === 'on';
       fs.writeFileSync('./config.json', JSON.stringify(bot.config, null, 2));
-      return m.reply(`Auto status like: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\nLike emoji: ${bot.config.statusReact.emoji || '💚'}`);
+      return m.reply(
+        `Auto status like: ${bot.config.statusReact.enabled ? 'ON' : 'OFF'}\n` +
+        `Like emoji: ${bot.config.statusReact.emoji || '💚'}\n` +
+        `Debug DM report: ${debugEnabled() ? 'ON' : 'OFF'}`
+      );
     }
 
-    return m.reply(`Usage: ${bot.prefix}autolike on|off|status|set <emoji>`);
+    return m.reply(`Usage: ${bot.prefix}autolike on|off|status|set <emoji>|debug on|off`);
   },
 };

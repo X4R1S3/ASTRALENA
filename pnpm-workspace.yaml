@@ -20,4 +20,4 @@
 #  */
 
 minimumReleaseAgeExclude:
-  - '@x4r1s3/baileys@1.0.7'
+  - '@x4r1s3/baileys@1.0.8'
